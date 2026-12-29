@@ -6,14 +6,61 @@ import TahitiUI
 @MainActor
 @Observable
 public final class AlertsModule: IslandModule {
+    static let settingsKey = "alerts.settings"
+    static let historyKey = "alerts.history"
+    static let historyLimit = 20
+
     public let descriptor = ModuleDescriptor(id: "alerts", title: String(localized: "Alerts"), symbolName: "bell.fill")
+
+    let status: StatusModel
+    private(set) var history: [AlertRecord]
+    var settings: AlertsSettings {
+        didSet {
+            guard settings != oldValue else { return }
+            context.preferences.save(settings, for: Self.settingsKey)
+            status.apply(settings)
+        }
+    }
+
     @ObservationIgnored private let context: ModuleContext
 
-    public init(context: ModuleContext) {
+    public convenience init(context: ModuleContext) {
+        self.init(context: context, sources: .live(), delays: SettleDelays())
+    }
+
+    init(context: ModuleContext, sources: StatusSources, delays: SettleDelays) {
         self.context = context
+        let settings = context.preferences.load(AlertsSettings.self, for: Self.settingsKey) ?? AlertsSettings()
+        self.settings = settings
+        history = context.preferences.load([AlertRecord].self, for: Self.historyKey) ?? []
+        status = StatusModel(settings: settings, sources: sources, delays: delays)
+    }
+
+    public func activate() {
+        status.onEvent = { [weak self] in self?.show($0) }
+        status.activate()
+    }
+
+    public func deactivate() {
+        status.deactivate()
     }
 
     public func makeContentView() -> AnyView {
-        AnyView(IslandEmptyState(symbolName: descriptor.symbolName, title: "Alerts", message: "Coming soon"))
+        AnyView(AlertsContentView(module: self))
+    }
+
+    public func makeSettingsView() -> AnyView? {
+        AnyView(AlertsSettingsView(module: self))
+    }
+
+    func clearHistory() {
+        history = []
+        context.preferences.save(history, for: Self.historyKey)
+    }
+
+    private func show(_ event: AlertEvent) {
+        context.notices.post(event.notice)
+        history = Array(([event.record(at: Date())] + history).prefix(Self.historyLimit))
+        context.preferences.save(history, for: Self.historyKey)
     }
 }
