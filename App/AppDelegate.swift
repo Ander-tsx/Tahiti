@@ -24,6 +24,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         shell.stop()
     }
 
+    func applicationShouldHandleReopen(_: NSApplication, hasVisibleWindows _: Bool) -> Bool {
+        shell.showSettings()
+        return false
+    }
+
     private func makeShell() -> ShellController {
         let storage = URL.applicationSupportDirectory.appending(path: "Tahiti", directoryHint: .isDirectory)
         try? FileManager.default.createDirectory(at: storage, withIntermediateDirectories: true)

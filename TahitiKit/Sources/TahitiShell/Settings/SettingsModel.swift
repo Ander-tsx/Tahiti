@@ -1,0 +1,32 @@
+import Observation
+
+enum SettingsPage: Hashable {
+    case general, modules, about
+    case module(String)
+}
+
+@MainActor
+@Observable
+final class SettingsModel {
+    var page: SettingsPage? = .general
+    /// False when another app or the system already owns the chosen shortcut.
+    var isShortcutAvailable = true
+    let registry: ModuleRegistry
+    let preferences: ShellPreferences
+    let loginItem: LoginItem
+
+    var title: String {
+        switch page ?? .general {
+        case .general: String(localized: "General")
+        case .modules: String(localized: "Modules")
+        case .about: String(localized: "About")
+        case let .module(id): registry.module(id: id)?.descriptor.title ?? ""
+        }
+    }
+
+    init(registry: ModuleRegistry, preferences: ShellPreferences, loginItem: LoginItem) {
+        self.registry = registry
+        self.preferences = preferences
+        self.loginItem = loginItem
+    }
+}

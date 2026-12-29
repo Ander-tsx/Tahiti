@@ -1,15 +1,14 @@
-import SwiftUI
+import AppKit
 
+/// Tahiti manages its own windows, so it runs a plain AppKit application instead of SwiftUI scenes.
 @main
-struct TahitiApp: App {
-    @NSApplicationDelegateAdaptor private var delegate: AppDelegate
-
-    var body: some Scene {
-        MenuBarExtra("Tahiti", systemImage: "sun.horizon.fill") {
-            Button("Quit Tahiti") {
-                NSApplication.shared.terminate(nil)
-            }
-            .keyboardShortcut("q")
+enum TahitiApp {
+    @MainActor
+    static func main() {
+        let delegate = AppDelegate()
+        NSApplication.shared.delegate = delegate
+        withExtendedLifetime(delegate) {
+            NSApplication.shared.run()
         }
     }
 }
