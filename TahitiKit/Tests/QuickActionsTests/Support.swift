@@ -1,6 +1,7 @@
 import Foundation
 @testable import QuickActions
 import TahitiCore
+import TahitiTestSupport
 import TahitiUI
 import XCTest
 
@@ -53,13 +54,11 @@ final class Harness {
     let shortcuts = FakeShortcuts()
     let directory = FileManager.default.temporaryDirectory.appending(path: "TahitiTests-\(UUID().uuidString)")
     let context: ModuleContext
-    private let suiteName = "TahitiTests.\(UUID().uuidString)"
 
     init() throws {
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         context = ModuleContext(
-            preferences: PreferencesStore(defaults: defaults), notices: NoticeCenter(), hotKeys: HotKeyCenter(),
+            preferences: PreferencesStore(defaults: MemoryDefaults()), notices: NoticeCenter(), hotKeys: HotKeyCenter(),
             island: IslandState(), storageDirectory: directory
         )
     }
@@ -75,7 +74,6 @@ final class Harness {
     }
 
     func stop() {
-        UserDefaults.standard.removePersistentDomain(forName: suiteName)
         try? FileManager.default.removeItem(at: directory)
     }
 

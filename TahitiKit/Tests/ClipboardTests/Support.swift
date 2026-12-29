@@ -1,6 +1,7 @@
 import AppKit
 @testable import Clipboard
 import TahitiCore
+import TahitiTestSupport
 import TahitiUI
 import XCTest
 
@@ -36,13 +37,11 @@ final class Harness {
     let directory = FileManager.default.temporaryDirectory.appending(path: "TahitiTests-\(UUID().uuidString)")
     let context: ModuleContext
     var frontmostApp: String? = "com.example.editor"
-    private let suiteName = "TahitiTests.\(UUID().uuidString)"
     private(set) lazy var module = makeModule()
 
     init(settings: ClipboardSettings = ClipboardSettings()) throws {
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
         context = ModuleContext(
-            preferences: PreferencesStore(defaults: defaults), notices: NoticeCenter(), hotKeys: HotKeyCenter(),
+            preferences: PreferencesStore(defaults: MemoryDefaults()), notices: NoticeCenter(), hotKeys: HotKeyCenter(),
             island: IslandState(), storageDirectory: directory
         )
         context.preferences.save(settings, for: "clipboard.settings")
@@ -66,7 +65,6 @@ final class Harness {
     func stop() {
         module.deactivate()
         pasteboard.releaseGlobally()
-        UserDefaults.standard.removePersistentDomain(forName: suiteName)
         try? FileManager.default.removeItem(at: directory)
     }
 
