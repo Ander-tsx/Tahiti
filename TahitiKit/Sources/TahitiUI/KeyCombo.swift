@@ -36,7 +36,7 @@ public struct KeyCombo: Codable, Hashable, Sendable {
 
     @MainActor private var keyName: String {
         let code = Int(keyCode)
-        return Self.functionKeys[code] ?? Self.specialKeys[code] ?? layoutCharacter ?? "Key \(code)"
+        return Self.functionKeys[code] ?? Self.specialKeys[code] ?? layoutCharacter ?? String(localized: "Key \(code)")
     }
 
     @MainActor private var layoutCharacter: String? {
@@ -65,7 +65,8 @@ public struct KeyCombo: Codable, Hashable, Sendable {
     ]
 
     private static let specialKeys: [Int: String] = [
-        kVK_Space: "Space", kVK_Return: "↩", kVK_Tab: "⇥", kVK_Delete: "⌫", kVK_ForwardDelete: "⌦",
+        kVK_Space: String(localized: "Space"),
+        kVK_Return: "↩", kVK_Tab: "⇥", kVK_Delete: "⌫", kVK_ForwardDelete: "⌦",
         kVK_LeftArrow: "←", kVK_RightArrow: "→", kVK_UpArrow: "↑", kVK_DownArrow: "↓",
         kVK_Home: "↖", kVK_End: "↘", kVK_PageUp: "⇞", kVK_PageDown: "⇟",
     ]

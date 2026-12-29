@@ -43,8 +43,8 @@ struct MonthView: View {
     }
 
     private var title: String {
-        AgendaFormat.month(controller.grid.month, calendar: controller.calendar, locale: controller.locale)
-            .capitalized(with: controller.locale)
+        let month = AgendaFormat.month(controller.grid.month, calendar: controller.calendar, locale: controller.locale)
+        return month.prefix(1).uppercased(with: controller.locale) + month.dropFirst()
     }
 
     private func chevron(_ title: LocalizedStringKey, systemImage: String, offset: Int) -> some View {

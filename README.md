@@ -1,28 +1,99 @@
-# Tahití
+<div align="center">
+  <img src="docs/assets/icon.png" width="128" height="128" alt="Tahiti icon">
+  <h1>Tahiti</h1>
+  <p>An island for the top of your Mac that also keeps it awake.</p>
+  <p><a href="https://ander-tsx.github.io/Tahiti/">Website</a> · <a href="https://github.com/Ander-tsx/Tahiti/releases">Releases</a> · <a href="README.es.md">Español</a></p>
+</div>
 
-A modular notch companion for macOS that also keeps your Mac awake. It works on Macs with and without a notch.
+Tahiti sits at the top edge of the screen, around the notch or as a small pill on Macs without one. Point at it, click it
+or press <kbd>⌃</kbd><kbd>⌥</kbd><kbd>Space</kbd> and it opens into nine modules. While it is closed it shows what is going
+on: the song that is playing, a timer or your next event.
 
-> Early development. There is no downloadable release yet.
+It is a native Swift app for macOS 14 or later, on Apple silicon and Intel, in English and Spanish.
 
-## Roadmap
+![Now Playing, Clipboard, Keep Awake, Focus, Agenda and Alerts](docs/assets/modules.jpg)
 
-- [x] Project foundation
-- [ ] Notch island and menu bar
-- [ ] Keep awake
-- [ ] Media controls
-- [ ] Clipboard tray
-- [ ] Quick actions
+## Modules
 
-## Building
+Turn off the ones you don't need and drag the rest into your order.
 
-Requires macOS 14 or later and Xcode 16.
+| Module | What it does |
+| --- | --- |
+| **Now Playing** | Artwork, progress and playback controls for whatever is playing on your Mac. |
+| **Clipboard** | A searchable history of text, links, colors, images and files. Pin items or drag them out. |
+| **Quick Actions** | Apps, files, websites, Shortcuts, shell commands and system actions, each with its own keyboard shortcut if you want one. |
+| **Keep Awake** | Stops sleep until you turn it off, for a duration, until a time of day or while chosen apps run. Ends by itself on low battery. |
+| **Controls** | Volume, sound output and the brightness of the built-in display. |
+| **Focus** | A Pomodoro timer with breaks and a total for the day. |
+| **Agenda** | The month, your events and a button to join video calls. Reminders are optional. |
+| **Mirror** | Your camera before a call, including an iPhone used as a camera. Nothing is recorded. |
+| **Alerts** | Brief notices for the charger, battery, sound output and network. |
+
+Keep Awake can also keep a MacBook running with the lid closed. That option is off by default. It asks for an
+administrator password each time it changes and disables sleep for the whole Mac until you turn it back on.
+
+## Install
+
+1. Download `Tahiti.dmg` from the [latest release](https://github.com/Ander-tsx/Tahiti/releases/latest).
+2. Open it and drag Tahiti to Applications.
+3. Open Tahiti. macOS will stop it, because the app is not notarized by Apple. You only have to allow it once:
+   - **macOS 15 or later:** close the warning, go to **System Settings › Privacy & Security**, scroll down to Security and
+     click **Open Anyway**.
+   - **macOS 14:** Control-click Tahiti in Applications, choose **Open**, then click **Open** again.
+
+Each release includes a checksum. To check the download, save `Tahiti.dmg.sha256` next to it and run:
 
 ```sh
-scripts/install-tools.sh   # SwiftLint and SwiftFormat into ~/.local/bin
-scripts/check.sh           # format, lint, test and build
+cd ~/Downloads && shasum -a 256 -c Tahiti.dmg.sha256
+```
+
+## Privacy
+
+Tahiti has no account, analytics or telemetry, and makes no network requests of its own.
+
+- **Permissions** are requested when you use a feature that needs one, never at launch.
+- **Clipboard history** is saved unencrypted in your user folder and left out of backups. You can keep it only in memory,
+  clear it when you quit or ignore certain apps. Content that apps mark as confidential, such as passwords, is never saved.
+- **Calendars and reminders** are only read, and the **camera** is on only while Mirror is open.
+
+## Build
+
+You need Xcode 16 or later.
+
+```sh
+scripts/install-tools.sh        # SwiftLint and SwiftFormat into ~/.local/bin
+scripts/check.sh                # format, lint, test and build
+scripts/check-localization.sh   # every string has a Spanish translation
 open Tahiti.xcodeproj
 ```
 
+After changing text in the app, run `scripts/check-localization.sh --sync` and translate the new entries in
+`App/Localizable.xcstrings`.
+
+## Project structure
+
+| Path | Contents |
+| --- | --- |
+| `App` | The app target: entry point, icon and translations. |
+| `TahitiKit/Sources/TahitiCore` | Preferences, module order and other logic without UI. |
+| `TahitiKit/Sources/TahitiUI` | Design system and what modules share: notices, keyboard shortcuts, the `IslandModule` protocol. |
+| `TahitiKit/Sources/TahitiShell` | The island, menu bar item, settings and welcome window. |
+| `TahitiKit/Sources/*` | One target per module. Modules never depend on each other. |
+| `Vendor` | Third-party code. |
+| `docs` | The website. |
+
+To add a module:
+
+1. Add its name to `features` in `TahitiKit/Package.swift` and create `Sources/<Name>` and `Tests/<Name>Tests`.
+2. Implement `IslandModule`: a descriptor, a content view and, if needed, a settings view and a live activity. Start
+   observers in `activate()` and release everything in `deactivate()`.
+3. Add it to the list in `App/AppDelegate.swift`.
+
+## Credits
+
+Now Playing uses [mediaremote-adapter](https://github.com/ungive/mediaremote-adapter) by Jonas van den Berg and contributors, under the
+[BSD 3-Clause license](Vendor/mediaremote-adapter/LICENSE).
+
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Tahiti is an independent project, not affiliated with or endorsed by Apple Inc.
