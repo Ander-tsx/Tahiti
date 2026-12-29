@@ -6,7 +6,10 @@ const noiseSize = 512;
 const maximumSplashes = 6;
 const wordSize = [2048, 512];
 
-function makeProgram(gl, fragment) {
+const nextFrame = () => new Promise((resolve) => setTimeout(resolve, 16));
+
+/** Compiles without blocking the page where the driver can do so in the background. */
+async function makeProgram(gl, fragment) {
   const program = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
     const shader = gl.createShader(type);
@@ -15,6 +18,10 @@ function makeProgram(gl, fragment) {
     gl.attachShader(program, shader);
   }
   gl.linkProgram(program);
+  const parallel = gl.getExtension("KHR_parallel_shader_compile");
+  while (parallel && !gl.isContextLost() && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
+    await nextFrame();
+  }
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     const logs = gl.getAttachedShaders(program).map((shader) => gl.getShaderInfoLog(shader));
     throw new Error([gl.getProgramInfoLog(program), ...logs].join("\n"));
@@ -25,6 +32,20 @@ function makeProgram(gl, fragment) {
     uniforms[name.replace("[0]", "")] = gl.getUniformLocation(program, name);
   }
   return { program, uniforms };
+}
+
+/** Browsers without a real graphics processor fall back to one of these, at a few frames per second. */
+function isSoftware(gl) {
+  const info = gl.getExtension("WEBGL_debug_renderer_info");
+  const name = gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+}
+
+/** Uniform arrays have a fixed length; missing entries are zero. */
+function padded(entries, length) {
+  const values = new Float32Array(length);
+  values.set(entries.flat().slice(0, length));
+  return values;
 }
 
 function makeTarget(gl, width, height, wrap) {
@@ -42,17 +63,24 @@ function makeTarget(gl, width, height, wrap) {
 }
 
 /** A lit sea seen from above. The caller changes `scene`; everything else is private. Throws without WebGL 2. */
-export function createSea(canvas, sandImage) {
-  const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "high-performance" });
+export async function createSea(canvas, sandImage, { isLite = false } = {}) {
+  const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: "high-performance" });
   if (!gl?.getExtension("EXT_color_buffer_float") && !gl?.getExtension("EXT_color_buffer_half_float")) {
     throw new Error("The sea needs WebGL 2 with float targets");
   }
-  const simulate = makeProgram(gl, simulation);
-  const paint = makeProgram(gl, picture);
+  if (isSoftware(gl)) throw new Error("The sea needs a graphics processor");
+  const compilePicture = (lite) => makeProgram(gl, lite ? picture.replace("precision highp float;", "precision highp float;\n#define LITE") : picture);
+  let paint;
+  const [simulate, firstPaint, noiseProgram] = await Promise.all([
+    makeProgram(gl, simulation), compilePicture(isLite), makeProgram(gl, noise),
+  ]);
+  paint = firstPaint;
   const scene = {
-    scroll: 0, swell: 1, tide: 0, light: 1, lamp: 0, grain: 0.13, grainSize: 1, shelf: 330,
+    scroll: 0, swell: 1, tide: 0, light: 1, lamp: 0, grain: 0.3, grainSize: 1.5, shelf: 330, wake: 0, rush: 0, shoals: 0.62,
     beach: [400, 300, 90], end: 1e5, island: [0, 0, 0, 0], islandRadius: 22, islandFill: 0, push: 0,
-    word: 0, wordAlpha: 0, wordBox: [0, 0, 1, 1],
+    islets: [],
+    /** At most two: { layer, sunk, box: [x, y, width, height] }. */
+    words: [],
   };
   let view = [1, 1];
   let scale = 1;
@@ -66,7 +94,6 @@ export function createSea(canvas, sandImage) {
 
   gl.bindVertexArray(gl.createVertexArray());
   const noiseTarget = makeTarget(gl, noiseSize, noiseSize, gl.REPEAT);
-  const noiseProgram = makeProgram(gl, noise);
   gl.useProgram(noiseProgram.program);
   gl.uniform1f(noiseProgram.uniforms.u_size, noiseSize);
   gl.viewport(0, 0, noiseSize, noiseSize);
@@ -127,6 +154,7 @@ export function createSea(canvas, sandImage) {
     gl.uniform1f(uniforms.u_tide, scene.tide);
     gl.uniform1f(uniforms.u_end, scene.end);
     gl.uniform3f(uniforms.u_beach, ...scene.beach);
+    gl.uniform3fv(uniforms.u_islets, padded(scene.islets, 15));
     gl.uniform4f(uniforms.u_island, ...scene.island);
     gl.uniform1f(uniforms.u_islandRadius, scene.islandRadius);
   }
@@ -140,14 +168,14 @@ export function createSea(canvas, sandImage) {
     gl.uniform1f(uniforms.u_shift, (scene.scroll - previousScroll) / view[1]);
     previousScroll = scene.scroll;
     gl.uniform1f(uniforms.u_push, scene.push);
+    gl.uniform1f(uniforms.u_wake, scene.wake);
     scene.push = 0;
     const travelled = Math.hypot(pointer.x - pointer.fromX, pointer.y - pointer.fromY);
     gl.uniform4f(uniforms.u_pointer, pointer.fromX, pointer.fromY, pointer.x, pointer.y);
     gl.uniform1f(uniforms.u_stir, Math.min(travelled / 26, 1));
     pointer.fromX = pointer.x;
     pointer.fromY = pointer.y;
-    const drops = splashes.splice(0, maximumSplashes).flat();
-    gl.uniform3fv(uniforms.u_splashes, [...drops, ...new Array(maximumSplashes * 3 - drops.length).fill(0)]);
+    gl.uniform3fv(uniforms.u_splashes, padded(splashes.splice(0, maximumSplashes), maximumSplashes * 3));
     gl.bindFramebuffer(gl.FRAMEBUFFER, next.framebuffer);
     gl.viewport(0, 0, next.width, next.height);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -165,12 +193,13 @@ export function createSea(canvas, sandImage) {
     gl.uniform1f(uniforms.u_islandFill, scene.islandFill);
     gl.uniform1f(uniforms.u_lamp, scene.lamp);
     gl.uniform1f(uniforms.u_grain, scene.grain);
+    gl.uniform1f(uniforms.u_shoals, scene.shoals);
     gl.uniform1f(uniforms.u_shelf, scene.shelf);
     gl.uniform1f(uniforms.u_grainSize, scene.grainSize);
-    gl.uniform1f(uniforms.u_frame, frame % 251);
-    gl.uniform1f(uniforms.u_word, scene.word);
-    gl.uniform1f(uniforms.u_wordAlpha, scene.wordAlpha);
-    gl.uniform4f(uniforms.u_wordBox, ...scene.wordBox);
+    gl.uniform1f(uniforms.u_frame, Math.floor(frame / 3) % 251);
+    gl.uniform1f(uniforms.u_rush, scene.rush);
+    gl.uniform4fv(uniforms.u_wordBoxes, padded(scene.words.map(({ box }) => box), 8));
+    gl.uniform2fv(uniforms.u_wordStates, padded(scene.words.map(({ layer, sunk }) => [layer, sunk]), 4));
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -184,6 +213,11 @@ export function createSea(canvas, sandImage) {
     setWords,
     resize,
     draw,
+    /** The clock that moves the waves, so that sound can follow them. */
+    now: () => time,
+    async useLite() {
+      paint = await compilePicture(true);
+    },
     /** Advances the simulation by real time, in fixed steps so that every display sees the same waves. */
     advance(seconds) {
       pending = Math.min(pending + seconds, stepLength * 4);

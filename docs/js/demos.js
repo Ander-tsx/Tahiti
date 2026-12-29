@@ -93,7 +93,7 @@ export const demos = {
     title: ["Clipboard", "Portapapeles"],
     render() {
       const { order, copied } = state.clipboard;
-      const items = order.map((index) => `<li>${button("copy", index, `<span>${t(clips[index])}</span>
+      const items = order.map((index) => `<li class="${copied === index ? "is-new" : ""}">${button("copy", index, `<span>${t(clips[index])}</span>
         <em>${copied === index ? t(["Copied", "Copiado"]) : t(["Copy", "Copiar"])}</em>`)}</li>`);
       return `<ul class="clips">${items.join("")}</ul>
         <p class="skipped">${icon("lock")}${t([

@@ -61,6 +61,7 @@ uniform sampler2D u_noise;
 uniform vec2 u_view;
 uniform float u_scroll, u_time, u_swell, u_tide, u_end;
 uniform vec3 u_beach;
+uniform vec3 u_islets[5];
 uniform vec4 u_island;
 uniform float u_islandRadius;
 
@@ -71,13 +72,19 @@ float hanging(vec2 p, vec2 size, float radius) {
   return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - radius;
 }
 
+float join(float a, float b, float k) {
+  float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+  return mix(b, a, h) - k * h * (1.0 - h);
+}
+
 /** Distance to the resting waterline: negative on land. */
 float coast(vec2 p) {
-  float beach = hanging(p, u_beach.xy, u_beach.z);
-  float landing = u_end - p.y;
-  float k = 160.0, h = clamp(0.5 + 0.5 * (landing - beach) / k, 0.0, 1.0);
-  float distance = mix(landing, beach, h) - k * h * (1.0 - h);
-  return distance + (tex(p, 2300.0).x - 0.5) * 110.0 + (tex(p + 90.0, 700.0).x - 0.5) * 34.0 - u_tide;
+  float distance = join(hanging(p, u_beach.xy, u_beach.z), p.y + u_beach.z * 0.4, u_beach.z * 1.5);
+  distance = join(distance, u_end - p.y, 120.0);
+  for (int i = 0; i < 5; i++) {
+    if (u_islets[i].z > 0.0) distance = join(distance, length((p - u_islets[i].xy) * vec2(0.82, 1.0)) - u_islets[i].z, 60.0);
+  }
+  return distance + (tex(p, 2300.0).x - 0.5) * 90.0 + (tex(p + 90.0, 700.0).x - 0.5) * 60.0 - u_tide;
 }
 
 /** Two overlapping waves run up the sand quickly and drain slowly. Returns the waterline; foam is where they break. */
@@ -112,7 +119,7 @@ float islandDistance(vec2 screen) {
 export const simulation = `${header}${shore}
 uniform sampler2D u_state;
 uniform vec2 u_cells;
-uniform float u_shift, u_push;
+uniform float u_shift, u_push, u_wake;
 uniform vec4 u_pointer;
 uniform float u_stir;
 uniform vec3 u_splashes[6];
@@ -151,6 +158,8 @@ void main() {
   float edge = islandDistance(screen);
   height += u_push * exp(-edge * edge / 160.0);
   foam += abs(u_push) * exp(-edge * edge / 90.0) * 1.2;
+  height += u_wake * exp(-edge * edge / 220.0) * 0.5;
+  foam += abs(u_wake) * exp(-edge * edge / 60.0) * (0.4 + tex(p, 90.0).a);
 
   float distance = coast(p), breaking;
   float line = swash(p, distance, breaking);
@@ -164,8 +173,9 @@ void main() {
 export const picture = `${header}${shore}
 uniform sampler2D u_state, u_sand;
 uniform sampler2DArray u_words;
-uniform float u_scale, u_light, u_lamp, u_grain, u_frame, u_word, u_wordAlpha, u_height, u_islandFill, u_grainSize, u_shelf;
-uniform vec4 u_wordBox;
+uniform float u_scale, u_light, u_lamp, u_grain, u_frame, u_height, u_islandFill, u_grainSize, u_shelf, u_rush, u_shoals;
+uniform vec4 u_wordBoxes[2];
+uniform vec2 u_wordStates[2];
 out vec4 color;
 
 float random(vec2 p) {
@@ -174,27 +184,34 @@ float random(vec2 p) {
   return fract((q.x + q.y) * q.z);
 }
 
-float word(vec2 screen) {
-  vec2 uv = (screen - u_wordBox.xy) / u_wordBox.zw;
-  if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) return 0.0;
-  return texture(u_words, vec3(uv, u_word)).r;
+float word(vec2 screen, int index, float blur) {
+  vec2 uv = (screen - u_wordBoxes[index].xy) / u_wordBoxes[index].zw;
+  return textureLod(u_words, vec3(uv, u_wordStates[index].x), blur).r;
 }
 
 vec3 sand(vec2 p) {
   vec3 mean = textureLod(u_sand, vec2(0.5), 10.0).rgb;
   vec3 near = texture(u_sand, p / 620.0).rgb / mean;
+#ifdef LITE
+  return vec3(0.66, 0.47, 0.295) * pow(near, vec3(2.4));
+#else
   vec3 far = texture(u_sand, mat2(0.8, 0.6, -0.6, 0.8) * p / 1500.0).rgb / mean;
   vec2 dunes = tex(p * vec2(0.55, 1.0), 900.0).yz * 0.034 + tex(p, 210.0).yz * 0.012;
   float relief = 1.0 - dot(dunes, vec2(0.45, 0.8)) * 1.5;
   vec3 tone = mix(vec3(0.60, 0.40, 0.235), vec3(0.72, 0.545, 0.36), tex(p + 300.0, 1300.0).x);
   return tone * pow(near * far, vec3(1.9)) * relief * (0.86 + 0.28 * random(floor(p * 1.4)));
+#endif
 }
 
 float caustics(vec2 p) {
+#ifdef LITE
+  return pow(1.0 - tex(p + vec2(u_time * 11.0, u_time * 5.0), 1150.0).a, 7.0) + 0.1;
+#else
   vec2 bend = tex(p + u_time * 7.0, 520.0).yz * 7.0;
   float a = tex(p + bend + vec2(u_time * 11.0, u_time * 5.0), 1150.0).a;
   float b = tex(p * 1.21 - bend - vec2(u_time * 7.0, -u_time * 9.0), 1250.0).a;
   return pow(1.0 - min(a, b), 7.0) + 0.35 * pow(1.0 - max(a, b), 3.0);
+#endif
 }
 
 void main() {
@@ -208,7 +225,8 @@ void main() {
   float line = swash(p, distance, breaking);
   float sheet = distance - line;
   float water = smoothstep(0.0, 5.0, sheet);
-  float deep = 1.0 - exp(-max(distance, 0.0) / u_shelf);
+  float shoal = smoothstep(0.50, 0.70, tex(p + 1700.0, 4200.0).x) * u_shoals;
+  float deep = (1.0 - exp(-max(distance, 0.0) / u_shelf)) * (1.0 - shoal);
   float open = smoothstep(0.0, 260.0, sheet);
 
   vec2 ripple = vec2(
@@ -219,7 +237,7 @@ void main() {
     + tex(p * vec2(1.0, 1.5) + vec2(-26.0, 30.0) * t, 1100.0).yz * 0.034
     + tex(p * vec2(1.5, 1.0) + vec2(17.0, -23.0) * t, 430.0).yz * 0.026
     + tex(p + vec2(-13.0, -19.0) * t, 170.0).yz * 0.014;
-  float calm = mix(0.25, 1.0, open) * mix(0.25, 1.0, min(u_swell, 1.6));
+  float calm = mix(0.25, 1.0, open) * mix(0.25, 1.0, min(u_swell, 1.6)) * (1.0 + u_rush);
   slope *= calm;
   slope += ripple * 0.75;
   vec2 swell = tex(p * vec2(0.45, 1.0) + vec2(9.0, 38.0) * t, 3400.0).yz * 0.05 * calm;
@@ -238,15 +256,31 @@ void main() {
   body *= exp(clamp(dot(slope * 1.6 + swell * 3.2, vec2(-0.55, -0.8)) * 1.2, -0.7, 0.8));
   vec3 sea = ground * through + body * (1.0 - exp(-depth * 0.85));
 
-  float letters = word(screen - lens) * u_wordAlpha;
-  float shade = word(screen - lens * 1.6 - vec2(-9.0, -16.0)) * u_wordAlpha;
-  sea *= 1.0 - 0.5 * shade * (1.0 - letters);
-  sea = mix(sea, vec3(1.75, 1.9, 1.95) * (0.88 + 0.30 * caustics(bent * 1.4)), letters * 0.95);
+  float lap = 0.0;
+  for (int i = 0; i < 2; i++) {
+    vec4 box = u_wordBoxes[i];
+    vec2 from = (screen - box.xy) / box.zw;
+    if (box.z <= 0.0 || abs(from.x - 0.5) > 0.55 || abs(from.y - 0.5) > 0.62) continue;
+    float sunk = u_wordStates[i].y;
+    vec2 bend = lens * (1.0 + 2.2 * sunk);
+    float letters = word(screen - bend, i, sunk * 3.5);
+    float shade = word(screen - bend * 1.5 - vec2(-9.0, -16.0) * (1.0 - 0.6 * sunk), i, 2.0 + sunk * 3.0);
+    sea *= 1.0 - 0.5 * (1.0 - sunk) * shade * (1.0 - letters);
+    vec3 paint = vec3(1.75, 1.9, 1.95) * (0.88 + 0.30 * caustics(bent * 1.4));
+    sea = mix(sea, mix(paint, body * 3.2, sunk * 0.82), letters * (0.95 - 0.35 * sunk));
+    float rim = word(screen - bend, i, 4.6);
+    lap = max(lap, smoothstep(0.16, 0.50, rim) * (1.0 - letters) * (1.0 - smoothstep(0.0, 0.5, sunk))
+      * (0.22 + 0.42 * tex(p + vec2(30.0, 50.0) * t, 800.0).x));
+  }
 
   vec3 normal = normalize(vec3(-slope * 1.5, 1.0));
   vec3 sun = normalize(vec3(-0.34, -0.52, 0.80));
   float facing = max(dot(normal, normalize(sun + vec3(0, 0, 1))), 0.0);
+#ifdef LITE
+  vec2 sparkle = tex(p + vec2(31.0, -17.0) * t, 64.0).yz * 0.045;
+#else
   vec2 sparkle = tex(p + vec2(31.0, -17.0) * t, 74.0).yz * 0.030 + tex(p - vec2(19.0, 23.0) * t, 41.0).yz * 0.022;
+#endif
   vec3 facet = normalize(vec3(-(slope * 1.5 + swell * 2.0 + sparkle * calm), 1.0));
   float glint = max(dot(facet, normalize(sun + vec3(0, 0, 1))), 0.0);
   float glitter = pow(glint, 1500.0) * 3.0 + pow(facing, 70.0) * 0.05;
@@ -255,7 +289,7 @@ void main() {
 
   float lace = tex(bent + slope * 20.0, 420.0).a * 0.55 + tex(bent * 1.1 + 40.0, 150.0).a * 0.45;
   float bubbles = tex(p, 60.0).x;
-  float foam = clamp(max(state.b, breaking), 0.0, 1.0);
+  float foam = clamp(max(max(state.b, breaking), lap), 0.0, 1.0);
   float cover = smoothstep(lace * 1.05 + 0.02, lace * 1.05 + 0.34, foam * 0.98) * mix(0.6, 1.0, bubbles);
   float whitecap = smoothstep(0.71, 0.80, tex(p + vec2(21.0, 34.0) * t, 2600.0).x) * open
     * smoothstep(0.45, 0.1, lace) * 0.5 * smoothstep(0.8, 1.8, u_swell);
@@ -286,9 +320,11 @@ void main() {
 
   float luma = dot(light, vec3(0.3, 0.59, 0.11));
   float seed = u_frame * 17.13;
-  vec2 grain = floor(gl_FragCoord.xy / u_grainSize);
-  float fine = random(grain + seed) + random(grain.yx + seed + 71.7) - 1.0;
-  float coarse = random(floor(grain / 2.0) + seed + 9.1) - 0.5;
-  light += (fine * 0.72 + coarse * 0.5) * u_grain * mix(1.0, 0.55, luma);
+  vec2 grain = floor(gl_FragCoord.xy / max(floor(u_grainSize * u_scale + 0.5), 1.0));
+  vec3 speck = vec3(random(grain + seed), random(grain + seed + 31.3), random(grain + seed + 57.9)) - 0.5;
+  speck = mix(vec3(speck.x + speck.y), speck * 1.5, 0.28);
+  float clump = random(floor(grain / 2.0) + seed + 9.1) - 0.5;
+  light = light * 0.96 + 0.018;
+  light += (speck + clump * 0.55) * u_grain * mix(1.0, 0.6, luma);
   color = vec4(light, 1.0);
 }`;

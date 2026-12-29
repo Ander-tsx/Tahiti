@@ -25,6 +25,8 @@ let notice = null;
 let noticeTimer;
 let hoverTimer;
 let held = null;
+let announced = null;
+let stageTimer;
 let frame = 0;
 let shape = null;
 let velocity = { width: 0, height: 0, top: 0, radius: 0 };
@@ -43,7 +45,7 @@ function targetShape() {
     return { width, height: panel.offsetHeight, top, radius: 26 };
   }
   const radius = (height / 2) * (roundness / 100);
-  if (notice) {
+  if (notice || announced) {
     const width = Math.max(pill.firstElementChild.offsetWidth + 32, coreWidth());
     return { width, height: height + (isNotch() ? 30 : 4), top, radius: Math.max(radius, 18) };
   }
@@ -93,24 +95,37 @@ function animate() {
 
 function renderPill() {
   const [left, right] = hasActivity() ? demos[state.activity].activity() : ["", ""];
-  pill.innerHTML = notice
-    ? `<span class="notice">${noticeContent(notice)}</span>`
+  const message = notice ? noticeContent(notice) : announced && `${icon(announced)}<span>${t(demos[announced].title)}</span>`;
+  pill.innerHTML = message
+    ? `<span class="notice">${message}</span>`
     : `<span class="wing">${left}</span><span class="wing">${right}</span>`;
   pill.setAttribute("aria-label", t(["Open the island demo", "Abrir la demo de la isla"]));
 }
 
+/** The buttons stay in place between redraws so that the selected one can stretch to show its name. */
 function renderTabs() {
-  const half = Math.ceil(modules.length / 2);
-  const tab = (id) => `<button type="button" role="tab" id="tab-${id}" data-tab="${id}" aria-controls="island-content"
-    aria-selected="${id === selected}" tabindex="${id === selected ? 0 : -1}" aria-label="${t(demos[id].title)}"
-    title="${t(demos[id].title)}">${icon(id)}</button>`;
-  tabs.innerHTML = `${modules.slice(0, half).map(tab).join("")}<span class="gap" role="presentation"></span>
-    ${modules.slice(half).map(tab).join("")}`;
+  if (tabs.lang !== document.documentElement.lang) {
+    tabs.lang = document.documentElement.lang;
+    tabs.innerHTML = modules.map((id) => `<button type="button" role="tab" id="tab-${id}" data-tab="${id}"
+      aria-controls="island-content" title="${t(demos[id].title)}">${icon(id)}<span>${t(demos[id].title)}</span></button>`).join("");
+  }
+  for (const tab of tabs.children) {
+    const isSelected = tab.dataset.tab === selected;
+    tab.setAttribute("aria-selected", String(isSelected));
+    tab.tabIndex = isSelected ? 0 : -1;
+  }
 }
+
+let shown = null;
 
 function renderContent() {
   content.setAttribute("aria-labelledby", `tab-${selected}`);
   content.innerHTML = demos[selected].render();
+  const entrance = isOpen ? selected : null;
+  const forward = modules.indexOf(selected) >= modules.indexOf(shown ?? selected);
+  content.classList.toggle("is-entering", entrance !== null && entrance !== shown);
+  content.style.setProperty("--side", forward ? 1 : -1);
+  shown = entrance;
 }
 
 function refreshLiveValues() {
@@ -154,7 +169,9 @@ export function renderIsland({ isTick = false } = {}) {
 export function openIsland(id, { movesFocus = false } = {}) {
   clearTimeout(hoverTimer);
   clearTimeout(noticeTimer);
+  clearTimeout(stageTimer);
   notice = null;
+  announced = null;
   if (id) selected = id;
   isOpen = true;
   renderIsland();
@@ -170,11 +187,51 @@ export function closeIsland({ returnsFocus = false } = {}) {
   if (returnsFocus || hadFocus) pill.focus({ preventScroll: true });
 }
 
-/** Keeps a module open while its part of the page is in view; null lets the island close again. */
-export function holdIsland(id) {
+/**
+ * Keeps a module open while its part of the page is in view; null lets the island close again.
+ * The island first shrinks to the module's name and then opens, so that the change is easy to follow.
+ */
+export function holdIsland(id, onOpen = () => {}) {
+  clearTimeout(stageTimer);
   held = id;
-  if (id) openIsland(id);
-  else closeIsland();
+  announced = null;
+  if (!id) {
+    closeIsland();
+    renderIsland();
+    return;
+  }
+  if (reducedMotion.matches) {
+    openIsland(id);
+    return;
+  }
+  clearTimeout(noticeTimer);
+  notice = null;
+  announced = id;
+  isOpen = false;
+  renderIsland();
+  stageTimer = setTimeout(() => {
+    openIsland(id);
+    onOpen();
+  }, 620);
+}
+
+const findControl = (action, value) => content.querySelector(`[data-action="${action}"][data-value="${value}"]`);
+
+/** Presses a control of the open demo visibly, as a visitor would. */
+export async function pressControl(action, value, signal) {
+  const control = findControl(action, value);
+  if (!control) return;
+  control.classList.add("is-pressed");
+  await new Promise((resolve) => setTimeout(resolve, 420));
+  if (!signal.aborted) actions[action](value);
+  else control.classList.remove("is-pressed");
+}
+
+export function moveSlider(name, value) {
+  const slider = content.querySelector(`[data-slider="${name}"]`);
+  if (!slider) return;
+  slider.value = value;
+  slider.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
 function showNotice(value) {
