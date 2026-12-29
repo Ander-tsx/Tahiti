@@ -1,0 +1,29 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+jobs:
+  release:
+    runs-on: macos-15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: scripts/install-tools.sh "$RUNNER_TEMP/bin"
+      - run: echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - run: scripts/check.sh
+      - run: scripts/package-dmg.sh "${GITHUB_REF_NAME#v}" "$GITHUB_RUN_NUMBER"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          flags=(--verify-tag --generate-notes --title "Tahiti ${GITHUB_REF_NAME#v}")
+          [[ "$GITHUB_REF_NAME" == *-* ]] && flags+=(--prerelease)
+          gh release create "$GITHUB_REF_NAME" build/Tahiti.dmg build/Tahiti.dmg.sha256 \
+            --repo "$GITHUB_REPOSITORY" "${flags[@]}"
