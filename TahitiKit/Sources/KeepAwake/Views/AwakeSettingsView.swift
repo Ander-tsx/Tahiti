@@ -34,7 +34,7 @@ struct AwakeSettingsView: View {
             }
             if module.isShortcutUnavailable {
                 Label(
-                    "Another app uses this shortcut. Choose a different one.",
+                    "This shortcut is already in use. Record a different one.",
                     systemImage: "exclamationmark.triangle"
                 )
                 .foregroundStyle(.orange)

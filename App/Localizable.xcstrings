@@ -600,16 +600,6 @@
         }
       }
     },
-    "Another app uses this shortcut. Choose a different one." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Otra app usa esta función rápida. Elige otra."
-          }
-        }
-      }
-    },
     "App" : {
       "localizations" : {
         "es" : {
