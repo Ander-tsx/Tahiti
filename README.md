@@ -11,6 +11,8 @@ on: the song that is playing, a timer or your next event.
 
 It is a native Swift app for macOS 14 or later, on Apple silicon and Intel, in English and Spanish.
 
+[![Tahiti in use on a Mac](docs/assets/demo.webp)](https://tahiti.kyloo.com.mx/#demo)
+
 ![Now Playing, Clipboard, Keep Awake, Focus, Agenda and Alerts](docs/assets/modules.jpg)
 
 ## Features
@@ -32,7 +34,7 @@ notch attached to the top edge, and adjust its size and corners.
 | **Teleprompter** | Your script scrolling right below the camera, at the pace, size and direction you need. |
 | **Converter** | Drag files onto the island, choose a format and drag the result out. Images, PDFs, documents, tables, audio and video. |
 | **System** | Processor, memory, network, storage and battery, and the apps that use them most. |
-| **Notes** | Notes and checklists, with search, pins and a keyboard shortcut to start one from any app. |
+| **Notes** | Notes with headings, checklists, links and #tags. Search, pin, share or save them as Markdown. |
 
 Everything is converted on your Mac. macOS cannot create WebP, OGG, Opus, WebM or MKV files, nor read MKV or WebM; the
 Converter adds them when [ffmpeg](https://ffmpeg.org) is installed (`brew install ffmpeg`).

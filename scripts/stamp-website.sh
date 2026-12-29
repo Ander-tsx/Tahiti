@@ -7,5 +7,5 @@ folder=$1
 version=$2
 
 find "$folder" \( -name '*.html' -o -name '*.css' -o -name '*.js' \) -print0 | xargs -0 perl -pi -e '
-  s{(["\x27])((?!https?:)[\w./-]+\.(?:js|css|jpg|png|woff2))\1}{$1$2?v='"$version"'$1}g
+  s{(["\x27])((?!https?:)[\w./-]+\.(?:js|css|jpg|png|mp4|woff2))\1}{$1$2?v='"$version"'$1}g
 '

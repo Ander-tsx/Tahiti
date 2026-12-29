@@ -12,6 +12,8 @@ Espejo, Avisos, Teleprompter, Conversor de archivos, Sistema y Notas. Activa sol
 
 Es una app nativa para macOS 14 o posterior, con Apple silicon o Intel, en español e inglés.
 
+[![Tahití en uso en una Mac](docs/assets/demo.webp)](https://tahiti.kyloo.com.mx/#demo)
+
 ![Seis funciones de Tahití, en inglés](docs/assets/modules.jpg)
 
 ## Instalación

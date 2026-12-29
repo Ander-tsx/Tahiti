@@ -74,6 +74,21 @@ function startGuides() {
   }
 }
 
+/** The recording plays inside the island. Its address, #demo, can be shared. */
+function startFilmLinks() {
+  const open = (movesFocus) => {
+    stopTour();
+    openIsland("film", { movesFocus });
+  };
+  for (const link of document.querySelectorAll("[data-film]")) {
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      open(event.detail === 0);
+    });
+  }
+  if (location.hash === "#demo") open(false);
+}
+
 /** Text on the sand turns white when the visitor dims the sun. */
 function followLight() {
   root.classList.toggle("is-dim", state.isNight || state.controls.brightness < 55);
@@ -107,6 +122,7 @@ followScenes((scene) => {
   holdIsland(module ?? null, () => startTour(module));
   if (tour) startTour(tour);
 });
+startFilmLinks();
 subscribe(renderIsland);
 subscribe(followLight);
 onLanguageChange(() => {

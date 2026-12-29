@@ -1,4 +1,5 @@
 import { actions, demos, noticeContent } from "./demos.js";
+import { film, filmWidth, refreshFilm, resizeFilm, startFilm, toggleFilm } from "./film.js";
 import { guides } from "./guides.js";
 import { icon } from "./icons.js";
 import { t } from "./language.js";
@@ -19,9 +20,10 @@ const tabs = element.querySelector(".tabs");
 const content = element.querySelector(".content");
 const noticeStatus = document.querySelector("#notice-status");
 
-const pages = { ...demos, ...guides };
+const pages = { ...demos, ...guides, film };
 const guideIds = Object.keys(guides);
-const siblings = (id) => (guides[id] ? guideIds : modules);
+const siblings = (id) => (id === "film" ? ["film"] : guides[id] ? guideIds : modules);
+const isFilmOpen = () => isOpen && selected === "film";
 
 const keys = ["width", "height", "top", "radius"];
 let isOpen = false;
@@ -45,7 +47,8 @@ function targetShape() {
   const { height, roundness } = state.shape;
   const top = isNotch() ? 0 : 8;
   if (isOpen) {
-    const width = Math.min(592, innerWidth - 16);
+    const normal = Math.min(592, innerWidth - 16);
+    const width = isFilmOpen() ? filmWidth(normal) : normal;
     panel.style.width = `${width}px`;
     return { width, height: panel.offsetHeight, top, radius: 26 };
   }
@@ -138,16 +141,23 @@ function dismissPage(side) {
 }
 
 function renderContent() {
+  // Drawing the film again would start it over.
+  if (isFilmOpen() && shown === "film") {
+    refreshFilm(content);
+    return;
+  }
   const entrance = isOpen ? selected : null;
-  const order = [...modules, ...guideIds];
+  const order = [...modules, ...guideIds, "film"];
   const side = order.indexOf(selected) >= order.indexOf(shown ?? selected) ? 1 : -1;
   if (entrance && shown && entrance !== shown && !reducedMotion.matches) dismissPage(side);
   content.setAttribute("aria-labelledby", `tab-${selected}`);
   content.innerHTML = pages[selected].render();
   content.classList.toggle("is-guide", selected in guides);
+  content.classList.toggle("is-film", selected === "film");
   content.classList.toggle("is-entering", entrance !== null && entrance !== shown);
   content.style.setProperty("--side", side);
   shown = entrance;
+  if (isFilmOpen()) startFilm(content);
 }
 
 function refreshLiveValues() {
@@ -194,7 +204,7 @@ export function openIsland(id, { movesFocus = false } = {}) {
   clearTimeout(stageTimer);
   notice = null;
   announced = null;
-  selected = id ?? (guides[selected] ? modules[0] : selected);
+  selected = id ?? (modules.includes(selected) ? selected : modules[0]);
   isOpen = true;
   renderIsland();
   if (movesFocus) tabs.querySelector("[aria-selected=\"true\"]").focus();
@@ -271,6 +281,17 @@ function showNotice(value) {
   }, 2600);
 }
 
+function controlFilm(value) {
+  if (value === "close") {
+    closeIsland();
+  } else if (value === "resize") {
+    resizeFilm();
+    renderIsland();
+  } else {
+    toggleFilm(content);
+  }
+}
+
 function select(id, { movesFocus = false } = {}) {
   selected = id;
   renderIsland();
@@ -312,6 +333,7 @@ export function startIsland(shapeListener) {
     const { action, value } = control.dataset;
     if (action === "notice") showNotice(value);
     else if (action === "guide") select(value, { movesFocus: true });
+    else if (action === "film") controlFilm(value);
     else actions[action](value);
   });
   content.addEventListener("input", handleSlider);
@@ -319,7 +341,7 @@ export function startIsland(shapeListener) {
     if (key === "Escape") closeIsland();
   });
   document.addEventListener("pointerdown", ({ target }) => {
-    if (isOpen && !held && !element.contains(target) && !target.closest("[data-guide]")) closeIsland();
+    if (isOpen && !held && !element.contains(target) && !target.closest("[data-guide], [data-film]")) closeIsland();
   });
   surface.addEventListener("pointerenter", () => {
     if (!canHover.matches) return;
@@ -330,7 +352,7 @@ export function startIsland(shapeListener) {
     if (!canHover.matches || buttons !== 0) return;
     clearTimeout(hoverTimer);
     hoverTimer = setTimeout(() => {
-      if (!held && !element.querySelector(":focus-visible")) closeIsland();
+      if (!held && !isFilmOpen() && !element.querySelector(":focus-visible")) closeIsland();
     }, 420);
   });
   addEventListener("resize", () => animate());
