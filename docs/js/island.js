@@ -1,7 +1,7 @@
 import { actions, demos, noticeContent } from "./demos.js";
 import { icon } from "./icons.js";
 import { t } from "./language.js";
-import { enabledModules, state, update } from "./state.js";
+import { modules, state, update } from "./state.js";
 
 // The same spring as the app: response 0.38 s, damping fraction 0.82.
 const stiffness = (2 * Math.PI / 0.38) ** 2;
@@ -24,32 +24,33 @@ let selected = "media";
 let notice = null;
 let noticeTimer;
 let hoverTimer;
-let openedAt = 0;
+let held = null;
 let frame = 0;
 let shape = null;
 let velocity = { width: 0, height: 0, top: 0, radius: 0 };
 let onShape = () => {};
 
-export const currentShape = () => shape;
+const hasActivity = () => state.activity !== null;
 
-const hasActivity = () => state.activity !== null && enabledModules().includes(state.activity);
+const isNotch = () => state.shape.style === "notch";
 
 function targetShape() {
-  const top = state.hasNotch ? 0 : 5;
+  const { height, roundness } = state.shape;
+  const top = isNotch() ? 0 : 8;
   if (isOpen) {
     const width = Math.min(592, innerWidth - 16);
     panel.style.width = `${width}px`;
     return { width, height: panel.offsetHeight, top, radius: 26 };
   }
-  const height = state.hasNotch ? 36 : 30;
-  const wing = narrow.matches ? 48 : 62;
+  const radius = (height / 2) * (roundness / 100);
   if (notice) {
-    const width = pill.firstElementChild.offsetWidth + 32;
-    return { width, height: state.hasNotch ? 66 : 36, top, radius: state.hasNotch ? 20 : 18 };
+    const width = Math.max(pill.firstElementChild.offsetWidth + 32, coreWidth());
+    return { width, height: height + (isNotch() ? 30 : 4), top, radius: Math.max(radius, 18) };
   }
-  const core = state.hasNotch ? (narrow.matches ? 92 : 180) : (hasActivity() ? 40 : 96);
-  return { width: core + (hasActivity() ? wing * 2 : 0), height, top, radius: state.hasNotch ? 12 : 15 };
+  return { width: coreWidth() + (hasActivity() ? (narrow.matches ? 96 : 124) : 0), height, top, radius };
 }
+
+const coreWidth = () => Math.max(state.shape.width * (narrow.matches ? 0.5 : 1), 40);
 
 function apply() {
   element.style.setProperty("--width", `${shape.width}px`);
@@ -99,28 +100,21 @@ function renderPill() {
 }
 
 function renderTabs() {
-  const ids = enabledModules();
-  const half = Math.ceil(ids.length / 2);
+  const half = Math.ceil(modules.length / 2);
   const tab = (id) => `<button type="button" role="tab" id="tab-${id}" data-tab="${id}" aria-controls="island-content"
     aria-selected="${id === selected}" tabindex="${id === selected ? 0 : -1}" aria-label="${t(demos[id].title)}"
     title="${t(demos[id].title)}">${icon(id)}</button>`;
-  tabs.innerHTML = `${ids.slice(0, half).map(tab).join("")}<span class="gap" role="presentation"></span>
-    ${ids.slice(half).map(tab).join("")}`;
+  tabs.innerHTML = `${modules.slice(0, half).map(tab).join("")}<span class="gap" role="presentation"></span>
+    ${modules.slice(half).map(tab).join("")}`;
 }
 
 function renderContent() {
-  if (enabledModules().length === 0) {
-    content.removeAttribute("aria-labelledby");
-    content.innerHTML = `<div class="nothing"><p class="strong">${t(["Every module is off", "Todos los módulos están apagados"])}</p>
-      <p class="soft">${t(["Turn one on in the list below.", "Enciende uno en la lista de abajo."])}</p></div>`;
-    return;
-  }
   content.setAttribute("aria-labelledby", `tab-${selected}`);
   content.innerHTML = demos[selected].render();
 }
 
 function refreshLiveValues() {
-  const values = { ...demos[selected]?.live?.() };
+  const values = { ...demos[selected].live?.() };
   if (state.activity === "focus") values.short = demos.focus.live().left;
   if (state.activity === "awake") values.short = demos.awake.live().awake.match(/[\d:]+/)?.[0] ?? "";
   for (const node of element.querySelectorAll("[data-live]")) {
@@ -140,10 +134,8 @@ export function renderIsland({ isTick = false } = {}) {
     refreshLiveValues();
     return;
   }
-  const ids = enabledModules();
-  if (!ids.includes(selected)) selected = ids[0] ?? null;
   const focused = panel.contains(document.activeElement) ? { ...document.activeElement.dataset } : null;
-  element.classList.toggle("has-notch", state.hasNotch);
+  element.classList.toggle("has-notch", isNotch());
   element.classList.toggle("is-open", isOpen);
   element.classList.toggle("is-playing", state.media.isPlaying);
   pill.setAttribute("aria-expanded", String(isOpen));
@@ -165,9 +157,8 @@ export function openIsland(id, { movesFocus = false } = {}) {
   notice = null;
   if (id) selected = id;
   isOpen = true;
-  openedAt = scrollY;
   renderIsland();
-  if (movesFocus) (tabs.querySelector('[aria-selected="true"]') ?? panel.querySelector(".close")).focus();
+  if (movesFocus) tabs.querySelector("[aria-selected=\"true\"]").focus();
 }
 
 export function closeIsland({ returnsFocus = false } = {}) {
@@ -179,15 +170,23 @@ export function closeIsland({ returnsFocus = false } = {}) {
   if (returnsFocus || hadFocus) pill.focus({ preventScroll: true });
 }
 
+/** Keeps a module open while its part of the page is in view; null lets the island close again. */
+export function holdIsland(id) {
+  held = id;
+  if (id) openIsland(id);
+  else closeIsland();
+}
+
 function showNotice(value) {
-  closeIsland();
+  isOpen = false;
   notice = value;
   noticeStatus.innerHTML = noticeContent(value);
   renderIsland();
   noticeTimer = setTimeout(() => {
     notice = null;
     noticeStatus.textContent = "";
-    renderIsland();
+    if (held) openIsland(held);
+    else renderIsland();
   }, 2600);
 }
 
@@ -198,24 +197,22 @@ function select(id, { movesFocus = false } = {}) {
 }
 
 function handleTabKey(event) {
-  const ids = enabledModules();
-  const index = ids.indexOf(selected);
+  const index = modules.indexOf(selected);
   const next = {
-    ArrowRight: (index + 1) % ids.length,
-    ArrowLeft: (index - 1 + ids.length) % ids.length,
+    ArrowRight: (index + 1) % modules.length,
+    ArrowLeft: (index - 1 + modules.length) % modules.length,
     Home: 0,
-    End: ids.length - 1,
+    End: modules.length - 1,
   }[event.key];
   if (next === undefined) return;
   event.preventDefault();
-  select(ids[next], { movesFocus: true });
+  select(modules[next], { movesFocus: true });
 }
 
 function handleSlider({ target }) {
   if (!target.dataset.slider) return;
   target.style.setProperty("--value", `${target.value}%`);
   update(({ controls }) => { controls[target.dataset.slider] = Number(target.value); }, { isTick: true });
-  onShape(shape);
 }
 
 export function startIsland(shapeListener) {
@@ -235,12 +232,11 @@ export function startIsland(shapeListener) {
     else actions[action](value);
   });
   content.addEventListener("input", handleSlider);
-  panel.querySelector(".close").addEventListener("click", () => closeIsland({ returnsFocus: true }));
   document.addEventListener("keydown", ({ key }) => {
     if (key === "Escape") closeIsland();
   });
   document.addEventListener("pointerdown", ({ target }) => {
-    if (isOpen && !element.contains(target) && !target.closest("[data-keeps-island]")) closeIsland();
+    if (isOpen && !held && !element.contains(target)) closeIsland();
   });
   surface.addEventListener("pointerenter", () => {
     if (!canHover.matches) return;
@@ -251,12 +247,9 @@ export function startIsland(shapeListener) {
     if (!canHover.matches || buttons !== 0) return;
     clearTimeout(hoverTimer);
     hoverTimer = setTimeout(() => {
-      if (!element.querySelector(":focus-visible")) closeIsland();
+      if (!held && !element.querySelector(":focus-visible")) closeIsland();
     }, 420);
   });
-  addEventListener("scroll", () => {
-    if (isOpen && Math.abs(scrollY - openedAt) > 90) closeIsland();
-  }, { passive: true });
   addEventListener("resize", () => animate());
   renderIsland();
 }

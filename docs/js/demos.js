@@ -106,9 +106,9 @@ export const demos = {
   actions: {
     title: ["Quick Actions", "Acciones"],
     render() {
-      const isDark = document.documentElement.dataset.theme === "dark";
+      const { isNight } = state;
       return `<div class="tiles">
-        ${button("theme", "", `${icon(isDark ? "sun" : "moon")}<span>${t(["Dark Mode", "Modo oscuro"])}</span>`)}
+        ${button("theme", "", `${icon(isNight ? "sun" : "moon")}<span>${t(["Dark Mode", "Modo oscuro"])}</span>`)}
         ${button("visit", "", `${icon("globe")}<span>github.com</span>`)}
         ${button("notice", "command", `${icon("command")}<span>${t(noticeText.command)}</span>`)}
         ${button("notice", "shortcut", `${icon("shortcut")}<span>${t(noticeText.shortcut)}</span>`)}
@@ -144,7 +144,6 @@ export const demos = {
     render: () => `<div class="sliders">
       ${slider("volume", "speaker", t(["Volume", "Volumen"]))}
       ${slider("brightness", "sun", t(["Brightness", "Brillo"]))}
-      <p class="soft">${t(["Brightness changes the water on this page.", "El brillo cambia el agua de esta página."])}</p>
     </div>`,
   },
 
@@ -156,8 +155,7 @@ export const demos = {
       return `<div class="focus"><span class="ring" data-live="ring" style="--done:${1 - left / 1500}">
           <span data-live="left">${clock(left)}</span></span>
         <div><p class="strong">${t(["Focus", "Enfoque"])}</p>
-          <p class="soft">${t(["Close the island and the countdown stays in view.",
-            "Cierra la isla y la cuenta sigue a la vista."])}</p>
+          <p class="soft">${t(["Start it and the sea goes quiet.", "Inícialo y el mar se calma."])}</p>
           <div class="row">${button("focus", "", label, `class="prominent"`)}
           ${button("focus-reset", "", t(["Reset", "Restablecer"]))}</div></div></div>`;
     },
@@ -224,10 +222,7 @@ export const actions = {
     clipboard.order = [index, ...clipboard.order.filter((other) => other !== index)];
     clipboard.copied = index;
   }),
-  theme: () => update(() => {
-    const { dataset } = document.documentElement;
-    dataset.theme = dataset.theme === "dark" ? "light" : "dark";
-  }),
+  theme: () => update((current) => { current.isNight = !current.isNight; }),
   visit: () => window.open("https://github.com/Ander-tsx/Tahiti", "_blank", "noopener"),
   awake: (value) => update((current) => {
     const isSame = current.awake.mode === value;

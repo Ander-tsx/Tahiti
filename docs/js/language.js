@@ -11,7 +11,7 @@ export function onLanguageChange(listener) {
 }
 
 function applyTitle() {
-  document.title = t(["Tahiti: an island for the top of your Mac", "Tahití: una isla en lo alto de tu Mac"]);
+  document.title = t(["Tahiti: an island for your Mac", "Tahití: una isla para tu Mac"]);
 }
 
 export function startLanguageSwitch(buttons) {

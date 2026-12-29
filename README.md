@@ -95,6 +95,8 @@ To add a module:
 Now Playing uses [mediaremote-adapter](https://github.com/ungive/mediaremote-adapter) by Jonas van den Berg and contributors, under the
 [BSD 3-Clause license](Vendor/mediaremote-adapter/LICENSE).
 
+The website's sand is [Aerial Beach 01](https://polyhaven.com/a/aerial_beach_01) from Poly Haven (CC0) and its lettering is [Anybody](https://github.com/Etcetera-Type-Co/Anybody) (SIL Open Font License).
+
 ## License
 
 [MIT](LICENSE). Tahiti is an independent project, not affiliated with or endorsed by Apple Inc.

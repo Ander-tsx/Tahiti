@@ -1,51 +1,81 @@
-import { createChart } from "./chart.js";
 import { startClock } from "./demos.js";
-import { closeIsland, currentShape, openIsland, renderIsland, startIsland } from "./island.js";
+import { holdIsland, renderIsland, startIsland } from "./island.js";
 import { onLanguageChange, startLanguageSwitch } from "./language.js";
-import { refreshModules, startModules } from "./modules.js";
-import { state, subscribe, update } from "./state.js";
+import { startScene } from "./scene.js";
+import { subscribe, update } from "./state.js";
 
-const canvas = document.querySelector("#water");
-const chart = createChart(canvas);
-let isScheduled = false;
+const root = document.documentElement;
+const form = document.querySelector(".shape");
 
-function drawWater() {
-  const shape = currentShape();
-  if (!chart || isScheduled || !shape || scrollY > canvas.clientHeight) return;
-  isScheduled = true;
-  requestAnimationFrame(() => {
-    isScheduled = false;
-    chart.draw({ ...currentShape(), top: currentShape().top + scrollY, daylight: state.controls.brightness / 100 });
-  });
+function startShapeControls() {
+  form.addEventListener("submit", (event) => event.preventDefault());
+  form.addEventListener("input", () => update((current) => {
+    const values = new FormData(form);
+    current.shape = {
+      style: values.get("style"),
+      width: Number(values.get("width")),
+      height: Number(values.get("height")),
+      roundness: Number(values.get("roundness")),
+    };
+  }));
 }
 
-canvas.classList.toggle("is-ready", chart !== null);
-new ResizeObserver(() => {
-  chart?.resize();
-  drawWater();
-}).observe(canvas);
-addEventListener("scroll", drawWater, { passive: true });
+/** Buttons lean towards the pointer and fill with water from where it came in. */
+function startButtons() {
+  if (!matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) return;
+  for (const button of document.querySelectorAll(".action")) {
+    const place = ({ clientX, clientY }) => {
+      const { left, top, width, height } = button.getBoundingClientRect();
+      return [clientX - left, clientY - top, width, height];
+    };
+    button.addEventListener("pointerenter", (event) => {
+      const [x, y] = place(event);
+      button.style.setProperty("--x", `${x}px`);
+      button.style.setProperty("--y", `${y}px`);
+    });
+    button.addEventListener("pointermove", (event) => {
+      const [x, y, width, height] = place(event);
+      button.style.setProperty("--pull-x", `${(x - width / 2) * 0.12}px`);
+      button.style.setProperty("--pull-y", `${(y - height / 2) * 0.25}px`);
+    });
+    button.addEventListener("pointerleave", () => {
+      button.style.removeProperty("--pull-x");
+      button.style.removeProperty("--pull-y");
+    });
+  }
+}
 
-startLanguageSwitch(document.querySelectorAll("[name=language]"));
-startIsland(drawWater);
-startModules();
-startClock();
+function followScenes(onChange) {
+  const scenes = [...document.querySelectorAll(".scene, footer")];
+  let current = null;
+  const refresh = () => {
+    const middle = innerHeight * 0.5;
+    const scene = scenes.findLast((candidate) => candidate.getBoundingClientRect().top <= middle) ?? scenes[0];
+    if (scene === current) return;
+    current?.classList.remove("is-current");
+    scene.classList.add("is-current");
+    current = scene;
+    holdIsland(scene.dataset.module ?? null);
+    onChange(scene);
+  };
+  addEventListener("scroll", refresh, { passive: true });
+  addEventListener("resize", refresh);
+  refresh();
+}
+
+startLanguageSwitch(document.querySelectorAll(".languages button"));
+const sea = await startScene(document.querySelector("#sea")).catch((error) => {
+  console.warn("Showing the still sea:", error.message);
+  return null;
+});
+root.classList.toggle("is-alive", sea !== null);
+startIsland((shape) => sea?.setIsland(shape));
+startShapeControls();
+startButtons();
+followScenes((scene) => sea?.show(scene));
 subscribe(renderIsland);
 onLanguageChange(() => {
   renderIsland();
-  refreshModules();
+  sea?.redrawWords();
 });
-
-// Links can ask for a state, such as ?island=focus, ?island=closed or ?display=pill.
-const query = new URLSearchParams(location.search);
-const requested = query.get("island");
-if (query.get("display") === "pill") update((current) => { current.hasNotch = false; });
-
-for (const choice of document.querySelectorAll("[name=display]")) {
-  choice.checked = (choice.value === "notch") === state.hasNotch;
-  choice.addEventListener("change", () => update((current) => { current.hasNotch = choice.value === "notch"; }));
-}
-
-if (requested !== "closed" && scrollY < 40) {
-  setTimeout(() => openIsland(state.modules.some(({ id }) => id === requested) ? requested : "media"), 700);
-}
+startClock();

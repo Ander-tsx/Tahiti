@@ -34,3 +34,7 @@ fuera de los respaldos; también puedes conservarlo solo en la memoria.
 El [README en inglés](README.md) explica cada módulo, cómo compilar el proyecto y cómo agregar un módulo.
 
 [Licencia MIT](LICENSE). Tahití es un proyecto independiente, sin afiliación ni respaldo de Apple Inc.
+
+## Créditos
+
+La arena de la web es [Aerial Beach 01](https://polyhaven.com/a/aerial_beach_01), de Poly Haven (CC0), y su tipografía es [Anybody](https://github.com/Etcetera-Type-Co/Anybody) (SIL Open Font License).
