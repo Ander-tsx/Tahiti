@@ -11,13 +11,32 @@ public final class ClipboardModule: IslandModule {
         title: String(localized: "Clipboard"),
         symbolName: "list.clipboard.fill"
     )
-    @ObservationIgnored private let context: ModuleContext
+    @ObservationIgnored let store: ClipboardStore
+    @ObservationIgnored let artwork: ClipboardArtwork
 
-    public init(context: ModuleContext) {
-        self.context = context
+    public convenience init(context: ModuleContext) {
+        self.init(context: context, dependencies: .init(shortcuts: context.hotKeys))
+    }
+
+    init(context: ModuleContext, dependencies: ClipboardStore.Dependencies) {
+        store = ClipboardStore(context: context, moduleID: descriptor.id, dependencies: dependencies)
+        artwork = ClipboardArtwork(storage: store.storage)
+    }
+
+    public func activate() {
+        store.activate()
+    }
+
+    public func deactivate() {
+        store.deactivate()
+        artwork.removeAll()
     }
 
     public func makeContentView() -> AnyView {
-        AnyView(IslandEmptyState(symbolName: descriptor.symbolName, title: "Clipboard", message: "Coming soon"))
+        AnyView(ClipboardTrayView(store: store, artwork: artwork))
+    }
+
+    public func makeSettingsView() -> AnyView? {
+        AnyView(ClipboardSettingsView(store: store))
     }
 }

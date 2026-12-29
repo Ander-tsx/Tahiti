@@ -11,13 +11,31 @@ public final class QuickActionsModule: IslandModule {
         title: String(localized: "Quick Actions"),
         symbolName: "bolt.fill"
     )
-    @ObservationIgnored private let context: ModuleContext
+    @ObservationIgnored let store: QuickActionsStore
 
-    public init(context: ModuleContext) {
-        self.context = context
+    public convenience init(context: ModuleContext) {
+        self.init(context: context, system: LiveActionSystem(), shortcuts: context.hotKeys)
+    }
+
+    init(context: ModuleContext, system: any ActionSystem, shortcuts: any ShortcutRegistering) {
+        store = QuickActionsStore(context: context, moduleID: descriptor.id, system: system, shortcuts: shortcuts)
+    }
+
+    public func activate() {
+        store.activate()
+    }
+
+    public func deactivate() {
+        store.deactivate()
     }
 
     public func makeContentView() -> AnyView {
-        AnyView(IslandEmptyState(symbolName: descriptor.symbolName, title: "Quick Actions", message: "Coming soon"))
+        store.load()
+        return AnyView(QuickActionsGridView(store: store))
+    }
+
+    public func makeSettingsView() -> AnyView? {
+        store.load()
+        return AnyView(QuickActionsSettingsView(store: store))
     }
 }
