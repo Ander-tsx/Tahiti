@@ -38,6 +38,8 @@
 .tabs [aria-selected="true"] { color: #fff; background: #ffffff29; }
 .tabs [aria-selected="true"] span { max-width: 120px; margin-left: 7px; opacity: 1; }
 .content { height: 204px; padding: 8px 0 20px; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; }
+.content.is-guide { height: auto; min-height: 204px; }
+.content.is-leaving { position: absolute; top: 44px; left: 16px; right: 16px; pointer-events: none; animation: leave .2s ease-in both; }
 .is-entering > * > * { animation: enter .55s cubic-bezier(.2, .9, .25, 1) both; }
 .is-entering > * > :nth-child(2) { animation-delay: .07s; }
 .is-entering > * > :nth-child(3) { animation-delay: .14s; }
@@ -114,10 +116,26 @@
 .glass::before { top: 30px; width: 46px; height: 54px; border-radius: 50%; }
 .glass::after { top: 92px; width: 112px; height: 80px; border-radius: 50px 50px 0 0; }
 
+.content ol { list-style: none; margin: 0; padding: 0; }
+.install { display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: 10px; }
+.install li { display: grid; justify-items: center; align-content: space-between; gap: 14px; min-height: 148px; padding: 22px 10px 16px; border-radius: 16px; background: #ffffff14; text-align: center; font-size: .9rem; }
+.figure { display: flex; align-items: center; gap: 12px; height: 48px; }
+.figure .icon { width: 42px; height: 42px; stroke-width: 1.3; color: var(--accent-tint); }
+.figure .icon:nth-child(2) { width: 20px; stroke-width: 2; color: #ffffffa6; animation: nudge 1.4s ease-in-out infinite alternate; }
+.launch { display: grid; gap: 14px; }
+.choices.two { grid-template-columns: 1fr 1fr; }
+.steps { display: grid; gap: 9px; counter-reset: step; font-size: .9375rem; }
+.steps li { position: relative; counter-increment: step; padding: 2px 0 2px 36px; }
+.steps li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); font-size: .8125rem; font-weight: 700; }
+.promises { display: grid; gap: 14px; font-size: .9375rem; }
+.promises li { display: flex; align-items: center; gap: 14px; }
+.promises .icon { font-size: 1.2rem; color: var(--accent-tint); }
 
 @keyframes bars { to { transform: scaleY(1); } }
 @keyframes appear { from { opacity: 0; transform: translateX(-50%) translateY(6px); } }
 @keyframes enter { from { opacity: 0; transform: translateX(calc(var(--side, 1) * 26px)) scale(.97); } }
+@keyframes leave { to { opacity: 0; transform: translateX(calc(var(--side, 1) * -22px)) scale(.98); } }
+@keyframes nudge { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
 @keyframes arrive { from { transform: translateY(46px) scale(.96); background: var(--accent); } }
 
 @media (max-width: 700px) {
@@ -135,6 +153,11 @@
   .focus, .mirror { gap: 18px; }
   .agenda { grid-template-columns: 76px 1fr; gap: 12px; }
   .day b { font-size: 3rem; }
+  .install { gap: 6px; }
+  .install li { padding-inline: 6px; font-size: .8125rem; }
+  .install [data-action] { padding-inline: 8px; }
+  .figure { gap: 6px; }
+  .figure :is(img, .icon:not(:nth-child(2))) { width: 32px; height: 32px; }
   .glass { width: 128px; height: 128px; }
 }
 

@@ -49,11 +49,17 @@ const tours = {
     await wait(900, signal);
     const move = (name) => (value) => moveSlider(name, value);
     const { volume, brightness } = state.controls;
-    await glide(volume, 100, 800, signal, move("volume"));
-    await glide(100, 20, 1300, signal, move("volume"));
-    await glide(20, 60, 700, signal, move("volume"));
-    await glide(brightness, 15, 1200, signal, move("brightness"));
-    await glide(15, 100, 1200, signal, move("brightness"));
+    try {
+      await glide(volume, 100, 800, signal, move("volume"));
+      await glide(100, 20, 1300, signal, move("volume"));
+      await glide(20, 60, 700, signal, move("volume"));
+      await glide(brightness, 15, 1200, signal, move("brightness"));
+      await glide(15, 100, 1200, signal, move("brightness"));
+    } finally {
+      // Leaving halfway must not keep the rest of the page dark.
+      move("volume")(60);
+      move("brightness")(100);
+    }
   },
   async yours(signal) {
     await wait(700, signal);

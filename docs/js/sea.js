@@ -76,7 +76,7 @@ export async function createSea(canvas, sandImage, { isLite = false } = {}) {
   ]);
   paint = firstPaint;
   const scene = {
-    scroll: 0, swell: 1, tide: 0, light: 1, lamp: 0, grain: 0.3, grainSize: 1.5, shelf: 330, wake: 0, rush: 0, shoals: 0.62,
+    scroll: 0, swell: 1, tide: 0, light: 1, lamp: 0, grain: 0.15, grainSize: 1, shelf: 330, wake: 0, rush: 0, shoals: 0.62,
     beach: [400, 300, 90], end: 1e5, island: [0, 0, 0, 0], islandRadius: 22, islandFill: 0, push: 0,
     islets: [],
     /** At most two: { layer, sunk, box: [x, y, width, height] }. */

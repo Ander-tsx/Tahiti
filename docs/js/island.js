@@ -1,4 +1,5 @@
 import { actions, demos, noticeContent } from "./demos.js";
+import { guides } from "./guides.js";
 import { icon } from "./icons.js";
 import { t } from "./language.js";
 import { modules, state, update } from "./state.js";
@@ -17,6 +18,10 @@ const panel = element.querySelector(".panel");
 const tabs = element.querySelector(".tabs");
 const content = element.querySelector(".content");
 const noticeStatus = document.querySelector("#notice-status");
+
+const pages = { ...demos, ...guides };
+const guideIds = Object.keys(guides);
+const siblings = (id) => (guides[id] ? guideIds : modules);
 
 const keys = ["width", "height", "top", "radius"];
 let isOpen = false;
@@ -95,7 +100,7 @@ function animate() {
 
 function renderPill() {
   const [left, right] = hasActivity() ? demos[state.activity].activity() : ["", ""];
-  const message = notice ? noticeContent(notice) : announced && `${icon(announced)}<span>${t(demos[announced].title)}</span>`;
+  const message = notice ? noticeContent(notice) : announced && `${icon(announced)}<span>${t(pages[announced].title)}</span>`;
   pill.innerHTML = message
     ? `<span class="notice">${message}</span>`
     : `<span class="wing">${left}</span><span class="wing">${right}</span>`;
@@ -104,10 +109,12 @@ function renderPill() {
 
 /** The buttons stay in place between redraws so that the selected one can stretch to show its name. */
 function renderTabs() {
-  if (tabs.lang !== document.documentElement.lang) {
-    tabs.lang = document.documentElement.lang;
-    tabs.innerHTML = modules.map((id) => `<button type="button" role="tab" id="tab-${id}" data-tab="${id}"
-      aria-controls="island-content" title="${t(demos[id].title)}">${icon(id)}<span>${t(demos[id].title)}</span></button>`).join("");
+  const group = siblings(selected);
+  const { lang } = document.documentElement;
+  if (tabs.lang !== lang || tabs.firstElementChild?.dataset.tab !== group[0]) {
+    tabs.lang = lang;
+    tabs.innerHTML = group.map((id) => `<button type="button" role="tab" id="tab-${id}" data-tab="${id}"
+      aria-controls="island-content" title="${t(pages[id].title)}">${icon(id)}<span>${t(pages[id].title)}</span></button>`).join("");
   }
   for (const tab of tabs.children) {
     const isSelected = tab.dataset.tab === selected;
@@ -118,18 +125,33 @@ function renderTabs() {
 
 let shown = null;
 
+/** Lets the previous page slide away while the next one comes in, so the open island never blinks. */
+function dismissPage(side) {
+  panel.querySelector(".is-leaving")?.remove();
+  const page = document.createElement("div");
+  page.className = "content is-leaving";
+  page.inert = true;
+  page.style.setProperty("--side", side);
+  page.append(...content.childNodes);
+  panel.append(page);
+  setTimeout(() => page.remove(), 240);
+}
+
 function renderContent() {
-  content.setAttribute("aria-labelledby", `tab-${selected}`);
-  content.innerHTML = demos[selected].render();
   const entrance = isOpen ? selected : null;
-  const forward = modules.indexOf(selected) >= modules.indexOf(shown ?? selected);
+  const order = [...modules, ...guideIds];
+  const side = order.indexOf(selected) >= order.indexOf(shown ?? selected) ? 1 : -1;
+  if (entrance && shown && entrance !== shown && !reducedMotion.matches) dismissPage(side);
+  content.setAttribute("aria-labelledby", `tab-${selected}`);
+  content.innerHTML = pages[selected].render();
+  content.classList.toggle("is-guide", selected in guides);
   content.classList.toggle("is-entering", entrance !== null && entrance !== shown);
-  content.style.setProperty("--side", forward ? 1 : -1);
+  content.style.setProperty("--side", side);
   shown = entrance;
 }
 
 function refreshLiveValues() {
-  const values = { ...demos[selected].live?.() };
+  const values = { ...pages[selected].live?.() };
   if (state.activity === "focus") values.short = demos.focus.live().left;
   if (state.activity === "awake") values.short = demos.awake.live().awake.match(/[\d:]+/)?.[0] ?? "";
   for (const node of element.querySelectorAll("[data-live]")) {
@@ -172,7 +194,7 @@ export function openIsland(id, { movesFocus = false } = {}) {
   clearTimeout(stageTimer);
   notice = null;
   announced = null;
-  if (id) selected = id;
+  selected = id ?? (guides[selected] ? modules[0] : selected);
   isOpen = true;
   renderIsland();
   if (movesFocus) tabs.querySelector("[aria-selected=\"true\"]").focus();
@@ -189,7 +211,7 @@ export function closeIsland({ returnsFocus = false } = {}) {
 
 /**
  * Keeps a module open while its part of the page is in view; null lets the island close again.
- * The island first shrinks to the module's name and then opens, so that the change is easy to follow.
+ * A closed island first announces the module's name; an open one stays open and turns to the new page.
  */
 export function holdIsland(id, onOpen = () => {}) {
   clearTimeout(stageTimer);
@@ -204,15 +226,17 @@ export function holdIsland(id, onOpen = () => {}) {
     openIsland(id);
     return;
   }
-  clearTimeout(noticeTimer);
-  notice = null;
-  announced = id;
-  isOpen = false;
-  renderIsland();
+  if (!isOpen) {
+    clearTimeout(noticeTimer);
+    notice = null;
+    announced = id;
+    renderIsland();
+  }
+  // The short wait keeps a fast scroll from flicking through every page on the way.
   stageTimer = setTimeout(() => {
     openIsland(id);
     onOpen();
-  }, 620);
+  }, isOpen ? 110 : 620);
 }
 
 const findControl = (action, value) => content.querySelector(`[data-action="${action}"][data-value="${value}"]`);
@@ -254,16 +278,17 @@ function select(id, { movesFocus = false } = {}) {
 }
 
 function handleTabKey(event) {
-  const index = modules.indexOf(selected);
+  const group = siblings(selected);
+  const index = group.indexOf(selected);
   const next = {
-    ArrowRight: (index + 1) % modules.length,
-    ArrowLeft: (index - 1 + modules.length) % modules.length,
+    ArrowRight: (index + 1) % group.length,
+    ArrowLeft: (index - 1 + group.length) % group.length,
     Home: 0,
-    End: modules.length - 1,
+    End: group.length - 1,
   }[event.key];
   if (next === undefined) return;
   event.preventDefault();
-  select(modules[next], { movesFocus: true });
+  select(group[next], { movesFocus: true });
 }
 
 function handleSlider({ target }) {
@@ -286,6 +311,7 @@ export function startIsland(shapeListener) {
     if (!control) return;
     const { action, value } = control.dataset;
     if (action === "notice") showNotice(value);
+    else if (action === "guide") select(value, { movesFocus: true });
     else actions[action](value);
   });
   content.addEventListener("input", handleSlider);
@@ -293,7 +319,7 @@ export function startIsland(shapeListener) {
     if (key === "Escape") closeIsland();
   });
   document.addEventListener("pointerdown", ({ target }) => {
-    if (isOpen && !held && !element.contains(target)) closeIsland();
+    if (isOpen && !held && !element.contains(target) && !target.closest("[data-guide]")) closeIsland();
   });
   surface.addEventListener("pointerenter", () => {
     if (!canHover.matches) return;

@@ -2,7 +2,7 @@
   <img src="docs/assets/icon.png" width="128" height="128" alt="Ícono de Tahiti">
   <h1>Tahiti</h1>
   <p>Una isla en lo alto de tu Mac que también la mantiene despierta.</p>
-  <p><a href="https://ander-tsx.github.io/Tahiti/?lang=es">Sitio web</a> · <a href="https://github.com/Ander-tsx/Tahiti/releases">Versiones</a> · <a href="README.md">English</a></p>
+  <p><a href="https://tahiti.kyloo.com.mx/?lang=es">Sitio web</a> · <a href="https://github.com/Ander-tsx/Tahiti/releases">Versiones</a> · <a href="README.md">English</a></p>
 </div>
 
 Tahití vive en el borde superior de la pantalla, alrededor del notch o como una pastilla en las Mac que no lo tienen.

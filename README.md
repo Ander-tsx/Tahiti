@@ -2,7 +2,7 @@
   <img src="docs/assets/icon.png" width="128" height="128" alt="Tahiti icon">
   <h1>Tahiti</h1>
   <p>An island for the top of your Mac that also keeps it awake.</p>
-  <p><a href="https://ander-tsx.github.io/Tahiti/">Website</a> · <a href="https://github.com/Ander-tsx/Tahiti/releases">Releases</a> · <a href="README.es.md">Español</a></p>
+  <p><a href="https://tahiti.kyloo.com.mx/">Website</a> · <a href="https://github.com/Ander-tsx/Tahiti/releases">Releases</a> · <a href="README.es.md">Español</a></p>
 </div>
 
 Tahiti sits at the top edge of the screen, around the notch or as a small pill on Macs without one. Point at it, click it

@@ -12,6 +12,8 @@ export const state = {
   awake: { mode: null, until: 0 },
   controls: { volume: 60, brightness: 100 },
   focus: { isRunning: false, left: 25 * 60 },
+  /** The macOS version whose first launch the guide explains. */
+  system: "15",
 };
 
 export function subscribe(listener) {

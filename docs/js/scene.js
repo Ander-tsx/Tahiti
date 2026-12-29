@@ -78,7 +78,8 @@ export async function startScene(canvas, { onGiveUp }) {
     const landing = document.querySelector("#download");
     const footer = document.querySelector("footer");
     const between = (index) => (wordCenters[index] + wordCenters[index + 1]) / 2;
-    scene.end = footer.offsetTop + footer.offsetHeight - Math.min(footer.offsetHeight * 0.26, 215);
+    // The tide stops short of the first line of text.
+    scene.end = footer.offsetTop + footer.querySelector(".about").offsetTop - 170;
     scene.islets = [
       [-0.47 * width, between(1), unit * 0.10],
       [0.45 * width, between(2) + 60, unit * 0.13],

@@ -24,6 +24,12 @@ const paths = {
   plug: '<path d="M8.5 3v5M15.5 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/>',
   headphones: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3.5" y="14" width="4.5" height="6.5" rx="2"/><rect x="16" y="14" width="4.5" height="6.5" rx="2"/>',
   battery: '<rect x="2.5" y="7.5" width="17" height="9" rx="3"/><path d="M22 11v2"/><path d="M6 11v2" stroke-width="3"/>',
+  install: '<path d="M12 3.5v11M7.5 10.5l4.5 4.5 4.5-4.5M4.5 20h15"/>',
+  launch: '<path d="M12 2.8 19.5 6v5.5c0 4.6-3 8-7.5 9.7-4.5-1.7-7.5-5.1-7.5-9.7V6z"/><path d="m8.7 12 2.4 2.3 4.3-4.6"/>',
+  privacy: '<rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+  disk: '<path d="M6 5.5h12l3 9v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3zM3 14.5h18M16.5 17h.5"/>',
+  folder: '<path d="M3 7.5a2 2 0 0 1 2-2h4.5l2 2.5H19a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  arrow: '<path d="M4 12h15M13 6l6 6-6 6"/>',
   up: '<path d="m6 14.5 6-6 6 6"/>',
   down: '<path d="m6 9.5 6 6 6-6"/>',
 };

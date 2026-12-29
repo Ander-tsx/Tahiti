@@ -236,6 +236,7 @@ export const actions = {
     if (current.focus.isRunning) current.activity = "focus";
     else finish("focus");
   }),
+  system: (value) => update((current) => { current.system = value; }),
   "focus-reset": () => update((current) => {
     current.focus = { isRunning: false, left: 25 * 60 };
     finish("focus");

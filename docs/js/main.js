@@ -1,10 +1,10 @@
 import { startClock } from "./demos.js";
 import { startEditor } from "./editor.js";
-import { holdIsland, renderIsland, startIsland } from "./island.js";
+import { holdIsland, openIsland, renderIsland, startIsland } from "./island.js";
 import { onLanguageChange, startLanguageSwitch } from "./language.js";
 import { startScene } from "./scene.js";
 import { startSound } from "./sound.js";
-import { subscribe } from "./state.js";
+import { state, subscribe } from "./state.js";
 import { startTour, stopTour } from "./tour.js";
 
 const root = document.documentElement;
@@ -53,6 +53,22 @@ function followScenes(onChange) {
   refresh();
 }
 
+/** Help opens in the island. Without scripts, the same links lead to the readme. */
+function startGuides() {
+  for (const link of document.querySelectorAll("[data-guide]")) {
+    link.addEventListener("click", (event) => {
+      if (!link.matches("[data-download]")) event.preventDefault();
+      stopTour();
+      openIsland(link.dataset.guide, { movesFocus: event.detail === 0 });
+    });
+  }
+}
+
+/** Text on the sand turns white when the visitor dims the sun. */
+function followLight() {
+  root.classList.toggle("is-dim", state.isNight || state.controls.brightness < 55);
+}
+
 function useStillSea() {
   root.classList.remove("is-alive");
   root.classList.add("is-still");
@@ -69,6 +85,7 @@ if (sea) root.classList.add("is-alive");
 startIsland((shape) => sea?.setIsland(shape));
 startEditor();
 startButtons();
+startGuides();
 startSound(document.querySelector(".sound"), sea?.now ?? (() => performance.now() / 1000));
 document.querySelector("#island").addEventListener("pointerdown", stopTour);
 document.querySelector("#island").addEventListener("keydown", stopTour);
@@ -81,8 +98,10 @@ followScenes((scene) => {
   if (tour) startTour(tour);
 });
 subscribe(renderIsland);
+subscribe(followLight);
 onLanguageChange(() => {
   renderIsland();
   sea?.redrawWords();
 });
 startClock();
+document.querySelector("[data-year]").textContent = new Date().getFullYear();
