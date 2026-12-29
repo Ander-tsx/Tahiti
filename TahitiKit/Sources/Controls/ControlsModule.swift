@@ -3,21 +3,92 @@ import SwiftUI
 import TahitiCore
 import TahitiUI
 
+struct ControlsSettings: Codable, Equatable {
+    var showsVolumeNotices = true
+    var showsBrightnessNotices = true
+}
+
 @MainActor
 @Observable
 public final class ControlsModule: IslandModule {
+    static let settingsKey = "controls.settings"
+
     public let descriptor = ModuleDescriptor(
         id: "controls",
         title: String(localized: "Controls"),
         symbolName: "slider.horizontal.3"
     )
+
+    let model: ControlsModel
+    var settings: ControlsSettings {
+        didSet { context.preferences.save(settings, for: Self.settingsKey) }
+    }
+
     @ObservationIgnored private let context: ModuleContext
 
-    public init(context: ModuleContext) {
+    public convenience init(context: ModuleContext) {
+        self.init(context: context, model: ControlsModel(audio: CoreAudioOutput(), display: BuiltInDisplay()))
+    }
+
+    init(context: ModuleContext, model: ControlsModel) {
         self.context = context
+        self.model = model
+        settings = context.preferences.load(ControlsSettings.self, for: Self.settingsKey) ?? ControlsSettings()
+    }
+
+    public func activate() {
+        model.onExternalChange = { [weak self] in self?.post($0) }
+        model.activate()
+    }
+
+    public func deactivate() {
+        model.deactivate()
     }
 
     public func makeContentView() -> AnyView {
-        AnyView(IslandEmptyState(symbolName: descriptor.symbolName, title: "Controls", message: "Coming soon"))
+        AnyView(ControlsContentView(model: model))
+    }
+
+    public func makeSettingsView() -> AnyView? {
+        AnyView(ControlsSettingsView(module: self))
+    }
+
+    private func post(_ change: ControlsChange) {
+        switch change {
+        case let .volume(level, isMuted):
+            guard settings.showsVolumeNotices else { return }
+            context.notices.post(Notice(
+                symbolName: LevelSymbol.volume(level, isMuted: isMuted),
+                title: isMuted ? String(localized: "Muted") : String(localized: "Volume"),
+                level: isMuted ? 0 : level,
+                duration: 1.5,
+                replacementKey: "controls.volume"
+            ))
+        case let .brightness(level):
+            guard settings.showsBrightnessNotices else { return }
+            context.notices.post(Notice(
+                symbolName: LevelSymbol.brightness(level),
+                title: String(localized: "Brightness"),
+                level: level,
+                duration: 1.5,
+                replacementKey: "controls.brightness"
+            ))
+        }
+    }
+}
+
+enum LevelSymbol {
+    static func volume(_ level: Double, isMuted: Bool) -> String {
+        if isMuted { return "speaker.slash.fill" }
+        return switch level {
+        case ..<0.01: "speaker.fill"
+        case ..<0.34: "speaker.wave.1.fill"
+        case ..<0.67: "speaker.wave.2.fill"
+        default: "speaker.wave.3.fill"
+        }
+    }
+
+    static func brightness(_ level: Double) -> String {
+        level < 0.5 ? "sun.min.fill" : "sun.max.fill"
     }
 }
