@@ -45,6 +45,7 @@ header a, header button { min-width: 44px; height: 44px; display: inline-grid; p
 #home + .scene { height: 92svh; padding-top: 24svh; }
 .word { font: 800 clamp(3.4rem, 17vw, 17rem)/1.15 Anybody, system-ui, sans-serif; pointer-events: none; }
 .is-alive .word { color: transparent; user-select: none; }
+.word .long { font-size: .5em; }
 .caption { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 14px 28px; margin-top: clamp(8px, 3svh, 36px); font-size: clamp(1.125rem, 1.7vw, 1.5rem); font-weight: 600; text-wrap: balance; text-shadow: 0 1px 14px #00324dcc, 0 0 3px #00324d80; }
 .is-alive .caption { will-change: transform, opacity; }
 
