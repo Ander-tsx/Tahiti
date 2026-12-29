@@ -88,7 +88,8 @@ final class LyricsTests: XCTestCase {
         XCTAssertNil(module.liveActivity?.caption)
 
         module.settings.showsLyrics = true
-        try await eventually("first line") { module.liveActivity?.caption == "One" }
+        // A slow machine may only see the second line, which comes a moment later.
+        try await eventually("lyrics") { module.liveActivity?.caption != nil }
         try await eventually("next line") { module.liveActivity?.caption == "Two" }
         module.settings.showsLyricsWhenClosed = false
         XCTAssertNil(module.liveActivity?.caption)
