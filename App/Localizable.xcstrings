@@ -22,12 +22,12 @@
         }
       }
     },
-    "%@ can’t be found. Choose it again in settings." : {
+    "%@ can’t be found. Click to choose it again in Settings." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se encuentra %@. Elígelo de nuevo en la configuración."
+            "value" : "No se encuentra %@. Haz clic para elegirlo de nuevo en la configuración."
           }
         }
       }
@@ -580,16 +580,6 @@
         }
       }
     },
-    "Another app already uses this shortcut. Choose a different one." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Otra app ya usa esta función rápida. Elige otra."
-          }
-        }
-      }
-    },
     "Another app or a Terminal command turned this on." : {
       "localizations" : {
         "es" : {
@@ -918,6 +908,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verificando…"
+          }
+        }
+      }
+    },
+    "Choose Again in Settings…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir de nuevo en la configuración…"
           }
         }
       }
@@ -1464,12 +1464,12 @@
         }
       }
     },
-    "Drop an app, file or link here, or add shortcuts and commands in Tahiti’s settings." : {
+    "Drop an app, file or link here, or add shortcuts and commands in Settings." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suelta aquí una app, un archivo o un enlace, o agrega atajos y comandos en la configuración de Tahiti."
+            "value" : "Suelta aquí una app, un archivo o un enlace, o agrega atajos y comandos en la configuración."
           }
         }
       }
@@ -1954,12 +1954,12 @@
         }
       }
     },
-    "Its keyboard shortcut is used by another app." : {
+    "Its keyboard shortcut is already in use." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otra app usa su función rápida de teclado."
+            "value" : "Su función rápida de teclado ya está en uso."
           }
         }
       }
@@ -3161,6 +3161,16 @@
         }
       },
       "comment" : "Name of the module. It has to fit in the welcome window."
+    },
+    "Quick Actions Settings…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuración de Acciones rápidas…"
+          }
+        }
+      }
     },
     "Quit Tahiti" : {
       "localizations" : {
