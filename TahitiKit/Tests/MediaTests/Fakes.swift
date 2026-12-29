@@ -119,12 +119,18 @@ enum Sample {
     }
 }
 
+/// Keeps preferences in memory so tests leave no files behind.
+private final class VolatileDefaults: UserDefaults {
+    private var values: [String: Any] = [:]
+
+    override func data(forKey key: String) -> Data? { values[key] as? Data }
+    override func set(_ value: Any?, forKey key: String) { values[key] = value }
+}
+
 @MainActor
-func makeContext(suite: String) throws -> ModuleContext {
-    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-    defaults.removePersistentDomain(forName: suite)
-    return ModuleContext(
-        preferences: PreferencesStore(defaults: defaults),
+func makeContext() -> ModuleContext {
+    ModuleContext(
+        preferences: PreferencesStore(defaults: VolatileDefaults()),
         notices: NoticeCenter(),
         hotKeys: HotKeyCenter(),
         island: IslandState(),

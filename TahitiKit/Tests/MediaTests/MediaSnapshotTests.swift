@@ -10,7 +10,7 @@ final class MediaSnapshotTests: XCTestCase {
     private let source = FakeMediaSource()
 
     func testContentStates() throws {
-        let module = try makeModule()
+        let module = makeModule()
         try render(module, name: "empty")
 
         try source.send(.playing(Sample.nowPlaying(artwork: Sample.artwork())))
@@ -37,14 +37,14 @@ final class MediaSnapshotTests: XCTestCase {
     }
 
     func testSettings() throws {
-        let module = try makeModule()
+        let module = makeModule()
         module.settings.ignoredAppIDs = ["com.apple.Safari", "com.example.removed"]
         let view = try XCTUnwrap(module.makeSettingsView())
         try snapshot(view, size: CGSize(width: 480, height: 420), name: "settings", background: Color(white: 0.15))
     }
 
-    private func makeModule(suite: String = #function) throws -> MediaModule {
-        let module = try MediaModule(context: makeContext(suite: suite), apps: FakeAppDirectory()) { [source] in
+    private func makeModule() -> MediaModule {
+        let module = MediaModule(context: makeContext(), apps: FakeAppDirectory()) { [source] in
             source
         }
         module.activate()

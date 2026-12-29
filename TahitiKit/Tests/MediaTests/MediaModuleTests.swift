@@ -7,8 +7,8 @@ final class MediaModuleTests: XCTestCase {
     private let source = FakeMediaSource()
     private let apps = FakeAppDirectory()
 
-    func testDoesNothingUntilActivatedAndReleasesOnDeactivate() throws {
-        let module = try makeModule()
+    func testDoesNothingUntilActivatedAndReleasesOnDeactivate() {
+        let module = makeModule()
         XCTAssertFalse(source.isRunning)
         module.activate()
         module.activate()
@@ -21,15 +21,15 @@ final class MediaModuleTests: XCTestCase {
         XCTAssertNil(module.liveActivity)
     }
 
-    func testMissingAdapterIsUnavailable() throws {
-        let module = try MediaModule(context: makeContext(suite: #function), apps: apps) { nil }
+    func testMissingAdapterIsUnavailable() {
+        let module = MediaModule(context: makeContext(), apps: apps) { nil }
         XCTAssertFalse(module.isUnavailable)
         module.activate()
         XCTAssertTrue(module.isUnavailable)
     }
 
-    func testReconnectRecoversFromFailure() throws {
-        let module = try makeModule()
+    func testReconnectRecoversFromFailure() {
+        let module = makeModule()
         module.activate()
         source.send(.unavailable)
         XCTAssertTrue(module.isUnavailable)
@@ -39,7 +39,7 @@ final class MediaModuleTests: XCTestCase {
     }
 
     func testActivityLingersAfterPausing() async throws {
-        let module = try makeModule(activityLinger: .milliseconds(40))
+        let module = makeModule(activityLinger: .milliseconds(40))
         module.activate()
         source.send(.playing(Sample.nowPlaying(isPlaying: false)))
         XCTAssertNil(module.liveActivity)
@@ -51,7 +51,7 @@ final class MediaModuleTests: XCTestCase {
     }
 
     func testResumingKeepsTheActivity() async throws {
-        let module = try makeModule(activityLinger: .milliseconds(20))
+        let module = makeModule(activityLinger: .milliseconds(20))
         module.activate()
         source.send(.playing(Sample.nowPlaying()))
         source.send(.playing(Sample.nowPlaying(isPlaying: false)))
@@ -60,8 +60,8 @@ final class MediaModuleTests: XCTestCase {
         XCTAssertNotNil(module.liveActivity)
     }
 
-    func testIgnoredAppsAreHiddenAndRemembered() throws {
-        let context = try makeContext(suite: #function)
+    func testIgnoredAppsAreHiddenAndRemembered() {
+        let context = makeContext()
         let module = makeModule(context: context)
         module.activate()
         source.send(.playing(Sample.nowPlaying()))
@@ -75,7 +75,7 @@ final class MediaModuleTests: XCTestCase {
     }
 
     func testSeekMovesAtOnceAndRevertsWhenIgnored() async throws {
-        let module = try makeModule(seekGrace: .milliseconds(40))
+        let module = makeModule(seekGrace: .milliseconds(40))
         module.activate()
         source.send(.playing(Sample.nowPlaying(isPlaying: false, elapsed: 10)))
         module.perform(.seek(100))
@@ -84,8 +84,8 @@ final class MediaModuleTests: XCTestCase {
         try await eventually("revert") { module.nowPlaying?.clock.elapsed == 10 }
     }
 
-    func testAnnouncesOnlyLaterTrackChanges() throws {
-        let context = try makeContext(suite: #function)
+    func testAnnouncesOnlyLaterTrackChanges() {
+        let context = makeContext()
         let module = makeModule(context: context)
         module.settings.announcesTrackChanges = true
         module.activate()
@@ -97,8 +97,8 @@ final class MediaModuleTests: XCTestCase {
         XCTAssertEqual(context.notices.current?.title, "Papeete")
     }
 
-    func testOpeningTheSourceAppCollapsesTheIsland() throws {
-        let context = try makeContext(suite: #function)
+    func testOpeningTheSourceAppCollapsesTheIsland() {
+        let context = makeContext()
         let module = makeModule(context: context)
         module.activate()
         context.island.expand()
@@ -110,10 +110,9 @@ final class MediaModuleTests: XCTestCase {
 
     private func makeModule(
         activityLinger: Duration = .seconds(30),
-        seekGrace: Duration = .seconds(2),
-        suite: String = #function
-    ) throws -> MediaModule {
-        try makeModule(context: makeContext(suite: suite), activityLinger: activityLinger, seekGrace: seekGrace)
+        seekGrace: Duration = .seconds(2)
+    ) -> MediaModule {
+        makeModule(context: makeContext(), activityLinger: activityLinger, seekGrace: seekGrace)
     }
 
     private func makeModule(
