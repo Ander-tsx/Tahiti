@@ -73,6 +73,38 @@ final class ClipboardTrayTests: XCTestCase {
         XCTAssertEqual(ClipboardDragView.writers(for: files).count, 2)
     }
 
+    func testClickingACardUsesItAndRightClickOffersAMenu() async throws {
+        let harness = try Harness()
+        defer { harness.stop() }
+        await harness.start()
+        try await harness.copy(text: "first", expecting: 1)
+        try await harness.copy(text: "second", expecting: 2)
+        let hosting = NSHostingView(
+            rootView: harness.module.makeContentView().frame(
+                width: IslandMetrics.contentSize.width, height: IslandMetrics.contentSize.height
+            )
+        )
+        hosting.frame = CGRect(origin: .zero, size: IslandMetrics.contentSize)
+        let window = NSWindow(contentRect: hosting.frame, styleMask: .borderless, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = hosting
+        hosting.layoutSubtreeIfNeeded()
+        await harness.settle()
+
+        let secondCard = CGPoint(x: ClipboardCard.size.width * 1.5 + 10, y: 60)
+        func event(_ type: NSEvent.EventType) throws -> NSEvent {
+            try XCTUnwrap(NSEvent.mouseEvent(
+                with: type, location: secondCard, modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber,
+                context: nil, eventNumber: 0, clickCount: 1, pressure: 1
+            ))
+        }
+        let target = try XCTUnwrap(hosting.hitTest(secondCard) as? ClipboardDragView)
+        try XCTAssertNotNil(hosting.menu(for: event(.rightMouseDown)))
+        try target.mouseDown(with: event(.leftMouseDown))
+        try target.mouseUp(with: event(.leftMouseUp))
+        try await waitUntil { harness.pasteboard.string(forType: .string) == "first" }
+    }
+
     func testSnapshots() async throws {
         let harness = try Harness()
         defer { harness.stop() }
