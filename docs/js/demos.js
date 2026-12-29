@@ -17,14 +17,14 @@ const clips = [
 const durations = [
   { value: "always", minutes: 0, label: ["No limit", "Sin límite"] },
   { value: "30", minutes: 30, label: ["30 min", "30 min"] },
-  { value: "60", minutes: 60, label: ["1 hour", "1 hora"] },
-  { value: "120", minutes: 120, label: ["2 hours", "2 horas"] },
+  { value: "60", minutes: 60, label: ["1 h", "1 h"] },
+  { value: "120", minutes: 120, label: ["2 h", "2 h"] },
 ];
 
 const notices = [
-  { value: "plug", label: ["Power connected", "Corriente conectada"] },
-  { value: "headphones", label: ["Headphones connected", "Audífonos conectados"] },
-  { value: "battery", label: ["Battery at 20%", "Batería al 20 %"] },
+  { value: "plug", label: ["Charger connected", "Cargador conectado"] },
+  { value: "headphones", label: ["AirPods Pro", "AirPods Pro"] },
+  { value: "battery", label: ["Low battery", "Batería baja"] },
 ];
 
 export const clock = (seconds) => {
@@ -66,7 +66,7 @@ function eventTime(hours, minutes) {
 
 export const demos = {
   media: {
-    title: ["Now Playing", "En reproducción"],
+    title: ["Now Playing", "Ahora suena"],
     render() {
       const { track, isPlaying, elapsed } = state.media;
       const { title, artist, length } = tracks[track];
@@ -97,47 +97,45 @@ export const demos = {
         <em>${copied === index ? t(["Copied", "Copiado"]) : t(["Copy", "Copiar"])}</em>`)}</li>`);
       return `<ul class="clips">${items.join("")}</ul>
         <p class="skipped">${icon("lock")}${t([
-          "A private password was copied. It was not saved.",
-          "Se copió una contraseña privada. No se guardó.",
+          "The app never saves passwords marked as private.",
+          "La app nunca guarda las contraseñas marcadas como privadas.",
         ])}</p>`;
     },
   },
 
   actions: {
-    title: ["Quick Actions", "Acciones rápidas"],
+    title: ["Quick Actions", "Acciones"],
     render() {
       const isDark = document.documentElement.dataset.theme === "dark";
-      const theme = isDark ? t(["Light Mode", "Modo claro"]) : t(["Dark Mode", "Modo oscuro"]);
       return `<div class="tiles">
-        ${button("theme", "", `${icon(isDark ? "sun" : "moon")}<span>${theme}</span>`)}
-        ${button("notice", "lock", `${icon("lock")}<span>${t(["Lock Screen", "Bloquear pantalla"])}</span>`)}
-        ${button("notice", "capture", `${icon("capture")}<span>${t(["Screenshot", "Captura"])}</span>`)}
-        ${button("notice", "shortcut", `${icon("shortcut")}<span>${t(["Run Shortcut", "Usar atajo"])}</span>`)}
+        ${button("theme", "", `${icon(isDark ? "sun" : "moon")}<span>${t(["Dark Mode", "Modo oscuro"])}</span>`)}
+        ${button("visit", "", `${icon("globe")}<span>github.com</span>`)}
+        ${button("notice", "command", `${icon("command")}<span>${t(noticeText.command)}</span>`)}
+        ${button("notice", "shortcut", `${icon("shortcut")}<span>${t(noticeText.shortcut)}</span>`)}
       </div>`;
     },
   },
 
   awake: {
-    title: ["Keep Awake", "Mantener despierta"],
+    title: ["Keep Awake", "Sin reposo"],
     render() {
       const { mode } = state.awake;
       const options = durations.map(({ value, label }) =>
         button("awake", value, t(label), `aria-pressed="${mode === value}"`));
       return `<div class="awake ${mode ? "is-on" : ""}"><span class="lamp" aria-hidden="true"></span>
-        <div><p class="strong">${mode ? t(["Your Mac is staying awake", "Tu Mac sigue despierta"])
-          : t(["Your Mac can sleep", "Tu Mac puede dormir"])}</p>
+        <div><p class="strong">${mode ? t(["Awake", "Despierta"]) : t(["Off", "Desactivado"])}</p>
         <p class="soft" data-live="awake">${demos.awake.live().awake}</p></div>
         <div class="choices">${options.join("")}</div></div>`;
     },
     live() {
       const { mode } = state.awake;
       if (!mode) return { awake: t(["Choose how long to keep it awake", "Elige cuánto tiempo debe seguir despierta"]) };
-      if (mode === "always") return { awake: t(["Until you turn it off", "Hasta que lo apagues"]) };
+      if (mode === "always") return { awake: t(["Until you turn it off", "Hasta que lo desactives"]) };
       return { awake: t([`${clock(awakeLeft())} left`, `Quedan ${clock(awakeLeft())}`]) };
     },
     activity: () => [
       `<span class="lamp small" aria-hidden="true"></span>`,
-      state.awake.mode === "always" ? t(["On", "Sí"]) : `<span data-live="short">${clock(awakeLeft())}</span>`,
+      state.awake.mode === "always" ? icon("infinity") : `<span data-live="short">${clock(awakeLeft())}</span>`,
     ],
   },
 
@@ -151,17 +149,17 @@ export const demos = {
   },
 
   focus: {
-    title: ["Focus", "Concentración"],
+    title: ["Focus", "Enfoque"],
     render() {
       const { isRunning, left } = state.focus;
-      const label = isRunning ? t(["Pause", "Pausar"]) : t(["Start", "Empezar"]);
+      const label = isRunning ? t(["Pause", "Pausar"]) : t(["Start", "Iniciar"]);
       return `<div class="focus"><span class="ring" data-live="ring" style="--done:${1 - left / 1500}">
           <span data-live="left">${clock(left)}</span></span>
-        <div><p class="strong">${t(["One thing at a time", "Una cosa a la vez"])}</p>
+        <div><p class="strong">${t(["Focus", "Enfoque"])}</p>
           <p class="soft">${t(["Close the island and the countdown stays in view.",
             "Cierra la isla y la cuenta sigue a la vista."])}</p>
           <div class="row">${button("focus", "", label, `class="prominent"`)}
-          ${button("focus-reset", "", t(["Reset", "Reiniciar"]))}</div></div></div>`;
+          ${button("focus-reset", "", t(["Reset", "Restablecer"]))}</div></div></div>`;
     },
     live: () => ({ left: clock(state.focus.left), ring: { "--done": 1 - state.focus.left / 1500 } }),
     activity: () => [icon("focus"), `<span data-live="short">${clock(state.focus.left)}</span>`],
@@ -203,13 +201,15 @@ export const demos = {
 };
 
 const noticeText = {
-  lock: ["Screen locked", "Pantalla bloqueada"],
-  capture: ["Screenshot saved", "Captura guardada"],
-  shortcut: ["Shortcut finished", "Atajo terminado"],
+  command: ["Build Site", "Compilar sitio"],
+  shortcut: ["Morning Routine", "Rutina matutina"],
   ...Object.fromEntries(notices.map(({ value, label }) => [value, label])),
 };
 
-export const noticeContent = (value) => `${icon(value)}<span>${t(noticeText[value])}</span>`;
+const finishedActions = ["command", "shortcut"];
+
+export const noticeContent = (value) =>
+  `${icon(finishedActions.includes(value) ? "check" : value)}<span>${t(noticeText[value])}</span>`;
 
 /** Actions on demo content. `notice` is handled by the island because it closes the panel. */
 export const actions = {
@@ -228,6 +228,7 @@ export const actions = {
     const { dataset } = document.documentElement;
     dataset.theme = dataset.theme === "dark" ? "light" : "dark";
   }),
+  visit: () => window.open("https://github.com/Ander-tsx/Tahiti", "_blank", "noopener"),
   awake: (value) => update((current) => {
     const isSame = current.awake.mode === value;
     const { minutes } = durations.find((duration) => duration.value === value);
