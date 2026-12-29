@@ -9,13 +9,13 @@ import XCTest
 final class ClipboardTrayTests: XCTestCase {
     private func command(
         _ keyCode: UInt16, _ characters: String = "", modifiers: NSEvent.ModifierFlags = [], isRepeat: Bool = false,
-        hasQuery: Bool = false
+        hasQuery: Bool = false, hasSelection: Bool = false
     ) throws -> ClipboardKeyCommand? {
         let event = try XCTUnwrap(NSEvent.keyEvent(
             with: .keyDown, location: .zero, modifierFlags: modifiers, timestamp: 0, windowNumber: 0, context: nil,
             characters: characters, charactersIgnoringModifiers: characters, isARepeat: isRepeat, keyCode: keyCode
         ))
-        return ClipboardKeyCommand(event: event, hasQuery: hasQuery)
+        return ClipboardKeyCommand(event: event, hasQuery: hasQuery, hasSelection: hasSelection)
     }
 
     func testKeyMapping() throws {
@@ -29,6 +29,13 @@ final class ClipboardTrayTests: XCTestCase {
         XCTAssertEqual(try command(20, "3", modifiers: .command), .useNumber(3))
         XCTAssertNil(try command(20, "3"))
         XCTAssertNil(try command(0, "a"))
+    }
+
+    func testSidewaysArrowsMoveTheCursorWhileSearching() throws {
+        XCTAssertNil(try command(123, hasQuery: true))
+        XCTAssertNil(try command(124, hasQuery: true))
+        XCTAssertEqual(try command(125, hasQuery: true), .next)
+        XCTAssertEqual(try command(123, hasQuery: true, hasSelection: true), .previous)
     }
 
     func testNavigationSearchAndDeletion() async throws {

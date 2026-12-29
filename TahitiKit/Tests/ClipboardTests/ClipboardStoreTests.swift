@@ -143,6 +143,31 @@ final class ClipboardStoreTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: harness.clipboardDirectory.path))
     }
 
+    func testCopiesKeepTheirOrderWhileAnalysisIsSlow() async throws {
+        let harness = try Harness()
+        defer { harness.stop() }
+        await harness.start()
+        let slow = Data(repeating: 97, count: 20_000_000)
+        try await harness.copy(["public.utf8-plain-text": slow])
+        try await harness.copy(text: "quick", expecting: 2)
+        XCTAssertEqual(harness.store.items.first?.text, "quick")
+    }
+
+    func testShortcutHandsTheKeyboardToATrayOpenedByHovering() async throws {
+        let harness = try Harness()
+        defer { harness.stop() }
+        await harness.start()
+        let shortcut = try XCTUnwrap(harness.shortcuts.actions["clipboard.open"])
+        harness.context.island.expand(moduleID: "clipboard")
+        shortcut()
+        XCTAssertTrue(harness.context.island.isExpanded)
+        XCTAssertTrue(harness.store.wantsKeyboardFocus)
+        harness.store.keyboardOwner = UUID()
+        shortcut()
+        XCTAssertFalse(harness.context.island.isExpanded)
+        XCTAssertFalse(harness.store.wantsKeyboardFocus)
+    }
+
     func testShortcutTogglesTrayAndReportsConflicts() async throws {
         let harness = try Harness()
         defer { harness.stop() }

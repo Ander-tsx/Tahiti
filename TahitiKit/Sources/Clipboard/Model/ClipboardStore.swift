@@ -34,6 +34,8 @@ final class ClipboardStore {
     private(set) var canPaste = false
     /// Set when the shortcut opens the tray, so the view takes keyboard focus once.
     var wantsKeyboardFocus = false
+    /// The tray on screen that has the keyboard, if any.
+    @ObservationIgnored var keyboardOwner: UUID?
 
     var settings: ClipboardSettings {
         didSet { settingsDidChange(from: oldValue) }
@@ -47,6 +49,7 @@ final class ClipboardStore {
     @ObservationIgnored private let paste: any PasteService
     @ObservationIgnored private let shortcuts: any ShortcutRegistering
     @ObservationIgnored private var activation: Task<Void, Never>?
+    @ObservationIgnored private var pendingCapture: Task<Void, Never>?
     @ObservationIgnored private var isActive = false
 
     init(context: ModuleContext, moduleID: String, dependencies: Dependencies) {
@@ -209,7 +212,11 @@ extension ClipboardStore {
             if #available(macOS 15.4, *) { isAccessDenied = true }
         case let .content(payload, source):
             isAccessDenied = false
-            Task { await add(payload, source: source, date: .now) }
+            // One at a time, so that a large image doesn't end up in front of the text copied after it.
+            pendingCapture = Task { [previous = pendingCapture] in
+                await previous?.value
+                await add(payload, source: source, date: .now)
+            }
         }
     }
 
@@ -255,7 +262,13 @@ private extension ClipboardStore {
     }
 
     func toggleTray() {
-        context.island.toggle(moduleID: moduleID)
+        let island = context.island
+        if island.isExpanded, island.selectedModuleID == moduleID, keyboardOwner == nil {
+            // Opened by hovering: hand it the keyboard instead of closing it.
+            island.expand(moduleID: moduleID)
+        } else {
+            island.toggle(moduleID: moduleID)
+        }
         wantsKeyboardFocus = context.island.isExpanded
     }
 }

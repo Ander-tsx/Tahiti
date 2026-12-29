@@ -22,6 +22,8 @@ final class ClipboardDragView: NSView, NSDraggingSource {
     var surface: ClipboardDragSurface?
     private var payload: ClipboardPayload?
     private var mouseDownEvent: NSEvent?
+    /// Switching tabs mid-drag removes this view, which still has to report the end of the drag.
+    private var activeDrag: ClipboardDragView?
 
     override var mouseDownCanMoveWindow: Bool { false }
 
@@ -46,6 +48,7 @@ final class ClipboardDragView: NSView, NSDraggingSource {
             return item
         }
         guard !items.isEmpty else { return }
+        activeDrag = self
         surface?.onDragChange(true)
         beginDraggingSession(with: items, event: start, source: self).draggingFormation = .pile
     }
@@ -63,6 +66,7 @@ final class ClipboardDragView: NSView, NSDraggingSource {
     func draggingSession(_: NSDraggingSession, endedAt _: NSPoint, operation _: NSDragOperation) {
         payload = nil
         surface?.onDragChange(false)
+        activeDrag = nil
     }
 
     /// Finder ignores raw image data, so images are also offered as a file.

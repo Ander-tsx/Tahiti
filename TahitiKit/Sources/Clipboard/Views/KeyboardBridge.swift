@@ -59,7 +59,8 @@ final class KeyboardBridgeView: NSView {
         // Outside the current SwiftUI update, which must not change state.
         DispatchQueue.main.async { [weak self] in
             window.makeKey()
-            self?.onKeyWindowChange?(true)
+            if window.isKeyWindow, let field = window.contentView?.firstTextField { window.makeFirstResponder(field) }
+            self?.onKeyWindowChange?(window.isKeyWindow)
         }
     }
 
@@ -82,5 +83,15 @@ final class KeyboardBridgeView: NSView {
 
     @objc private func resignedKey() {
         onKeyWindowChange?(false)
+    }
+}
+
+private extension NSView {
+    var firstTextField: NSTextField? {
+        for view in subviews {
+            if let field = view as? NSTextField, field.isEditable { return field }
+            if let field = view.firstTextField { return field }
+        }
+        return nil
     }
 }

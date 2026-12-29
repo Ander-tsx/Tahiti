@@ -6,6 +6,8 @@ struct ClipboardTrayView: View {
     @State private var isKeyWindow = false
     @FocusState private var isSearchFocused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// A closing tray can outlast the opening of the next one, so each holds the island and the keyboard on its own.
+    @State private var presentation = UUID()
     private let store: ClipboardStore
     private let artwork: ClipboardArtwork
 
@@ -29,10 +31,11 @@ struct ClipboardTrayView: View {
         .background {
             KeyboardBridge(wantsFocus: store.wantsKeyboardFocus, onKey: handle, onKeyWindowChange: keyWindowChanged)
         }
-        .onChange(of: isSearchFocused) { _, isFocused in store.context.island.isPinned = isFocused }
+        .onChange(of: isSearchFocused) { _, isFocused in setPinned(isFocused, for: "search") }
         .onAppear(perform: store.removeExpired)
         .onDisappear {
-            if isSearchFocused { store.context.island.isPinned = false }
+            setPinned(false, for: "search")
+            if store.keyboardOwner == presentation { store.keyboardOwner = nil }
         }
     }
 
@@ -69,17 +72,24 @@ struct ClipboardTrayView: View {
             delete: { store.delete(item) },
             ignoreSource: { store.ignoreSource(of: item) },
             loadPayload: { [storage = store.storage] in await storage.payload(for: item.id) },
-            dragChanged: { store.context.island.isPinned = $0 || isSearchFocused }
+            dragChanged: { setPinned($0, for: "drag") }
         )
     }
 
+    private func setPinned(_ isPinned: Bool, for reason: String) {
+        store.context.island.setPinned(isPinned, by: "clipboard.\(reason).\(presentation)")
+    }
+
     private func handle(_ event: NSEvent) -> Bool {
-        guard let command = ClipboardKeyCommand(event: event, hasQuery: !model.query.isEmpty) else { return false }
-        return model.handle(command)
+        let command = ClipboardKeyCommand(
+            event: event, hasQuery: !model.query.isEmpty, hasSelection: model.selectedID != nil
+        )
+        return command.map(model.handle) ?? false
     }
 
     private func keyWindowChanged(_ isKey: Bool) {
         isKeyWindow = isKey
+        store.keyboardOwner = isKey ? presentation : nil
         if store.wantsKeyboardFocus || !isKey { isSearchFocused = isKey }
         store.wantsKeyboardFocus = false
     }
