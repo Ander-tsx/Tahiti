@@ -98,7 +98,11 @@ final class QuickActionsStoreTests: XCTestCase {
         XCTAssertEqual(store.confirmation, action)
         XCTAssertTrue(harness.context.island.isExpanded)
         XCTAssertTrue(harness.context.island.isPinned)
-        store.cancelConfirmation()
+        store.gridDisappeared()
+        XCTAssertEqual(store.confirmation, action)
+        harness.context.island.selectedModuleID = "other"
+        store.gridDisappeared()
+        XCTAssertNil(store.confirmation)
         XCTAssertFalse(harness.context.island.isPinned)
         store.confirm()
         XCTAssertTrue(harness.system.steps.isEmpty)
@@ -128,6 +132,27 @@ final class QuickActionsStoreTests: XCTestCase {
         XCTAssertNotNil(harness.context.notices.current)
     }
 
+    func testMissingFileLeadsToSettingsUntilItIsBack() async throws {
+        let harness = try Harness()
+        defer { harness.stop() }
+        let file = try harness.makeFile("report.txt")
+        let action = QuickAction(target: ActionTarget(url: file))
+        let store = harness.makeStore([action])
+        var openedPages: [String?] = []
+        harness.context.island.openSettings = { openedPages.append($0) }
+
+        try FileManager.default.removeItem(at: file)
+        await store.runIfFound(action)
+        XCTAssertEqual(openedPages, ["quick-actions"])
+        XCTAssertTrue(harness.system.steps.isEmpty)
+
+        _ = try harness.makeFile("report.txt")
+        await store.runIfFound(action)
+        await store.waitUntilFinished(action.id)
+        XCTAssertEqual(openedPages.count, 1)
+        XCTAssertEqual(harness.system.steps, [.open(file.standardizedFileURL)])
+    }
+
     func testShortcutConflicts() throws {
         let harness = try Harness()
         defer { harness.stop() }
@@ -148,23 +173,18 @@ final class QuickActionsStoreTests: XCTestCase {
         XCTAssertEqual(harness.shortcuts.registered.count, 1)
     }
 
-    func testShortcutsAreReleasedWhileEditingAndAfterDeactivation() throws {
+    func testShortcutsAreReleasedAfterDeactivation() throws {
         let harness = try Harness()
         defer { harness.stop() }
         var action = website
         action.shortcut = combo
         let store = harness.makeStore([action])
         XCTAssertEqual(harness.shortcuts.registered.count, 1)
-        store.beginEditing()
-        XCTAssertTrue(harness.shortcuts.registered.isEmpty)
-        store.endEditing()
-        XCTAssertEqual(harness.shortcuts.registered.count, 1)
-        harness.shortcuts.reserved = [combo]
-        store.beginEditing()
-        store.endEditing()
-        XCTAssertEqual(store.unavailableShortcutIDs, [action.id])
         store.deactivate()
         XCTAssertTrue(harness.shortcuts.registered.isEmpty)
+        harness.shortcuts.reserved = [combo]
+        store.activate()
+        XCTAssertEqual(store.unavailableShortcutIDs, [action.id])
     }
 
     func testShortcutLibrary() async throws {

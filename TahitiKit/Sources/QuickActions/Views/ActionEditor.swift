@@ -32,8 +32,6 @@ struct ActionEditor: View {
         .frame(width: 460, height: 540)
         .onChange(of: draft) { hasEdited = true }
         .onChange(of: draft.shortcut) { conflict = nil }
-        .onAppear(perform: store.beginEditing)
-        .onDisappear(perform: store.endEditing)
     }
 
     private var header: some View {

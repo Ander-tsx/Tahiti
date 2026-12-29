@@ -14,6 +14,7 @@ extension HotKeyCenter: ShortcutRegistering {}
 @Observable
 final class QuickActionsStore {
     private static let actionsKey = "quick-actions.items"
+    private static let confirmationPin = "quick-actions.confirmation"
 
     private(set) var actions: [QuickAction] = []
     private(set) var missingIDs: Set<UUID> = []
@@ -29,7 +30,6 @@ final class QuickActionsStore {
     @ObservationIgnored private var tasks: [UUID: Task<Void, Never>] = [:]
     @ObservationIgnored private var isLoaded = false
     @ObservationIgnored private var isActive = false
-    @ObservationIgnored private var isEditing = false
 
     init(context: ModuleContext, moduleID: String, system: any ActionSystem, shortcuts: any ShortcutRegistering) {
         self.context = context
@@ -121,17 +121,6 @@ extension QuickActionsStore {
         move(id, to: actions[index + offset].id)
     }
 
-    /// Shortcuts are released while editing so that a combination in use can be recorded instead of triggered.
-    func beginEditing() {
-        isEditing = true
-        actions.forEach { shortcuts.unregister(id: shortcutID($0.id)) }
-    }
-
-    func endEditing() {
-        isEditing = false
-        registerShortcuts()
-    }
-
     /// Follows files that moved and marks the ones that are gone.
     func refreshFiles() async {
         let references = actions.compactMap { action in action.target.file.map { (action.id, $0) } }
@@ -168,7 +157,7 @@ extension QuickActionsStore {
         guard !action.needsConfirmation else {
             confirmation = action
             context.island.expand(moduleID: moduleID)
-            context.island.isPinned = true
+            context.island.setPinned(true, by: Self.confirmationPin)
             return
         }
         start(action)
@@ -183,7 +172,23 @@ extension QuickActionsStore {
     func cancelConfirmation() {
         guard confirmation != nil else { return }
         confirmation = nil
-        context.island.isPinned = false
+        context.island.setPinned(false, by: Self.confirmationPin)
+    }
+
+    /// A grid can leave the screen after the island has opened again with a new question, which must stay.
+    func gridDisappeared() {
+        let island = context.island
+        if !island.isExpanded || island.selectedModuleID != moduleID { cancelConfirmation() }
+    }
+
+    /// Runs an action marked as missing if its file is back, or leads to the settings where it can be chosen again.
+    func runIfFound(_ action: QuickAction) async {
+        await refreshFiles()
+        if missingIDs.contains(action.id) { openSettings() } else { run(action) }
+    }
+
+    func openSettings() {
+        context.island.openSettings(moduleID)
     }
 
     func stop(_ id: UUID) {
@@ -237,13 +242,12 @@ private extension QuickActionsStore {
     }
 
     func registerShortcuts() {
-        guard isActive, !isEditing else { return }
         for action in actions { register(action) }
     }
 
     func register(_ action: QuickAction) {
         unavailableShortcutIDs.remove(action.id)
-        guard isActive, !isEditing, let shortcut = action.shortcut else { return }
+        guard isActive, let shortcut = action.shortcut else { return }
         let id = action.id
         let succeeded = shortcuts.register(shortcut, id: shortcutID(id)) { [weak self] in
             guard let self, let action = actions.first(where: { $0.id == id }) else { return }
@@ -253,7 +257,7 @@ private extension QuickActionsStore {
     }
 
     func canRegister(_ shortcut: KeyCombo) -> Bool {
-        if isActive, !isEditing, actions.contains(where: { $0.shortcut == shortcut }) { return true }
+        if isActive, actions.contains(where: { $0.shortcut == shortcut }) { return true }
         let probe = "quick-actions.probe"
         defer { shortcuts.unregister(id: probe) }
         return shortcuts.register(shortcut, id: probe) {}

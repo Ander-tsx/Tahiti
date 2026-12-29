@@ -50,7 +50,9 @@ struct QuickActionTile: View {
     }
 
     private var help: String {
-        if isMissing { return String(localized: "\(action.title) can’t be found. Choose it again in settings.") }
+        if isMissing {
+            return String(localized: "\(action.title) can’t be found. Click to choose it again in Settings.")
+        }
         guard let shortcut = action.shortcut else { return action.title }
         return "\(action.title) (\(shortcut.displayString))"
     }

@@ -28,10 +28,10 @@ struct QuickActionsGridView: View {
                 .opacity(isDropTarget ? 1 : 0)
                 .allowsHitTesting(false)
         }
-        .onDrop(of: [.fileURL, .url], isTargeted: $isDropTarget, perform: addDropped)
+        .onDrop(of: Self.addableTypes, isTargeted: $isDropTarget, perform: addDropped)
         .animation(reduceMotion ? nil : IslandMotion.content, value: store.confirmation)
         .task { await store.refreshFiles() }
-        .onDisappear(perform: store.cancelConfirmation)
+        .onDisappear(perform: store.gridDisappeared)
     }
 
     private var grid: some View {
@@ -52,12 +52,13 @@ struct QuickActionsGridView: View {
             action: action,
             isRunning: store.runningIDs.contains(action.id),
             isMissing: store.missingIDs.contains(action.id),
-            run: { store.run(action) }
+            run: { run(action) }
         )
         .opacity(draggedID == action.id ? 0.4 : 1)
         .onDrag { beginDragging(action) }
-        .onDrop(of: [Self.reorderType], delegate: ReorderDelegate(
-            target: action.id, draggedID: $draggedID, move: store.move(_:to:)
+        .onDrop(of: [Self.reorderType] + Self.addableTypes, delegate: TileDropDelegate(
+            target: action.id, draggedID: $draggedID, isDropTarget: $isDropTarget, move: store.move(_:to:),
+            add: addDropped
         ))
         .contextMenu { QuickActionMenu(action: action, store: store) }
         .accessibilityAction(named: "Move Left") { store.move(action.id, by: -1) }
@@ -69,10 +70,13 @@ struct QuickActionsGridView: View {
             IslandEmptyState(
                 symbolName: "bolt",
                 title: "No Quick Actions",
-                message: "Drop an app, file or link here, or add shortcuts and commands in Tahiti’s settings."
+                message: "Drop an app, file or link here, or add shortcuts and commands in Settings."
             )
-            Button("Restore Defaults", action: store.restoreDefaults)
-                .buttonStyle(IslandButtonStyle())
+            HStack(spacing: 8) {
+                Button("Restore Defaults", action: store.restoreDefaults)
+                Button("Open Settings", action: store.openSettings)
+            }
+            .buttonStyle(IslandButtonStyle())
         }
         .padding(.vertical, 14)
     }
@@ -83,15 +87,25 @@ struct QuickActionsGridView: View {
 private extension QuickActionsGridView {
     /// Visible only to Tahiti, so tiles can't be dropped as text into other apps.
     static let reorderType = UTType.plainText
+    static let addableTypes = [UTType.fileURL, .url]
+    static let dragPin = "quick-actions.drag"
+
+    func run(_ action: QuickAction) {
+        if store.missingIDs.contains(action.id) {
+            Task { await store.runIfFound(action) }
+        } else {
+            store.run(action)
+        }
+    }
 
     func beginDragging(_ action: QuickAction) -> NSItemProvider {
         draggedID = action.id
-        store.context.island.isPinned = true
+        store.context.island.setPinned(true, by: Self.dragPin)
         Task {
             // SwiftUI doesn't report cancelled drags, but every drag ends when the button is released.
             repeat { try? await Task.sleep(for: .milliseconds(150)) } while NSEvent.pressedMouseButtons & 1 != 0
             draggedID = nil
-            store.context.island.isPinned = false
+            store.context.island.setPinned(false, by: Self.dragPin)
         }
         let provider = NSItemProvider()
         let identifier = Data(action.id.uuidString.utf8)
@@ -115,20 +129,32 @@ private extension QuickActionsGridView {
     }
 }
 
-private struct ReorderDelegate: DropDelegate {
+/// Reorders tiles, and adds items from elsewhere, which a tile would otherwise keep from the grid behind it.
+private struct TileDropDelegate: DropDelegate {
     let target: UUID
     @Binding var draggedID: UUID?
+    @Binding var isDropTarget: Bool
     let move: (UUID, UUID) -> Void
+    let add: ([NSItemProvider]) -> Bool
 
-    func validateDrop(info _: DropInfo) -> Bool { draggedID != nil }
-
-    func dropEntered(info _: DropInfo) {
-        if let draggedID { move(draggedID, target) }
+    func validateDrop(info: DropInfo) -> Bool {
+        draggedID != nil || info.hasItemsConforming(to: QuickActionsGridView.addableTypes)
     }
 
-    func dropUpdated(info _: DropInfo) -> DropProposal? { DropProposal(operation: .move) }
+    func dropEntered(info _: DropInfo) {
+        if let draggedID { move(draggedID, target) } else { isDropTarget = true }
+    }
 
-    func performDrop(info _: DropInfo) -> Bool { draggedID != nil }
+    func dropExited(info _: DropInfo) { isDropTarget = false }
+
+    func dropUpdated(info _: DropInfo) -> DropProposal? {
+        DropProposal(operation: draggedID == nil ? .copy : .move)
+    }
+
+    func performDrop(info: DropInfo) -> Bool {
+        isDropTarget = false
+        return draggedID != nil || add(info.itemProviders(for: QuickActionsGridView.addableTypes))
+    }
 }
 
 @MainActor

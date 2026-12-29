@@ -79,7 +79,7 @@ private struct QuickActionRow: View {
         if store.missingIDs.contains(action.id) {
             warning("Can’t be found. Edit it to choose it again.")
         } else if store.unavailableShortcutIDs.contains(action.id) {
-            warning("Its keyboard shortcut is used by another app.")
+            warning("Its keyboard shortcut is already in use.")
         } else {
             switch action.target {
             case let .website(url): Text(verbatim: url.absoluteString)
