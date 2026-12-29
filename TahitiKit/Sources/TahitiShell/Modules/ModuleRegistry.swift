@@ -40,6 +40,11 @@ final class ModuleRegistry {
         return best
     }
 
+    /// The first enabled feature that wants the files dragged onto the island.
+    var fileReceiver: (any FileReceiver)? {
+        enabled.lazy.compactMap { $0 as? any FileReceiver }.first(where: \.opensForFiles)
+    }
+
     func module(id: String) -> (any IslandModule)? {
         modules.first { $0.descriptor.id == id }
     }

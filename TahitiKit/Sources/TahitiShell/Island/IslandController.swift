@@ -32,6 +32,8 @@ final class IslandController {
     /// Kept because working out the layout asks every module for its activity, too much for each pointer event.
     private var layout: IslandLayout?
     private var hasEscapeKey = false
+    /// The module to show when the island opens for a drag that carries files.
+    private var dragDestination: String?
     private var scrollMonitor: Any?
     private var cancellables: Set<AnyCancellable> = []
     private var stopObserving: [() -> Void] = []
@@ -98,7 +100,8 @@ private extension IslandController {
             if settings.playsHaptics {
                 NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
             }
-            island.expand()
+            island.expand(moduleID: dragDestination)
+            dragDestination = nil
             handledExpansions = island.expansionCount
         case .collapse: island.collapse()
         }
@@ -122,14 +125,18 @@ private extension IslandController {
             // Menus handle their own clicks.
             if isMenuOpen { return }
             if !isIslandWindow(window) {
-                send(.outsideClicked)
+                clickedOutside()
             } else if isPrimary || interaction.isOpen {
                 send(.islandClicked)
             }
         case .clicked(nil, _):
             // Clicks on the strip above a floating island never reach it, but still mean the island.
-            send(zoneUnderPointer != .outside && !interaction.isOpen ? .islandClicked : .outsideClicked)
+            if zoneUnderPointer != .outside, !interaction.isOpen { send(.islandClicked) } else { clickedOutside() }
         }
+    }
+
+    func clickedOutside() {
+        if !island.ignoresOutsideClicks { send(.outsideClicked) }
     }
 
     var zoneUnderPointer: IslandHitTester.Zone {
@@ -149,11 +156,17 @@ private extension IslandController {
         let isInside = zone != .outside
         guard isInside != interaction.isPointerInside, mayEnter || !isInside else { return }
         model.isHovered = isInside
+        dragDestination = isInside && carriesItems && !interaction.isOpen && carriesFiles
+            ? model.registry.fileReceiver?.descriptor.id : nil
         if isInside {
             send(carriesItems ? .dragEntered : .pointerEntered)
         } else {
             send(.pointerExited)
         }
+    }
+
+    var carriesFiles: Bool {
+        NSPasteboard(name: .drag).availableType(from: [.fileURL]) != nil
     }
 
     /// Mouse monitors may stay silent during a drag that starts in the island, yet the window has to let go of the

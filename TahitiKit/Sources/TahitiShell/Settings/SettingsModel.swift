@@ -19,7 +19,7 @@ final class SettingsModel {
         switch page ?? .general {
         case .general: String(localized: "General")
         case .appearance: String(localized: "Appearance")
-        case .modules: String(localized: "Modules")
+        case .modules: String(localized: "Features")
         case .about: String(localized: "About")
         case let .module(id): registry.module(id: id)?.descriptor.title ?? ""
         }

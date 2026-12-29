@@ -3,7 +3,7 @@ import PackageDescription
 
 let features = [
     "KeepAwake", "Media", "Clipboard", "QuickActions", "Controls",
-    "Focus", "Agenda", "Mirror", "Alerts",
+    "Focus", "Agenda", "Mirror", "Alerts", "Teleprompter", "Converter",
 ]
 
 let package = Package(

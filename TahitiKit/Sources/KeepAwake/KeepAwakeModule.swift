@@ -12,6 +12,7 @@ public final class KeepAwakeModule: IslandModule {
     public let descriptor = ModuleDescriptor(
         id: "keep-awake",
         title: String(localized: "Keep Awake"),
+        summary: String(localized: "Keeps your Mac from sleeping for as long as you choose."),
         symbolName: "cup.and.saucer.fill"
     )
 

@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ (not found)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (no se encuentra)"
+          }
+        }
+      }
+    },
     "%@ %@" : {
       "localizations" : {
         "en" : {
@@ -12,22 +22,22 @@
       },
       "shouldTranslate" : false
     },
-    "%@ (not found)" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ (no se encuentra)"
-          }
-        }
-      }
-    },
     "%@ can’t be found. Click to choose it again in Settings." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se encuentra %@. Haz clic para elegirlo de nuevo en la configuración."
+          }
+        }
+      }
+    },
+    "%@ cannot be converted." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ no se puede convertir."
           }
         }
       }
@@ -73,6 +83,7 @@
       }
     },
     "%@ started, %@" : {
+      "comment" : "A timer phase and its length.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -86,10 +97,10 @@
             "value" : "Comienza: %1$@, %2$@"
           }
         }
-      },
-      "comment" : "A timer phase and its length."
+      }
     },
     "%@ tomorrow" : {
+      "comment" : "A clock time.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -97,8 +108,7 @@
             "value" : "%@, mañana"
           }
         }
-      },
-      "comment" : "A clock time."
+      }
     },
     "%@ was stopped" : {
       "localizations" : {
@@ -110,12 +120,12 @@
         }
       }
     },
-    "%lld W adapter" : {
+    "%lld files" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adaptador de %lld W"
+            "value" : "%lld archivos"
           }
         }
       }
@@ -240,6 +250,86 @@
         }
       }
     },
+    "%lld W adapter" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adaptador de %lld W"
+          }
+        }
+      }
+    },
+    "%lld words per minute" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld palabras por minuto"
+          }
+        }
+      }
+    },
+    "%lld words, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@words@, %2$@"
+          },
+          "substitutions" : {
+            "words" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg word"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg words"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@words@, %2$@"
+          },
+          "substitutions" : {
+            "words" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg palabra"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg palabras"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "1 day" : {
       "localizations" : {
         "es" : {
@@ -280,12 +370,32 @@
         }
       }
     },
+    "A Pomodoro timer with breaks and a daily total." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un temporizador Pomodoro con descansos y el total del día."
+          }
+        }
+      }
+    },
     "A profile or Screen Time prevents access on this Mac." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un perfil o Tiempo en pantalla impide el acceso en esta Mac."
+          }
+        }
+      }
+    },
+    "A quick look at yourself before a call." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un vistazo rápido a ti antes de una llamada."
           }
         }
       }
@@ -376,6 +486,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agregar app…"
+          }
+        }
+      }
+    },
+    "Add Files…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar archivos…"
           }
         }
       }
@@ -500,6 +620,16 @@
         }
       }
     },
+    "Allow it in System Settings…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir en Configuración del Sistema…"
+          }
+        }
+      }
+    },
     "Allow Sleep" : {
       "localizations" : {
         "es" : {
@@ -546,16 +676,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En Privacidad y seguridad, permite que Tahiti pegue desde otras apps."
-          }
-        }
-      }
-    },
-    "Allow it in System Settings…" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permitir en Configuración del Sistema…"
           }
         }
       }
@@ -630,6 +750,16 @@
         }
       }
     },
+    "Apps, files, websites, shortcuts and commands in one click." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps, archivos, sitios web, atajos y comandos en un clic."
+          }
+        }
+      }
+    },
     "Asks for an administrator password" : {
       "localizations" : {
         "es" : {
@@ -651,6 +781,7 @@
       }
     },
     "Awake" : {
+      "comment" : "State of the Mac while Keep Awake is on.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -658,10 +789,10 @@
             "value" : "Despierta"
           }
         }
-      },
-      "comment" : "State of the Mac while Keep Awake is on."
+      }
     },
     "Awake until %@" : {
+      "comment" : "A clock time.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -669,8 +800,7 @@
             "value" : "Termina: %@"
           }
         }
-      },
-      "comment" : "A clock time."
+      }
     },
     "Awake with the lid closed" : {
       "localizations" : {
@@ -688,6 +818,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De nuevo en línea"
+          }
+        }
+      }
+    },
+    "Back to Script" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver al guion"
+          }
+        }
+      }
+    },
+    "Balanced" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Equilibrada"
           }
         }
       }
@@ -732,6 +882,16 @@
         }
       }
     },
+    "Best" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máxima"
+          }
+        }
+      }
+    },
     "Blend with the edge" : {
       "localizations" : {
         "es" : {
@@ -768,6 +928,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El descanso terminó en tu ausencia"
+          }
+        }
+      }
+    },
+    "Brief notices for power, sound and network changes." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avisos breves de cambios de energía, sonido y red."
           }
         }
       }
@@ -822,16 +992,6 @@
         }
       }
     },
-    "Cancel" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cancelar"
-          }
-        }
-      }
-    },
     "Can’t be found. Edit it to choose it again." : {
       "localizations" : {
         "es" : {
@@ -848,6 +1008,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se encuentra %@"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
           }
         }
       }
@@ -882,6 +1052,16 @@
         }
       }
     },
+    "Check Again" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar de nuevo"
+          }
+        }
+      }
+    },
     "Check how you look" : {
       "localizations" : {
         "es" : {
@@ -912,6 +1092,16 @@
         }
       }
     },
+    "Choose a shortcut." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige un atajo."
+          }
+        }
+      }
+    },
     "Choose Again in Settings…" : {
       "localizations" : {
         "es" : {
@@ -922,12 +1112,12 @@
         }
       }
     },
-    "Choose a shortcut." : {
+    "Choose Files…" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige un atajo."
+            "value" : "Elegir archivos…"
           }
         }
       }
@@ -948,16 +1138,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elige una o más apps"
-          }
-        }
-      }
-    },
-    "Choose the modules you want in the island. Drag them to change their order." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elige los módulos que quieres en la isla. Arrástralos para cambiar su orden."
           }
         }
       }
@@ -1073,6 +1253,7 @@
       }
     },
     "Clear shortcut" : {
+      "comment" : "Removes a keyboard shortcut.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1080,8 +1261,7 @@
             "value" : "Borrar función rápida"
           }
         }
-      },
-      "comment" : "Removes a keyboard shortcut."
+      }
     },
     "Clearing on quit also happens when you turn off the clipboard module. Pinned items are kept. Content that apps mark as confidential, such as passwords, is never saved." : {
       "localizations" : {
@@ -1133,7 +1313,7 @@
         }
       }
     },
-    "Clipboard Access Is Off" : {
+    "Clipboard access is off" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1143,17 +1323,7 @@
         }
       }
     },
-    "Clipboard Is Paused" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Portapapeles en pausa"
-          }
-        }
-      }
-    },
-    "Clipboard access is off" : {
+    "Clipboard Access Is Off" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1169,6 +1339,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se reparó el historial del portapapeles"
+          }
+        }
+      }
+    },
+    "Clipboard Is Paused" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portapapeles en pausa"
           }
         }
       }
@@ -1274,6 +1454,7 @@
       }
     },
     "Connected" : {
+      "comment" : "Network state when it is neither Wi-Fi nor Ethernet.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1281,8 +1462,7 @@
             "value" : "Conectada"
           }
         }
-      },
-      "comment" : "Network state when it is neither Wi-Fi nor Ethernet."
+      }
     },
     "Connections" : {
       "localizations" : {
@@ -1300,6 +1480,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Controles"
+          }
+        }
+      }
+    },
+    "Conversion failed" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo convertir"
+          }
+        }
+      }
+    },
+    "Conversion finished" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversión lista"
+          }
+        }
+      }
+    },
+    "Convert" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convertir"
+          }
+        }
+      }
+    },
+    "Convert Something Else" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convertir otra cosa"
+          }
+        }
+      }
+    },
+    "Converter" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversor"
+          }
+        }
+      }
+    },
+    "Converting…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convirtiendo…"
           }
         }
       }
@@ -1354,6 +1594,16 @@
         }
       }
     },
+    "Copy Command" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar comando"
+          }
+        }
+      }
+    },
     "Corner radius" : {
       "localizations" : {
         "es" : {
@@ -1404,6 +1654,16 @@
         }
       }
     },
+    "Count down before starting" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta regresiva antes de empezar"
+          }
+        }
+      }
+    },
     "Cut" : {
       "localizations" : {
         "es" : {
@@ -1420,6 +1680,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modo oscuro"
+          }
+        }
+      }
+    },
+    "Decrease" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reducir"
           }
         }
       }
@@ -1504,12 +1774,62 @@
         }
       }
     },
+    "Drag it wherever you need it" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrástralo a donde lo necesites"
+          }
+        }
+      }
+    },
     "Drop an app, file or link here, or add shortcuts and commands in Settings." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Suelta aquí una app, un archivo o un enlace, o agrega atajos y comandos en la configuración."
+          }
+        }
+      }
+    },
+    "Drop files here" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suelta archivos aquí"
+          }
+        }
+      }
+    },
+    "Drop images, documents, audio or video and drag them out in another format." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suelta imágenes, documentos, audio o video y arrástralos de vuelta en otro formato."
+          }
+        }
+      }
+    },
+    "Drop them to load them. The other features stay available in their tabs." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suéltalos para cargarlos. Las demás funciones siguen disponibles en sus pestañas."
+          }
+        }
+      }
+    },
+    "Drop to convert" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suelta para convertir"
           }
         }
       }
@@ -1544,23 +1864,23 @@
         }
       }
     },
-    "Empty Trash" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vaciar basurero"
-          }
-        }
-      },
-      "comment" : "Quick action. Its tile fits about 17 characters."
-    },
     "Empty the Trash?" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Vaciar el basurero?"
+          }
+        }
+      }
+    },
+    "Empty Trash" : {
+      "comment" : "Quick action. Its tile fits about 17 characters.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaciar basurero"
           }
         }
       }
@@ -1635,6 +1955,26 @@
         }
       }
     },
+    "Everything is converted on your Mac. Original files are never changed." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo se convierte en tu Mac. Los archivos originales nunca se modifican."
+          }
+        }
+      }
+    },
+    "Everything you copied, ready to search and reuse." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo lo que copiaste, listo para buscar y reutilizar."
+          }
+        }
+      }
+    },
     "Exit code %d" : {
       "localizations" : {
         "es" : {
@@ -1645,7 +1985,37 @@
         }
       }
     },
-    "File or Folder" : {
+    "Features" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciones"
+          }
+        }
+      }
+    },
+    "ffmpeg found" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ffmpeg encontrado"
+          }
+        }
+      }
+    },
+    "ffmpeg is not installed" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ffmpeg no está instalado"
+          }
+        }
+      }
+    },
+    "File or folder" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1655,7 +2025,7 @@
         }
       }
     },
-    "File or folder" : {
+    "File or Folder" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1716,6 +2086,7 @@
       }
     },
     "Focus" : {
+      "comment" : "Timer module and its work phase. As a module name it has to fit in the welcome window.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1723,8 +2094,7 @@
             "value" : "Enfoque"
           }
         }
-      },
-      "comment" : "Timer module and its work phase. As a module name it has to fit in the welcome window."
+      }
     },
     "Focus finished" : {
       "localizations" : {
@@ -1746,7 +2116,28 @@
         }
       }
     },
+    "focused today" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "de enfoque hoy"
+          }
+        }
+      }
+    },
+    "Follows the song line by line when timed lyrics exist." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue la canción línea por línea si existe letra sincronizada."
+          }
+        }
+      }
+    },
     "For" : {
+      "comment" : "Tab of the Keep Awake picker, above a list of durations.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1754,8 +2145,7 @@
             "value" : "Durante"
           }
         }
-      },
-      "comment" : "Tab of the Keep Awake picker, above a list of durations."
+      }
     },
     "For %@" : {
       "localizations" : {
@@ -1763,6 +2153,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Durante %@"
+          }
+        }
+      }
+    },
+    "For teleprompter glass that reflects the screen." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para cristales de teleprompter que reflejan la pantalla."
           }
         }
       }
@@ -1817,6 +2217,16 @@
         }
       }
     },
+    "GIFs work for videos of up to one minute." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los GIF funcionan con videos de hasta un minuto."
+          }
+        }
+      }
+    },
     "Go to today" : {
       "localizations" : {
         "es" : {
@@ -1863,6 +2273,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ocultar en pantalla completa"
+          }
+        }
+      }
+    },
+    "Hide Lyrics" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar letra"
           }
         }
       }
@@ -1937,7 +2357,18 @@
         }
       }
     },
+    "Images, PDFs, documents, tables, audio and video" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imágenes, PDF, documentos, tablas, audio y video"
+          }
+        }
+      }
+    },
     "In %@, at %@" : {
+      "comment" : "Time left until an event and its clock time.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1951,8 +2382,7 @@
             "value" : "En %1$@ (%2$@)"
           }
         }
-      },
-      "comment" : "Time left until an event and its clock time."
+      }
     },
     "Include copies from my other devices" : {
       "localizations" : {
@@ -1960,6 +2390,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Incluir lo que copio en mis otros dispositivos"
+          }
+        }
+      }
+    },
+    "Increase" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aumentar"
           }
         }
       }
@@ -2035,6 +2475,7 @@
       }
     },
     "Keep Awake" : {
+      "comment" : "Name of the module. It has to fit in a tab and in the welcome window.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -2042,8 +2483,7 @@
             "value" : "Sin reposo"
           }
         }
-      },
-      "comment" : "Name of the module. It has to fit in a tab and in the welcome window."
+      }
     },
     "Keep Awake is off below %lld%%" : {
       "localizations" : {
@@ -2155,6 +2595,16 @@
         }
       }
     },
+    "Keeps your Mac from sleeping for as long as you choose." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evita que tu Mac entre en reposo durante el tiempo que elijas."
+          }
+        }
+      }
+    },
     "Key %lld" : {
       "localizations" : {
         "es" : {
@@ -2246,6 +2696,7 @@
       }
     },
     "Live" : {
+      "comment" : "A stream without a duration.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -2253,8 +2704,7 @@
             "value" : "En vivo"
           }
         }
-      },
-      "comment" : "A stream without a duration."
+      }
     },
     "Live only, never recorded" : {
       "localizations" : {
@@ -2267,6 +2717,7 @@
       }
     },
     "Lock Screen" : {
+      "comment" : "Quick action. Its tile fits about 17 characters.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -2274,26 +2725,15 @@
             "value" : "Bloquear pantalla"
           }
         }
-      },
-      "comment" : "Quick action. Its tile fits about 17 characters."
+      }
     },
     "Long" : {
+      "comment" : "Right end of the slider for the delay before opening.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Largo"
-          }
-        }
-      },
-      "comment" : "Right end of the slider for the delay before opening."
-    },
-    "Long Break" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Descanso largo"
           }
         }
       }
@@ -2308,12 +2748,82 @@
         }
       }
     },
+    "Long Break" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descanso largo"
+          }
+        }
+      }
+    },
+    "Looking for lyrics" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscando la letra"
+          }
+        }
+      }
+    },
     "Low battery" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Batería baja"
+          }
+        }
+      }
+    },
+    "Lyrics" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letra"
+          }
+        }
+      }
+    },
+    "macOS didn’t apply the setting" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS no aplicó el ajuste"
+          }
+        }
+      }
+    },
+    "macOS is blocking clipboard access for Tahiti." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS bloquea el acceso de Tahiti al portapapeles."
+          }
+        }
+      }
+    },
+    "macOS is blocking clipboard access. Click to open System Settings." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS bloquea el acceso al portapapeles. Haz clic para abrir Configuración del Sistema."
+          }
+        }
+      }
+    },
+    "macOS refused the request. Try again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS rechazó la solicitud. Intenta de nuevo."
           }
         }
       }
@@ -2328,22 +2838,22 @@
         }
       }
     },
-    "Media Controls Unavailable" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Controles multimedia no disponibles"
-          }
-        }
-      }
-    },
     "Media controls are unavailable" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los controles multimedia no están disponibles"
+          }
+        }
+      }
+    },
+    "Media Controls Unavailable" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controles multimedia no disponibles"
           }
         }
       }
@@ -2378,6 +2888,16 @@
         }
       }
     },
+    "Mirror the text" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reflejar el texto"
+          }
+        }
+      }
+    },
     "Missing" : {
       "localizations" : {
         "es" : {
@@ -2398,22 +2918,22 @@
         }
       }
     },
-    "Modules" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Módulos"
-          }
-        }
-      }
-    },
     "More" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Más"
+          }
+        }
+      }
+    },
+    "More Formats" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más formatos"
           }
         }
       }
@@ -2454,6 +2974,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Subir"
+          }
+        }
+      }
+    },
+    "Music and video controls, with optional lyrics." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controles de música y video, con letra opcional."
           }
         }
       }
@@ -2538,12 +3068,12 @@
         }
       }
     },
-    "Next Track" : {
+    "New Script" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Siguiente pista"
+            "value" : "Nuevo guion"
           }
         }
       }
@@ -2558,22 +3088,12 @@
         }
       }
     },
-    "No Matches" : {
+    "Next Track" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sin resultados"
-          }
-        }
-      }
-    },
-    "No Quick Actions" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin acciones"
+            "value" : "Siguiente pista"
           }
         }
       }
@@ -2598,6 +3118,26 @@
         }
       }
     },
+    "No lyrics for this one" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay letra para esta"
+          }
+        }
+      }
+    },
+    "No Matches" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin resultados"
+          }
+        }
+      }
+    },
     "No network connection" : {
       "localizations" : {
         "es" : {
@@ -2618,12 +3158,32 @@
         }
       }
     },
+    "No Quick Actions" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin acciones"
+          }
+        }
+      }
+    },
     "No quick actions yet." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aún no hay acciones."
+          }
+        }
+      }
+    },
+    "No scripts yet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay guiones"
           }
         }
       }
@@ -2639,6 +3199,7 @@
       }
     },
     "None" : {
+      "comment" : "Shared by the opening delay and the timer sound.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -2646,8 +3207,7 @@
             "value" : "Ninguno"
           }
         }
-      },
-      "comment" : "Shared by the opening delay and the timer sound."
+      }
     },
     "Not charging" : {
       "localizations" : {
@@ -2689,16 +3249,6 @@
         }
       }
     },
-    "Nothing Playing" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin reproducción"
-          }
-        }
-      }
-    },
     "Nothing here yet" : {
       "localizations" : {
         "es" : {
@@ -2715,6 +3265,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No tienes nada planeado para este día."
+          }
+        }
+      }
+    },
+    "Nothing Playing" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin reproducción"
           }
         }
       }
@@ -2770,6 +3330,7 @@
       }
     },
     "Off" : {
+      "comment" : "State of Keep Awake.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -2777,8 +3338,7 @@
             "value" : "Desactivado"
           }
         }
-      },
-      "comment" : "State of Keep Awake."
+      }
     },
     "Offer to keep awake with the lid closed" : {
       "localizations" : {
@@ -2820,6 +3380,16 @@
         }
       }
     },
+    "Only lists of records can become a table." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo las listas de registros pueden convertirse en tabla."
+          }
+        }
+      }
+    },
     "Open" : {
       "localizations" : {
         "es" : {
@@ -2836,6 +3406,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir %@"
+          }
+        }
+      }
+    },
+    "Open an app to choose it here" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre una app para elegirla aquí"
+          }
+        }
+      }
+    },
+    "Open at login" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir al iniciar sesión"
+          }
+        }
+      }
+    },
+    "Open clipboard" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir el portapapeles"
+          }
+        }
+      }
+    },
+    "Open File…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir archivo…"
           }
         }
       }
@@ -2880,6 +3490,16 @@
         }
       }
     },
+    "Open or close the island" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir o cerrar la isla"
+          }
+        }
+      }
+    },
     "Open Settings" : {
       "localizations" : {
         "es" : {
@@ -2896,6 +3516,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir Atajos"
+          }
+        }
+      }
+    },
+    "Open source under the MIT License" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código abierto con licencia MIT"
           }
         }
       }
@@ -2920,62 +3550,22 @@
         }
       }
     },
-    "Open an app to choose it here" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abre una app para elegirla aquí"
-          }
-        }
-      }
-    },
-    "Open at login" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir al iniciar sesión"
-          }
-        }
-      }
-    },
-    "Open clipboard" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir el portapapeles"
-          }
-        }
-      }
-    },
-    "Open or close the island" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir o cerrar la isla"
-          }
-        }
-      }
-    },
-    "Open source under the MIT License" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Código abierto con licencia MIT"
-          }
-        }
-      }
-    },
     "Open the island" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir la isla"
+          }
+        }
+      }
+    },
+    "Open when dragging files to the island" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir al arrastrar archivos a la isla"
           }
         }
       }
@@ -3171,6 +3761,7 @@
       }
     },
     "Plugged in" : {
+      "comment" : "Power state of the Mac.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -3178,8 +3769,7 @@
             "value" : "Conectada"
           }
         }
-      },
-      "comment" : "Power state of the Mac."
+      }
     },
     "Power" : {
       "localizations" : {
@@ -3201,22 +3791,22 @@
         }
       }
     },
-    "Previous Track" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pista anterior"
-          }
-        }
-      }
-    },
     "Previous month" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mes anterior"
+          }
+        }
+      }
+    },
+    "Previous Track" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pista anterior"
           }
         }
       }
@@ -3241,7 +3831,18 @@
         }
       }
     },
+    "Quality" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calidad"
+          }
+        }
+      }
+    },
     "Quick Actions" : {
+      "comment" : "Name of the module. It has to fit in the welcome window.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -3249,8 +3850,7 @@
             "value" : "Acciones"
           }
         }
-      },
-      "comment" : "Name of the module. It has to fit in the welcome window."
+      }
     },
     "Quick Actions Settings…" : {
       "localizations" : {
@@ -3293,6 +3893,7 @@
       }
     },
     "Record" : {
+      "comment" : "Button that starts recording a keyboard shortcut.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -3300,8 +3901,7 @@
             "value" : "Grabar"
           }
         }
-      },
-      "comment" : "Button that starts recording a keyboard shortcut."
+      }
     },
     "Red" : {
       "localizations" : {
@@ -3359,6 +3959,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eliminar después de"
+          }
+        }
+      }
+    },
+    "Remove All" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar todo"
           }
         }
       }
@@ -3483,16 +4093,6 @@
         }
       }
     },
-    "SF Symbol name" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nombre del símbolo"
-          }
-        }
-      }
-    },
     "Save" : {
       "localizations" : {
         "es" : {
@@ -3503,12 +4103,42 @@
         }
       }
     },
+    "Save Here" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar aquí"
+          }
+        }
+      }
+    },
     "Save what I copy" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardar lo que copio"
+          }
+        }
+      }
+    },
+    "Save…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar…"
+          }
+        }
+      }
+    },
+    "Saved" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado"
           }
         }
       }
@@ -3524,6 +4154,7 @@
       }
     },
     "Screen Saver" : {
+      "comment" : "Quick action. Its tile fits about 17 characters.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -3531,10 +4162,10 @@
             "value" : "Salvapantallas"
           }
         }
-      },
-      "comment" : "Quick action. Its tile fits about 17 characters."
+      }
     },
     "Screenshot" : {
+      "comment" : "Quick action. Its tile fits about 17 characters.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -3542,8 +4173,17 @@
             "value" : "Capturar pantalla"
           }
         }
-      },
-      "comment" : "Quick action. Its tile fits about 17 characters."
+      }
+    },
+    "Scrolls your script right under the camera while you speak." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desplaza tu guion justo debajo de la cámara mientras hablas."
+          }
+        }
+      }
     },
     "Search" : {
       "localizations" : {
@@ -3625,6 +4265,16 @@
         }
       }
     },
+    "SF Symbol name" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre del símbolo"
+          }
+        }
+      }
+    },
     "Shadow when open" : {
       "localizations" : {
         "es" : {
@@ -3645,16 +4295,6 @@
         }
       }
     },
-    "Short Break" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Descanso corto"
-          }
-        }
-      }
-    },
     "Short break" : {
       "localizations" : {
         "es" : {
@@ -3665,7 +4305,18 @@
         }
       }
     },
+    "Short Break" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descanso corto"
+          }
+        }
+      }
+    },
     "Shortcut" : {
+      "comment" : "A shortcut from the Shortcuts app.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -3673,8 +4324,7 @@
             "value" : "Atajo"
           }
         }
-      },
-      "comment" : "A shortcut from the Shortcuts app."
+      }
     },
     "Show a countdown in the closed island" : {
       "localizations" : {
@@ -3766,6 +4416,36 @@
         }
       }
     },
+    "Show lyrics" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar la letra"
+          }
+        }
+      }
+    },
+    "Show Lyrics" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar letra"
+          }
+        }
+      }
+    },
+    "Show Lyrics (looks them up on lrclib.net)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar letra (se busca en lrclib.net)"
+          }
+        }
+      }
+    },
     "Show reminders next to your events." : {
       "localizations" : {
         "es" : {
@@ -3782,6 +4462,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar recordatorios con fecha límite"
+          }
+        }
+      }
+    },
+    "Show the current line under the closed island" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar la línea actual debajo de la isla cerrada"
           }
         }
       }
@@ -3817,6 +4507,7 @@
       }
     },
     "Sleep Display" : {
+      "comment" : "Quick action. Its tile fits about 17 characters.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -3824,8 +4515,7 @@
             "value" : "Apagar pantalla"
           }
         }
-      },
-      "comment" : "Quick action. Its tile fits about 17 characters."
+      }
     },
     "Sleep is already disabled" : {
       "localizations" : {
@@ -3853,6 +4543,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El reposo sigue desactivado"
+          }
+        }
+      }
+    },
+    "Small" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligera"
           }
         }
       }
@@ -3893,6 +4593,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Espacio"
+          }
+        }
+      }
+    },
+    "Speed" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocidad"
           }
         }
       }
@@ -3943,6 +4653,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Iniciar las sesiones de enfoque automáticamente"
+          }
+        }
+      }
+    },
+    "Start or pause" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar o pausar"
+          }
+        }
+      }
+    },
+    "Start Over" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver al inicio"
           }
         }
       }
@@ -4120,12 +4850,42 @@
         }
       }
     },
+    "Teleprompter" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teleprompter"
+          }
+        }
+      }
+    },
     "Text" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Texto"
+          }
+        }
+      }
+    },
+    "Text size" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamaño del texto"
+          }
+        }
+      }
+    },
+    "Text Size" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamaño del texto"
           }
         }
       }
@@ -4146,6 +4906,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Texto: %@"
+          }
+        }
+      }
+    },
+    "That file has no text to read" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ese archivo no tiene texto que leer"
           }
         }
       }
@@ -4220,12 +4990,52 @@
         }
       }
     },
+    "The file could not be read." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo leer el archivo."
+          }
+        }
+      }
+    },
     "The first time, macOS asks whether Tahiti may control %@." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "La primera vez, macOS pregunta si Tahiti puede controlar %@."
+          }
+        }
+      }
+    },
+    "The lyrics could not be loaded" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cargar la letra"
+          }
+        }
+      }
+    },
+    "The PDF contains no text, only images." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El PDF no contiene texto, solo imágenes."
+          }
+        }
+      }
+    },
+    "The result could not be written." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo escribir el resultado."
           }
         }
       }
@@ -4240,12 +5050,42 @@
         }
       }
     },
+    "The video has no sound." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El video no tiene sonido."
+          }
+        }
+      }
+    },
     "There is no SF Symbol with that name." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "No existe ningún símbolo con ese nombre."
+          }
+        }
+      }
+    },
+    "These files have no format in common." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estos archivos no tienen un formato en común."
+          }
+        }
+      }
+    },
+    "This format needs ffmpeg. See the Converter settings." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este formato necesita ffmpeg. Consulta la configuración del Conversor."
           }
         }
       }
@@ -4280,6 +5120,16 @@
         }
       }
     },
+    "This one is instrumental" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta es instrumental"
+          }
+        }
+      }
+    },
     "This shortcut is already in use. Record a different one." : {
       "localizations" : {
         "es" : {
@@ -4306,6 +5156,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se acabó el tiempo"
+          }
+        }
+      }
+    },
+    "Time left" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo restante"
           }
         }
       }
@@ -4360,16 +5220,6 @@
         }
       }
     },
-    "Turn On" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activar"
-          }
-        }
-      }
-    },
     "Turn it on to show it in the island and change its settings." : {
       "localizations" : {
         "es" : {
@@ -4386,6 +5236,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desactivar"
+          }
+        }
+      }
+    },
+    "Turn On" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar"
+          }
+        }
+      }
+    },
+    "Turn on only what you need. Drag to change the order in the island." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa solo lo que necesites. Arrastra para cambiar el orden en la isla."
+          }
+        }
+      }
+    },
+    "Turn on or off" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar o desactivar"
           }
         }
       }
@@ -4410,27 +5290,18 @@
         }
       }
     },
-    "Turn on or off" : {
+    "Turn on the features you want in Settings." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activar o desactivar"
-          }
-        }
-      }
-    },
-    "Turn on the modules you want in Settings." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activa los módulos que quieras en Configuración."
+            "value" : "Activa las funciones que quieras en Configuración."
           }
         }
       }
     },
     "Type shortcut…" : {
+      "comment" : "Shown while recording a keyboard shortcut.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -4438,8 +5309,7 @@
             "value" : "Presiona las teclas…"
           }
         }
-      },
-      "comment" : "Shown while recording a keyboard shortcut."
+      }
     },
     "Undo" : {
       "localizations" : {
@@ -4472,6 +5342,7 @@
       }
     },
     "Until" : {
+      "comment" : "Tab of the Keep Awake picker, above a clock time.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -4479,10 +5350,10 @@
             "value" : "Hasta"
           }
         }
-      },
-      "comment" : "Tab of the Keep Awake picker, above a clock time."
+      }
     },
     "Until %@" : {
+      "comment" : "A clock time.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -4490,8 +5361,7 @@
             "value" : "Termina: %@"
           }
         }
-      },
-      "comment" : "A clock time."
+      }
     },
     "Until turned off" : {
       "localizations" : {
@@ -4524,6 +5394,7 @@
       }
     },
     "Up next: %@, %@" : {
+      "comment" : "A timer phase and its length.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4537,8 +5408,7 @@
             "value" : "Sigue: %1$@, %2$@"
           }
         }
-      },
-      "comment" : "A timer phase and its length."
+      }
     },
     "Upcoming events" : {
       "localizations" : {
@@ -4600,6 +5470,16 @@
         }
       }
     },
+    "Volume, sound output and screen brightness." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volumen, salida de sonido y brillo de la pantalla."
+          }
+        }
+      }
+    },
     "Waiting…" : {
       "localizations" : {
         "es" : {
@@ -4626,16 +5506,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Te damos la bienvenida a Tahiti"
-          }
-        }
-      }
-    },
-    "When Tahiti opens" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuando se abra Tahiti"
           }
         }
       }
@@ -4690,6 +5560,16 @@
         }
       }
     },
+    "When Tahiti opens" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando se abra Tahiti"
+          }
+        }
+      }
+    },
     "When the pointer rests on it" : {
       "localizations" : {
         "es" : {
@@ -4711,6 +5591,7 @@
       }
     },
     "While apps run" : {
+      "comment" : "Tab of the Keep Awake picker, above a list of apps.",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -4718,8 +5599,27 @@
             "value" : "Con apps abiertas"
           }
         }
-      },
-      "comment" : "Tab of the Keep Awake picker, above a list of apps."
+      }
+    },
+    "While it scrolls, the island stays open even if you click in other apps. Press Escape to close it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras se desplaza, la isla sigue abierta aunque hagas clic en otras apps. Presiona Escape para cerrarla."
+          }
+        }
+      }
+    },
+    "While this is on, the title, artist, album and length of each song are sent to lrclib.net to find its lyrics." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras esto está activo, el título, artista, álbum y duración de cada canción se envían a lrclib.net para encontrar su letra."
+          }
+        }
+      }
     },
     "While you were away" : {
       "localizations" : {
@@ -4791,12 +5691,42 @@
         }
       }
     },
+    "Words per minute" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palabras por minuto"
+          }
+        }
+      }
+    },
     "Works from any app." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Funciona desde cualquier app."
+          }
+        }
+      }
+    },
+    "Write one or open a document. It scrolls here, close to the camera." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe uno o abre un documento. Se desplaza aquí, cerca de la cámara."
+          }
+        }
+      }
+    },
+    "Write or paste your script here." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe o pega aquí tu guion."
           }
         }
       }
@@ -4831,6 +5761,16 @@
         }
       }
     },
+    "Your events, reminders and video calls." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus eventos, recordatorios y videollamadas."
+          }
+        }
+      }
+    },
     "Your Mac can’t sleep yet, even with the lid closed." : {
       "localizations" : {
         "es" : {
@@ -4851,52 +5791,12 @@
         }
       }
     },
-    "focused today" : {
+    "macOS cannot create MP3, WebP, OGG, Opus, WebM or MKV files. The free tool ffmpeg adds them." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "de enfoque hoy"
-          }
-        }
-      }
-    },
-    "macOS didn’t apply the setting" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS no aplicó el ajuste"
-          }
-        }
-      }
-    },
-    "macOS is blocking clipboard access for Tahiti." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS bloquea el acceso de Tahiti al portapapeles."
-          }
-        }
-      }
-    },
-    "macOS is blocking clipboard access. Click to open System Settings." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS bloquea el acceso al portapapeles. Haz clic para abrir Configuración del Sistema."
-          }
-        }
-      }
-    },
-    "macOS refused the request. Try again." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS rechazó la solicitud. Intenta de nuevo."
+            "value" : "macOS no puede crear archivos MP3, WebP, OGG, Opus, WebM ni MKV. La herramienta gratuita ffmpeg los agrega."
           }
         }
       }

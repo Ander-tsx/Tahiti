@@ -7,13 +7,29 @@ struct ActivityView: View {
     let layout: IslandLayout
 
     var body: some View {
-        HStack(spacing: 0) {
-            slot(activity.leading, edge: .leading)
-            Spacer(minLength: 0)
-            slot(activity.trailing, edge: .trailing)
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                slot(activity.leading, edge: .leading)
+                Spacer(minLength: 0)
+                slot(activity.trailing, edge: .trailing)
+            }
+            .frame(maxHeight: .infinity)
+            if let caption = activity.caption {
+                Text(verbatim: caption)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(IslandPalette.primary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .padding(.horizontal, 6)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: IslandGeometry.captionSize.height, alignment: .top)
+                    .id(caption)
+                    .transition(.opacity)
+            }
         }
         .padding(.horizontal, IslandGeometry.activityPadding + layout.flare)
         .frame(width: layout.size.width, height: layout.size.height)
+        .animation(IslandMotion.content, value: activity.caption)
     }
 
     private func slot(_ content: AnyView, edge: HorizontalEdge) -> some View {

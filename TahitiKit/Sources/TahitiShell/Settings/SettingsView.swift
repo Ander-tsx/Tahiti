@@ -12,7 +12,7 @@ struct SettingsView: View {
                         .tag(SettingsPage.general)
                     SettingsRow(title: String(localized: "Appearance"), symbolName: "paintbrush.fill", tint: .indigo)
                         .tag(SettingsPage.appearance)
-                    SettingsRow(title: String(localized: "Modules"), symbolName: "square.grid.2x2.fill", tint: .blue)
+                    SettingsRow(title: String(localized: "Features"), symbolName: "square.grid.2x2.fill", tint: .blue)
                         .tag(SettingsPage.modules)
                 }
                 Section {
@@ -119,7 +119,9 @@ private struct ModuleSettingsPage: View {
 }
 
 extension ModuleRegistry {
-    private static let tints: [Color] = [.pink, .orange, .yellow, .teal, .blue, .indigo, .red, .purple, .green]
+    private static let tints: [Color] = [
+        .pink, .orange, .yellow, .teal, .blue, .indigo, .red, .purple, .green, .mint, .brown,
+    ]
 
     /// Follows the built-in order so that rearranging modules does not change their colors.
     func tint(for id: String) -> Color {

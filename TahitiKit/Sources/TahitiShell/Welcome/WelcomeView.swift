@@ -2,7 +2,7 @@ import SwiftUI
 import TahitiCore
 
 struct WelcomeView: View {
-    static let size = CGSize(width: 580, height: 530)
+    static let size = CGSize(width: 580, height: 582)
 
     let model: SettingsModel
     let finish: () -> Void
@@ -95,6 +95,7 @@ private struct ModuleCard: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .help(Text(verbatim: descriptor.summary))
         .accessibilityLabel(Text(verbatim: descriptor.title))
         .accessibilityAddTraits(isOn ? [.isToggle, .isSelected] : .isToggle)
     }

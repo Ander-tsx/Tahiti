@@ -50,6 +50,7 @@ private struct IslandSurface: View {
         }
         .frame(width: canvas.width, height: canvas.height, alignment: .top)
         .scaleEffect(isNudged ? 1.05 : 1, anchor: .top)
+        .dropDestination(for: URL.self) { files, _ in model.receive(files) }
         .contextMenu {
             Button("Settings…", action: model.openSettings)
             Button("Quit Tahiti") { NSApp.terminate(nil) }

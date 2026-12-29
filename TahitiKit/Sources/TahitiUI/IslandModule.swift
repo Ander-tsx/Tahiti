@@ -25,6 +25,15 @@ public extension IslandModule {
     func makeSettingsView() -> AnyView? { nil }
 }
 
+/// A feature that takes files dropped anywhere on the island.
+@MainActor
+public protocol FileReceiver: IslandModule {
+    /// Whether dragging files onto a closed island opens this module.
+    var opensForFiles: Bool { get }
+
+    func receive(_ files: [URL])
+}
+
 /// Small views placed on each side of the closed island. Each must fit `IslandMetrics.activitySlotSize`.
 @MainActor
 public struct LiveActivity {
@@ -37,9 +46,15 @@ public struct LiveActivity {
     public let priority: Priority
     public let leading: AnyView
     public let trailing: AnyView
+    /// A line of text under both sides, for example the lyrics being sung.
+    public let caption: String?
 
-    public init(priority: Priority, @ViewBuilder leading: () -> some View, @ViewBuilder trailing: () -> some View) {
+    public init(
+        priority: Priority, caption: String? = nil, @ViewBuilder leading: () -> some View,
+        @ViewBuilder trailing: () -> some View
+    ) {
         self.priority = priority
+        self.caption = caption
         self.leading = AnyView(leading())
         self.trailing = AnyView(trailing())
     }

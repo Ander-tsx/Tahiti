@@ -3,6 +3,7 @@ import Alerts
 import AppKit
 import Clipboard
 import Controls
+import Converter
 import Focus
 import KeepAwake
 import Media
@@ -11,6 +12,7 @@ import QuickActions
 import TahitiCore
 import TahitiShell
 import TahitiUI
+import Teleprompter
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -49,6 +51,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             AgendaModule(context: context),
             MirrorModule(context: context),
             AlertsModule(context: context),
+            TeleprompterModule(context: context),
+            ConverterModule(context: context),
         ])
     }
 }

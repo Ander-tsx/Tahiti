@@ -3,7 +3,7 @@ import TahitiUI
 
 enum IslandMode: Equatable, Sendable {
     case idle
-    case activity(leading: CGFloat, trailing: CGFloat)
+    case activity(leading: CGFloat, trailing: CGFloat, hasCaption: Bool = false)
     case notice(contentWidth: CGFloat)
     case expanded
 }
@@ -31,6 +31,8 @@ struct IslandGeometry: Equatable, Sendable {
     static let noticeWidthRange: ClosedRange<CGFloat> = 180 ... 340
     static let headerHeight: CGFloat = 28
     static let activityPadding: CGFloat = 8
+    /// Constant, so that the island stays still while its caption changes.
+    static let captionSize = CGSize(width: 380, height: 24)
 
     private static let shadowMargin = CGSize(width: 48, height: 56)
     private static let pillGap: CGFloat = 16
@@ -71,11 +73,21 @@ struct IslandGeometry: Equatable, Sendable {
     }
 
     func layout(for mode: IslandMode) -> IslandLayout {
-        switch style {
+        let layout = switch style {
         case let .housing(size): housingLayout(for: mode, housing: size)
         case .notch: notchLayout(for: mode)
         case let .pill(barHeight): pillLayout(for: mode, barHeight: barHeight)
         }
+        guard case .activity(_, _, hasCaption: true) = mode else { return layout }
+        return captioned(layout)
+    }
+
+    private func captioned(_ layout: IslandLayout) -> IslandLayout {
+        var layout = layout
+        layout.size.width = max(layout.size.width, Self.captionSize.width + 2 * layout.flare)
+        layout.size.height += Self.captionSize.height
+        layout.cornerRadius = max(layout.cornerRadius, 14)
+        return layout
     }
 
     /// Frame of the surface in screen coordinates.
@@ -108,7 +120,7 @@ struct IslandGeometry: Equatable, Sendable {
         switch mode {
         case .idle:
             return IslandLayout(size: housing, cornerRadius: 10)
-        case let .activity(leading, trailing):
+        case let .activity(leading, trailing, _):
             let slot = max(slotWidth(leading), slotWidth(trailing))
             guard slot > 0 else { return housingLayout(for: .idle, housing: housing) }
             let width = housing.width + 2 * (slot + 2 * Self.activityPadding)
@@ -131,7 +143,7 @@ struct IslandGeometry: Equatable, Sendable {
         switch mode {
         case .idle:
             return idle
-        case let .activity(leading, trailing):
+        case let .activity(leading, trailing, _):
             var layout = idle
             layout.size.width = max(idle.size.width, activityWidth(leading, trailing) + 2 * notch.flare)
             return layout
@@ -158,7 +170,7 @@ struct IslandGeometry: Equatable, Sendable {
         switch mode {
         case .idle:
             return idle
-        case let .activity(leading, trailing):
+        case let .activity(leading, trailing, _):
             var layout = idle
             layout.size.width = max(pill.width, activityWidth(leading, trailing))
             return layout

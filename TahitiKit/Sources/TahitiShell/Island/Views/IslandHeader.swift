@@ -31,12 +31,18 @@ struct IslandHeader: View {
             }
         case .pill, .notch:
             HStack(spacing: 0) {
-                tabs(descriptors, width: IslandTab.size.width + 2, showsTitle: true)
+                tabs(descriptors, width: compactWidth(count: descriptors.count), showsTitle: true)
                 Spacer(minLength: IslandMetrics.spacing)
                 settingsButton
             }
             .frame(maxHeight: .infinity, alignment: .bottom)
         }
+    }
+
+    /// Tabs narrow down when many features are on, leaving room for the title of the selected one.
+    private func compactWidth(count: Int) -> CGFloat {
+        let room = IslandMetrics.contentSize.width - IslandGeometry.headerHeight - IslandMetrics.spacing - 140
+        return min(IslandTab.size.width + 2, room / CGFloat(max(count - 1, 1)))
     }
 
     private func tabs(_ descriptors: [ModuleDescriptor], width: CGFloat, showsTitle: Bool) -> some View {

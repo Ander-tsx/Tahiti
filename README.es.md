@@ -6,13 +6,13 @@
 </div>
 
 Tahití vive en el borde superior de la pantalla, alrededor del notch o como una pastilla en las Mac que no lo tienen.
-Coloca el puntero sobre ella, haz clic o presiona <kbd>⌃</kbd><kbd>⌥</kbd><kbd>Espacio</kbd> y se abre en nueve módulos:
-Ahora suena, Portapapeles, Acciones, Sin reposo, Controles, Enfoque, Agenda, Espejo y Avisos. Puedes desactivar los que no
-uses y ordenar el resto.
+Coloca el puntero sobre ella, haz clic o presiona <kbd>⌃</kbd><kbd>⌥</kbd><kbd>Espacio</kbd> y se abre con las
+funciones que elijas: Ahora suena (con letra opcional), Portapapeles, Acciones, Sin reposo, Controles, Enfoque, Agenda,
+Espejo, Avisos, Teleprompter y Conversor de archivos. Activa solo las que uses y ordénalas a tu gusto.
 
 Es una app nativa para macOS 14 o posterior, con Apple silicon o Intel, en español e inglés.
 
-![Seis módulos de Tahití, en inglés](docs/assets/modules.jpg)
+![Seis funciones de Tahití, en inglés](docs/assets/modules.jpg)
 
 ## Instalación
 
@@ -25,13 +25,15 @@ Es una app nativa para macOS 14 o posterior, con Apple silicon o Intel, en espa�
 
 ## Privacidad
 
-Tahití no tiene cuentas, analíticas ni telemetría, y no hace solicitudes de red propias. Pide cada permiso cuando usas la
+Tahití no tiene cuentas, analíticas ni telemetría, y no hace solicitudes de red a menos que actives
+la letra de las canciones, que viene desactivada: mientras está activa, envía el título, artista, álbum y duración de cada
+canción a [LRCLIB](https://lrclib.net) para encontrarla. Pide cada permiso cuando usas la
 función que lo necesita, nunca al abrirse. El historial del portapapeles se guarda sin encriptar en tu carpeta de usuario y
 fuera de los respaldos; también puedes conservarlo solo en la memoria.
 
 ## Más información
 
-El [README en inglés](README.md) explica cada módulo, cómo compilar el proyecto y cómo agregar un módulo.
+El [README en inglés](README.md) explica cada función, cómo compilar el proyecto y cómo agregar otra.
 
 [Licencia MIT](LICENSE). Tahití es un proyecto independiente, sin afiliación ni respaldo de Apple Inc.
 

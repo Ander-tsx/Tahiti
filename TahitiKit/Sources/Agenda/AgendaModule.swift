@@ -6,7 +6,12 @@ import TahitiUI
 @MainActor
 @Observable
 public final class AgendaModule: IslandModule {
-    public let descriptor = ModuleDescriptor(id: "agenda", title: String(localized: "Agenda"), symbolName: "calendar")
+    public let descriptor = ModuleDescriptor(
+        id: "agenda",
+        title: String(localized: "Agenda"),
+        summary: String(localized: "Your events, reminders and video calls."),
+        symbolName: "calendar"
+    )
     @ObservationIgnored private let controller: AgendaController
 
     public convenience init(context: ModuleContext) {

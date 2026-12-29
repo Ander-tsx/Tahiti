@@ -16,6 +16,7 @@ public final class ControlsModule: IslandModule {
     public let descriptor = ModuleDescriptor(
         id: "controls",
         title: String(localized: "Controls"),
+        summary: String(localized: "Volume, sound output and screen brightness."),
         symbolName: "slider.horizontal.3"
     )
 

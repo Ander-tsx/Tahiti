@@ -11,7 +11,7 @@ struct MediaControls: OptionSet, Sendable {
 }
 
 struct NowPlaying: Equatable, Sendable {
-    struct Track: Equatable, Sendable {
+    struct Track: Hashable, Sendable {
         var title: String
         var artist: String?
         var album: String?

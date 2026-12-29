@@ -23,8 +23,11 @@ final class IslandModel {
     var mode: IslandMode {
         if context.island.isExpanded { return .expanded }
         if let notice = context.notices.current { return .notice(contentWidth: NoticeMetrics.width(of: notice)) }
-        if registry.featured != nil {
-            return .activity(leading: slotWidths[.leading] ?? 0, trailing: slotWidths[.trailing] ?? 0)
+        if let featured = registry.featured {
+            return .activity(
+                leading: slotWidths[.leading] ?? 0, trailing: slotWidths[.trailing] ?? 0,
+                hasCaption: featured.activity.caption != nil
+            )
         }
         return .idle
     }
@@ -37,6 +40,14 @@ final class IslandModel {
 
     func setSlotWidth(_ width: CGFloat, at edge: HorizontalEdge) {
         if slotWidths[edge] != width { slotWidths[edge] = width }
+    }
+
+    func receive(_ files: [URL]) -> Bool {
+        let files = files.filter(\.isFileURL)
+        guard !files.isEmpty, let receiver = registry.fileReceiver else { return false }
+        receiver.receive(files)
+        context.island.expand(moduleID: receiver.descriptor.id)
+        return true
     }
 
     func select(_ id: String) {

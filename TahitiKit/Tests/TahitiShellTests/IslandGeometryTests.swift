@@ -52,6 +52,16 @@ final class IslandGeometryTests: XCTestCase {
         }
     }
 
+    func testCaptionsHangBelowTheActivity() {
+        for geometry in [pill, notch] {
+            let plain = geometry.layout(for: .activity(leading: 24, trailing: 24, hasCaption: false))
+            let captioned = geometry.layout(for: .activity(leading: 24, trailing: 24, hasCaption: true))
+            XCTAssertEqual(captioned.size.height, plain.size.height + IslandGeometry.captionSize.height)
+            XCTAssertGreaterThanOrEqual(captioned.size.width, IslandGeometry.captionSize.width)
+            XCTAssertTrue(geometry.windowFrame.contains(geometry.frame(of: captioned)))
+        }
+    }
+
     func testNotchedSurfacesTouchTheTopEdge() {
         for mode in [IslandMode.idle, activity, .notice(contentWidth: 200), .expanded] {
             XCTAssertEqual(notch.layout(for: mode).topInset, 0)

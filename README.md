@@ -6,21 +6,21 @@
 </div>
 
 Tahiti sits at the top edge of the screen, around the notch or as a small pill on Macs without one. Point at it, click it
-or press <kbd>⌃</kbd><kbd>⌥</kbd><kbd>Space</kbd> and it opens into nine modules. While it is closed it shows what is going
+or press <kbd>⌃</kbd><kbd>⌥</kbd><kbd>Space</kbd> and it opens into the features you choose. While it is closed it shows what is going
 on: the song that is playing, a timer or your next event.
 
 It is a native Swift app for macOS 14 or later, on Apple silicon and Intel, in English and Spanish.
 
 ![Now Playing, Clipboard, Keep Awake, Focus, Agenda and Alerts](docs/assets/modules.jpg)
 
-## Modules
+## Features
 
-Turn off the ones you don't need and drag the rest into your order. In Settings › Appearance you can choose a floating pill or a
+Turn on only the ones you need and drag them into your order. In Settings › Appearance you can choose a floating pill or a
 notch attached to the top edge, and adjust its size and corners.
 
-| Module | What it does |
+| Feature | What it does |
 | --- | --- |
-| **Now Playing** | Artwork, progress and playback controls for whatever is playing on your Mac. |
+| **Now Playing** | Artwork, progress and playback controls for whatever is playing on your Mac. Optional lyrics that follow the song. |
 | **Clipboard** | A searchable history of text, links, colors, images and files. Pin items or drag them out. |
 | **Quick Actions** | Apps, files, websites, Shortcuts, shell commands and system actions, each with its own keyboard shortcut if you want one. |
 | **Keep Awake** | Stops sleep until you turn it off, for a duration, until a time of day or while chosen apps run. Ends by itself on low battery. |
@@ -29,6 +29,11 @@ notch attached to the top edge, and adjust its size and corners.
 | **Agenda** | The month, your events and a button to join video calls. Reminders are optional. |
 | **Mirror** | Your camera before a call, including an iPhone used as a camera. Nothing is recorded. |
 | **Alerts** | Brief notices for the charger, battery, sound output and network. |
+| **Teleprompter** | Your script scrolling right below the camera, at the pace, size and direction you need. |
+| **Converter** | Drag files onto the island, choose a format and drag the result out. Images, PDFs, documents, tables, audio and video. |
+
+Everything is converted on your Mac. macOS cannot create MP3, WebP, OGG, Opus, WebM or MKV files, nor read MKV or WebM; the
+Converter adds them when [ffmpeg](https://ffmpeg.org) is installed (`brew install ffmpeg`).
 
 Keep Awake can also keep a MacBook running with the lid closed. That option is off by default. It asks for an
 administrator password each time it changes and disables sleep for the whole Mac until you turn it back on.
@@ -50,7 +55,9 @@ cd ~/Downloads && shasum -a 256 -c Tahiti.dmg.sha256
 
 ## Privacy
 
-Tahiti has no account, analytics or telemetry, and makes no network requests of its own.
+Tahiti has no account, analytics or telemetry, and makes no network requests unless you
+turn on lyrics. They are off by default. While they are on, the title, artist, album and length of each song are sent to
+[LRCLIB](https://lrclib.net), a free lyrics library, to find them.
 
 - **Permissions** are requested when you use a feature that needs one, never at launch.
 - **Clipboard history** is saved unencrypted in your user folder and left out of backups. You can keep it only in memory,

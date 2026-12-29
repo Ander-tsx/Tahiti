@@ -30,7 +30,7 @@ struct ExpandedView: View {
                     IslandEmptyState(
                         symbolName: "square.grid.2x2",
                         title: "Nothing here yet",
-                        message: "Turn on the modules you want in Settings."
+                        message: "Turn on the features you want in Settings."
                     )
                     Button("Open Settings", action: model.openSettings)
                         .buttonStyle(IslandButtonStyle())

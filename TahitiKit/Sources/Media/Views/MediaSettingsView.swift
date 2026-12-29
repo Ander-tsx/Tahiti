@@ -22,6 +22,24 @@ struct MediaSettingsView: View {
                 Toggle("Announce track changes", isOn: $module.settings.announcesTrackChanges)
             }
             Section {
+                Toggle(isOn: $module.settings.showsLyrics) {
+                    Text("Show lyrics")
+                    Text("Follows the song line by line when timed lyrics exist.")
+                }
+                Toggle("Show the current line under the closed island", isOn: $module.settings.showsLyricsWhenClosed)
+                    .disabled(!module.settings.showsLyrics || !module.settings.showsLiveActivity)
+            } header: {
+                Text("Lyrics")
+            } footer: {
+                Text("""
+                While this is on, the title, artist, album and length of each song are sent to lrclib.net to find \
+                its lyrics.
+                """)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            Section {
                 ForEach(module.settings.ignoredAppIDs, id: \.self) { id in
                     IgnoredAppRow(id: id, app: module.apps.app(withID: id)) {
                         module.settings.ignoredAppIDs.removeAll { $0 == id }

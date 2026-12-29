@@ -6,7 +6,12 @@ import TahitiUI
 @MainActor
 @Observable
 public final class FocusModule: IslandModule {
-    public let descriptor = ModuleDescriptor(id: "focus", title: String(localized: "Focus"), symbolName: "timer")
+    public let descriptor = ModuleDescriptor(
+        id: "focus",
+        title: String(localized: "Focus"),
+        summary: String(localized: "A Pomodoro timer with breaks and a daily total."),
+        symbolName: "timer"
+    )
     @ObservationIgnored private let controller: FocusController
 
     public convenience init(context: ModuleContext) {

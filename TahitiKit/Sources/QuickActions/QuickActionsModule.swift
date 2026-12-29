@@ -9,6 +9,7 @@ public final class QuickActionsModule: IslandModule {
     public let descriptor = ModuleDescriptor(
         id: "quick-actions",
         title: String(localized: "Quick Actions"),
+        summary: String(localized: "Apps, files, websites, shortcuts and commands in one click."),
         symbolName: "bolt.fill"
     )
     @ObservationIgnored let store: QuickActionsStore

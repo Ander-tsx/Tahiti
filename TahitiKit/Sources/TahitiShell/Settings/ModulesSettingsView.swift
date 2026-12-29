@@ -6,7 +6,7 @@ struct ModulesSettingsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Choose the modules you want in the island. Drag them to change their order.")
+            Text("Turn on only what you need. Drag to change the order in the island.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 4)
@@ -30,8 +30,14 @@ struct ModulesSettingsView: View {
 
     private func row(_ descriptor: ModuleDescriptor) -> some View {
         HStack(spacing: 10) {
-            SettingsIcon(symbolName: descriptor.symbolName, tint: registry.tint(for: descriptor.id), size: 24)
-            Text(verbatim: descriptor.title)
+            SettingsIcon(symbolName: descriptor.symbolName, tint: registry.tint(for: descriptor.id), size: 28)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(verbatim: descriptor.title)
+                Text(verbatim: descriptor.summary)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+            }
             Spacer()
             Toggle(isOn: registry.isEnabledBinding(descriptor.id)) {
                 Text(verbatim: descriptor.title)

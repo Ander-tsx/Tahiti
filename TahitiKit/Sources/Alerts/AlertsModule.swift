@@ -10,7 +10,12 @@ public final class AlertsModule: IslandModule {
     static let historyKey = "alerts.history"
     static let historyLimit = 20
 
-    public let descriptor = ModuleDescriptor(id: "alerts", title: String(localized: "Alerts"), symbolName: "bell.fill")
+    public let descriptor = ModuleDescriptor(
+        id: "alerts",
+        title: String(localized: "Alerts"),
+        summary: String(localized: "Brief notices for power, sound and network changes."),
+        symbolName: "bell.fill"
+    )
 
     let status: StatusModel
     private(set) var history: [AlertRecord]

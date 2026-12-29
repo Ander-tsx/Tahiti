@@ -9,6 +9,9 @@ public final class IslandState {
     public private(set) var expansionCount = 0
     /// Opens the settings page of a module, or the last visited page. Set by the shell.
     @ObservationIgnored public var openSettings: @MainActor (_ moduleID: String?) -> Void = { _ in }
+    /// While true, clicks in other windows leave the island open, so that it can be read next to another app.
+    /// Collapsing resets it.
+    @ObservationIgnored public var ignoresOutsideClicks = false
     private var pinOwners: Set<String> = []
 
     public init() {}
@@ -33,6 +36,7 @@ public final class IslandState {
 
     public func collapse() {
         pinOwners = []
+        ignoresOutsideClicks = false
         isExpanded = false
     }
 

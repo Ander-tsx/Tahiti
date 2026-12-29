@@ -11,6 +11,18 @@ struct NowPlayingView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        Group {
+            if module.settings.showsLyrics { playerWithLyrics } else { player }
+        }
+        .padding(Self.margin)
+        .overlay(alignment: .topTrailing) { lyricsButton }
+        .background(alignment: .leading) { glow }
+        .animation(reduceMotion ? nil : IslandMotion.content, value: nowPlaying.track)
+        .animation(reduceMotion ? nil : IslandMotion.content, value: nowPlaying.artwork)
+        .animation(reduceMotion ? nil : IslandMotion.content, value: module.settings.showsLyrics)
+    }
+
+    private var player: some View {
         HStack(spacing: 20) {
             ArtworkButton(
                 artwork: nowPlaying.artwork,
@@ -20,20 +32,63 @@ struct NowPlayingView: View {
             )
             VStack(alignment: .leading, spacing: 0) {
                 header
+                    .padding(.trailing, 24)
                 Spacer(minLength: 0)
-                PlaybackProgress(
-                    nowPlaying: nowPlaying,
-                    onScrubbing: module.setScrubbing,
-                    onSeek: { module.perform(.seek($0)) }
-                )
-                TransportControls(nowPlaying: nowPlaying, perform: module.perform)
-                    .frame(maxWidth: .infinity)
+                controls
             }
         }
-        .padding(Self.margin)
-        .background(alignment: .leading) { glow }
-        .animation(reduceMotion ? nil : IslandMotion.content, value: nowPlaying.track)
-        .animation(reduceMotion ? nil : IslandMotion.content, value: nowPlaying.artwork)
+    }
+
+    private var playerWithLyrics: some View {
+        HStack(spacing: 22) {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 11) {
+                    ArtworkButton(
+                        artwork: nowPlaying.artwork, sourceApp: module.sourceApp, side: 58, action: module.openSourceApp
+                    )
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(nowPlaying.track.title)
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(IslandPalette.primary)
+                            .lineLimit(2)
+                            .help(nowPlaying.track.title)
+                        if let artist = nowPlaying.track.artist {
+                            Text(artist)
+                                .font(.system(size: 11))
+                                .foregroundStyle(IslandPalette.secondary)
+                                .lineLimit(1)
+                        }
+                    }
+                }
+                Spacer(minLength: 0)
+                controls
+            }
+            .frame(width: 214)
+            LyricsView(model: module.lyrics, onSeek: canSeek ? { module.perform(.seek($0)) } : nil)
+                .padding(.trailing, 22)
+        }
+    }
+
+    private var canSeek: Bool { nowPlaying.controls.contains(.seek) && nowPlaying.duration != nil }
+
+    @ViewBuilder private var controls: some View {
+        PlaybackProgress(
+            nowPlaying: nowPlaying,
+            onScrubbing: module.setScrubbing,
+            onSeek: { module.perform(.seek($0)) }
+        )
+        TransportControls(nowPlaying: nowPlaying, perform: module.perform)
+            .frame(maxWidth: .infinity)
+    }
+
+    private var lyricsButton: some View {
+        let isOn = module.settings.showsLyrics
+        return Button(isOn ? "Hide Lyrics" : "Show Lyrics", systemImage: isOn ? "quote.bubble.fill" : "quote.bubble") {
+            module.settings.showsLyrics.toggle()
+        }
+        .buttonStyle(IslandIconButtonStyle(tint: isOn ? IslandPalette.accentTint : nil))
+        .help(isOn ? "Hide Lyrics" : "Show Lyrics (looks them up on lrclib.net)")
+        .padding(6)
     }
 
     private var header: some View {

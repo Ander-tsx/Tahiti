@@ -23,7 +23,7 @@ const launchSteps = {
 };
 
 const promises = [
-  ["privacy", ["No account, analytics or network requests.", "Sin cuentas, analíticas ni solicitudes de red."]],
+  ["privacy", ["No account or analytics. Only lyrics, if you turn them on, use the network.", "Sin cuentas ni analíticas. Solo la letra, si la activas, usa la red."]],
   ["clipboard", ["Your clipboard stays on your Mac. Content marked as private is never saved.", "Tu portapapeles se queda en tu Mac. Lo marcado como privado nunca se guarda."]],
   ["mirror", ["The camera is on only while Mirror is open.", "La cámara solo se enciende con Espejo abierto."]],
   ["launch", ["Each permission is requested when you first use it.", "Cada permiso se pide cuando lo usas por primera vez."]],

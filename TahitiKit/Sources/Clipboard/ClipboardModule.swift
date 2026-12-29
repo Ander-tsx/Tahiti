@@ -9,6 +9,7 @@ public final class ClipboardModule: IslandModule {
     public let descriptor = ModuleDescriptor(
         id: "clipboard",
         title: String(localized: "Clipboard"),
+        summary: String(localized: "Everything you copied, ready to search and reuse."),
         symbolName: "list.clipboard.fill"
     )
     @ObservationIgnored let store: ClipboardStore

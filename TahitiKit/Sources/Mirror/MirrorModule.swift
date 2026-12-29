@@ -9,6 +9,7 @@ public final class MirrorModule: IslandModule {
     public let descriptor = ModuleDescriptor(
         id: "mirror",
         title: String(localized: "Mirror"),
+        summary: String(localized: "A quick look at yourself before a call."),
         symbolName: "web.camera.fill"
     )
     @ObservationIgnored private let controller: MirrorController

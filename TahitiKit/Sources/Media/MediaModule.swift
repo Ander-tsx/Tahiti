@@ -11,6 +11,7 @@ public final class MediaModule: IslandModule {
     public let descriptor = ModuleDescriptor(
         id: "media",
         title: String(localized: "Now Playing"),
+        summary: String(localized: "Music and video controls, with optional lyrics."),
         symbolName: "play.circle.fill"
     )
 
@@ -23,9 +24,11 @@ public final class MediaModule: IslandModule {
             guard settings != oldValue else { return }
             context.preferences.save(settings, for: Self.settingsKey)
             if settings.ignoredAppIDs != oldValue.ignoredAppIDs { refresh(announcing: false) }
+            updateLyrics()
         }
     }
 
+    let lyrics: LyricsModel
     @ObservationIgnored let apps: any AppDirectory
     @ObservationIgnored private let context: ModuleContext
     @ObservationIgnored private let makeSource: @MainActor () -> (any MediaSource)?
@@ -47,12 +50,14 @@ public final class MediaModule: IslandModule {
     init(
         context: ModuleContext,
         apps: any AppDirectory,
+        lyrics: LyricsModel = LyricsModel(service: LRCLibService()),
         activityLinger: Duration = .seconds(30),
         seekGrace: Duration = .seconds(2),
         makeSource: @escaping @MainActor () -> (any MediaSource)?
     ) {
         self.context = context
         self.apps = apps
+        self.lyrics = lyrics
         self.activityLinger = activityLinger
         self.seekGrace = seekGrace
         self.makeSource = makeSource
@@ -61,7 +66,8 @@ public final class MediaModule: IslandModule {
 
     public var liveActivity: LiveActivity? {
         guard settings.showsLiveActivity, isActivityVisible, let nowPlaying else { return nil }
-        return LiveActivity(priority: .ongoing) {
+        let caption = settings.showsLyricsWhenClosed ? lyrics.caption : nil
+        return LiveActivity(priority: .ongoing, caption: caption) {
             ActivityArtwork(nowPlaying: nowPlaying, fallbackIcon: sourceApp?.icon)
         } trailing: {
             EqualizerView(
@@ -145,8 +151,13 @@ public final class MediaModule: IslandModule {
         if nowPlaying?.sourceID != sourceApp?.id {
             sourceApp = nowPlaying?.sourceID.flatMap { apps.app(withID: $0) }
         }
+        updateLyrics()
         updateActivity(wasPlaying: previous?.isPlaying ?? false)
         if isAnnouncing, let nowPlaying, nowPlaying.track != previous?.track { announce(nowPlaying) }
+    }
+
+    private func updateLyrics() {
+        lyrics.update(nowPlaying, isOn: settings.showsLyrics)
     }
 
     private func isIgnored(_ snapshot: NowPlaying) -> Bool {
@@ -181,6 +192,7 @@ public final class MediaModule: IslandModule {
     /// Moves the playhead at once, and back if the player ignores the request.
     private func showSeek(to position: TimeInterval, in snapshot: NowPlaying) {
         nowPlaying?.clock = PlaybackClock(elapsed: position, anchor: .now, rate: snapshot.clock.rate)
+        updateLyrics()
         seekExpiry?.cancel()
         seekExpiry = Task { [weak self, seekGrace] in
             try? await Task.sleep(for: seekGrace)
