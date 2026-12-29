@@ -54,7 +54,7 @@ struct IconArtwork {
 
 let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
 let artworkURL = root.appending(path: "Brand/artwork.png")
-guard let source = NSBitmapImageRep(data: try Data(contentsOf: artworkURL))?.cgImage else {
+guard let source = try NSBitmapImageRep(data: Data(contentsOf: artworkURL))?.cgImage else {
     throw CocoaError(.fileReadCorruptFile)
 }
 
