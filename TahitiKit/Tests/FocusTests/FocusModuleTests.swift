@@ -7,7 +7,7 @@ import XCTest
 
 @MainActor
 final class FocusModuleTests: XCTestCase {
-    private final class FakeAlarm: FocusAlarm {
+    private final class FakeAlarm: WallClockAlarm {
         private(set) var date: Date?
         private var action: (@MainActor () -> Void)?
 
@@ -43,18 +43,13 @@ final class FocusModuleTests: XCTestCase {
     private var now = Date(timeIntervalSinceReferenceDate: 800_000_000)
     private let alarm = FakeAlarm()
     private let alerter = FakeAlerter()
-    private let suite = "FocusModuleTests.\(UUID().uuidString)"
     private lazy var context = ModuleContext(
-        preferences: PreferencesStore(defaults: UserDefaults(suiteName: suite) ?? .standard),
+        preferences: PreferencesStore(defaults: MemoryDefaults()),
         notices: NoticeCenter(),
         hotKeys: HotKeyCenter(),
         island: IslandState(),
         storageDirectory: FileManager.default.temporaryDirectory
     )
-
-    override func tearDown() async throws {
-        UserDefaults.standard.removePersistentDomain(forName: suite)
-    }
 
     private func makeController() -> FocusController {
         FocusController(
@@ -184,7 +179,7 @@ final class FocusModuleTests: XCTestCase {
     }
 
     func testSystemAlarmFires() async {
-        let alarm = SystemFocusAlarm()
+        let alarm = SystemWallClockAlarm()
         let fired = expectation(description: "fired")
         alarm.schedule(at: .now + 0.05) { fired.fulfill() }
         await fulfillment(of: [fired], timeout: 2)

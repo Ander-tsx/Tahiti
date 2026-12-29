@@ -53,7 +53,8 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     private func show() {
         guard statusItem == nil else { return }
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        item.button?.image = NSImage(systemSymbolName: "sun.horizon.fill", accessibilityDescription: "Tahiti")
+        item.button?.image = NSImage(named: "MenuBarIcon")
+        item.button?.setAccessibilityLabel("Tahiti")
         let menu = NSMenu()
         menu.delegate = self
         item.menu = menu

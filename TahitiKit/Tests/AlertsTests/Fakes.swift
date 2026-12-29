@@ -1,6 +1,7 @@
 @testable import Alerts
 import Foundation
 import TahitiCore
+import TahitiTestSupport
 import TahitiUI
 
 final class FakeSource<Value: Equatable>: StatusSource {

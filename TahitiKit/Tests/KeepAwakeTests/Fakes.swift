@@ -1,6 +1,7 @@
 import Foundation
 @testable import KeepAwake
 import TahitiCore
+import TahitiTestSupport
 import TahitiUI
 
 final class FakeAssertions: AssertionHolding {

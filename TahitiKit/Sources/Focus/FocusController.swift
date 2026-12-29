@@ -28,7 +28,7 @@ final class FocusController {
 
     @ObservationIgnored private let preferences: PreferencesStore
     @ObservationIgnored private let notices: NoticeCenter
-    @ObservationIgnored private let alarm: any FocusAlarm
+    @ObservationIgnored private let alarm: any WallClockAlarm
     @ObservationIgnored private let alerter: any FocusAlerter
     @ObservationIgnored private let calendar: Calendar
     @ObservationIgnored private let now: () -> Date
@@ -36,7 +36,7 @@ final class FocusController {
 
     init(
         context: ModuleContext,
-        alarm: any FocusAlarm = SystemFocusAlarm(),
+        alarm: any WallClockAlarm = SystemWallClockAlarm(),
         alerter: any FocusAlerter = SystemFocusAlerter(),
         calendar: Calendar = .autoupdatingCurrent,
         now: @escaping () -> Date = Date.init

@@ -1,18 +1,20 @@
 import AppKit
 
-/// Fires once at a wall-clock date, and again on wake so an overdue date is noticed at once.
+/// One-shot alarm on the wall clock. Also fires on wake, so actions must tolerate being called early.
 @MainActor
-protocol FocusAlarm: AnyObject {
+public protocol WallClockAlarm: AnyObject {
     func schedule(at date: Date, action: @escaping @MainActor () -> Void)
     func cancel()
 }
 
 @MainActor
-final class SystemFocusAlarm: FocusAlarm {
+public final class SystemWallClockAlarm: WallClockAlarm {
     private var timer: DispatchSourceTimer?
     private var wakeObserver: NSObjectProtocol?
 
-    func schedule(at date: Date, action: @escaping @MainActor () -> Void) {
+    public init() {}
+
+    public func schedule(at date: Date, action: @escaping @MainActor () -> Void) {
         cancel()
         let timer = DispatchSource.makeTimerSource(queue: .main)
         timer.schedule(wallDeadline: .now() + max(date.timeIntervalSinceNow, 0), leeway: .milliseconds(50))
@@ -24,7 +26,7 @@ final class SystemFocusAlarm: FocusAlarm {
         ) { _ in MainActor.assumeIsolated(action) }
     }
 
-    func cancel() {
+    public func cancel() {
         timer?.cancel()
         timer = nil
         if let wakeObserver { NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver) }

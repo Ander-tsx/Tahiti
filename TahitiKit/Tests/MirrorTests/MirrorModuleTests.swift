@@ -12,9 +12,8 @@ final class MirrorModuleTests: XCTestCase {
     private var opened: [URL] = []
     private let front = CameraDevice(id: "front", name: "FaceTime HD Camera", kind: .builtIn)
     private let phone = CameraDevice(id: "phone", name: "iPhone Camera", kind: .continuity)
-    private let suite = "MirrorModuleTests.\(UUID().uuidString)"
     private lazy var context = ModuleContext(
-        preferences: PreferencesStore(defaults: UserDefaults(suiteName: suite) ?? .standard),
+        preferences: PreferencesStore(defaults: MemoryDefaults()),
         notices: NoticeCenter(),
         hotKeys: HotKeyCenter(),
         island: IslandState(),
@@ -23,10 +22,6 @@ final class MirrorModuleTests: XCTestCase {
     private lazy var controller = MirrorController(
         context: context, camera: camera, open: { [unowned self] in opened.append($0) }
     )
-
-    override func tearDown() async throws {
-        UserDefaults.standard.removePersistentDomain(forName: suite)
-    }
 
     private func settle() async {
         for _ in 0 ..< 20 { await Task.yield() }

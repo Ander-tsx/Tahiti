@@ -65,7 +65,7 @@ final class FakeAgendaStore: AgendaStore {
 }
 
 @MainActor
-final class FakeAgendaAlarm: AgendaAlarm {
+final class FakeAgendaAlarm: WallClockAlarm {
     private(set) var date: Date?
     private var action: (@MainActor () -> Void)?
 

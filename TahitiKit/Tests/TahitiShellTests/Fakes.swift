@@ -2,6 +2,7 @@ import Observation
 import SwiftUI
 import TahitiCore
 @testable import TahitiShell
+import TahitiTestSupport
 import TahitiUI
 
 @MainActor
@@ -56,10 +57,7 @@ final class FakeLoginItemService: LoginItemService {
 
 @MainActor
 func makeStore() -> PreferencesStore {
-    let suite = "tahiti.shell.tests"
-    let defaults = UserDefaults(suiteName: suite) ?? .standard
-    defaults.removePersistentDomain(forName: suite)
-    return PreferencesStore(defaults: defaults)
+    PreferencesStore(defaults: MemoryDefaults())
 }
 
 @MainActor

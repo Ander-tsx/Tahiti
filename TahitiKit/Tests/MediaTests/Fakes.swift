@@ -2,6 +2,7 @@ import AppKit
 @testable import Media
 import os
 import TahitiCore
+import TahitiTestSupport
 import TahitiUI
 import XCTest
 
@@ -119,18 +120,10 @@ enum Sample {
     }
 }
 
-/// Keeps preferences in memory so tests leave no files behind.
-private final class VolatileDefaults: UserDefaults {
-    private var values: [String: Any] = [:]
-
-    override func data(forKey key: String) -> Data? { values[key] as? Data }
-    override func set(_ value: Any?, forKey key: String) { values[key] = value }
-}
-
 @MainActor
 func makeContext() -> ModuleContext {
     ModuleContext(
-        preferences: PreferencesStore(defaults: VolatileDefaults()),
+        preferences: PreferencesStore(defaults: MemoryDefaults()),
         notices: NoticeCenter(),
         hotKeys: HotKeyCenter(),
         island: IslandState(),

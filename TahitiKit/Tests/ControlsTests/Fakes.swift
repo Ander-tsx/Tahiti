@@ -1,6 +1,7 @@
 @testable import Controls
 import Foundation
 import TahitiCore
+import TahitiTestSupport
 import TahitiUI
 
 final class FakeAudio: AudioOutputControlling {

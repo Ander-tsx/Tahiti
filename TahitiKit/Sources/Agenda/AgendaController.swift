@@ -37,7 +37,7 @@ final class AgendaController {
     @ObservationIgnored private let notices: NoticeCenter
     @ObservationIgnored private let island: IslandState
     @ObservationIgnored private let store: any AgendaStore
-    @ObservationIgnored private let alarm: any AgendaAlarm
+    @ObservationIgnored private let alarm: any WallClockAlarm
     @ObservationIgnored private let open: (URL) -> Void
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private var schedule = UpcomingSchedule(items: [], leadMinutes: 0)
@@ -50,7 +50,7 @@ final class AgendaController {
     init(
         context: ModuleContext,
         store: any AgendaStore = EventKitStore(),
-        alarm: any AgendaAlarm = SystemAgendaAlarm(),
+        alarm: any WallClockAlarm = SystemWallClockAlarm(),
         calendar: Calendar = .autoupdatingCurrent,
         locale: Locale = .autoupdatingCurrent,
         open: @escaping (URL) -> Void = { NSWorkspace.shared.open($0) },

@@ -14,18 +14,13 @@ final class AgendaModuleTests: XCTestCase {
     private let store = FakeAgendaStore()
     private let alarm = FakeAgendaAlarm()
     private var opened: [URL] = []
-    private let suite = "AgendaModuleTests.\(UUID().uuidString)"
     private lazy var context = ModuleContext(
-        preferences: PreferencesStore(defaults: UserDefaults(suiteName: suite) ?? .standard),
+        preferences: PreferencesStore(defaults: MemoryDefaults()),
         notices: NoticeCenter(),
         hotKeys: HotKeyCenter(),
         island: IslandState(),
         storageDirectory: FileManager.default.temporaryDirectory
     )
-
-    override func tearDown() async throws {
-        UserDefaults.standard.removePersistentDomain(forName: suite)
-    }
 
     private func makeController(locale: String = "en_US") -> AgendaController {
         AgendaController(
