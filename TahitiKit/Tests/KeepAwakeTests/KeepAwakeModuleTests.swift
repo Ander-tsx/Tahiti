@@ -3,8 +3,8 @@ import XCTest
 
 @MainActor
 final class KeepAwakeModuleTests: XCTestCase {
-    func testToggleHoldsAndReleasesAssertion() throws {
-        let harness = try Harness()
+    func testToggleHoldsAndReleasesAssertion() {
+        let harness = Harness()
         let module = harness.makeActiveModule()
         XCTAssertNil(module.liveActivity)
 
@@ -20,8 +20,8 @@ final class KeepAwakeModuleTests: XCTestCase {
         XCTAssertEqual(harness.context.notices.current?.title, "Keep Awake off")
     }
 
-    func testDurationEndsOnTime() throws {
-        let harness = try Harness()
+    func testDurationEndsOnTime() {
+        let harness = Harness()
         let controller = harness.makeActiveModule().controller
         controller.start(.duration(600))
         harness.clock.advance(by: 599)
@@ -31,8 +31,8 @@ final class KeepAwakeModuleTests: XCTestCase {
         XCTAssertFalse(harness.assertions.isHeld)
     }
 
-    func testSessionThatExpiredDuringSleepEndsOnWake() throws {
-        let harness = try Harness()
+    func testSessionThatExpiredDuringSleepEndsOnWake() {
+        let harness = Harness()
         let controller = harness.makeActiveModule().controller
         controller.start(.duration(600))
         harness.clock.sleepAndWake(for: 300)
@@ -41,8 +41,8 @@ final class KeepAwakeModuleTests: XCTestCase {
         XCTAssertNil(controller.session)
     }
 
-    func testClockChangeKeepsDurationButMovesClockTime() throws {
-        let harness = try Harness()
+    func testClockChangeKeepsDurationButMovesClockTime() {
+        let harness = Harness()
         let controller = harness.makeActiveModule().controller
         controller.start(.duration(600))
         harness.clock.setClock(forwardBy: 3600)
@@ -54,8 +54,8 @@ final class KeepAwakeModuleTests: XCTestCase {
         XCTAssertNil(controller.session)
     }
 
-    func testEndsWhenLastChosenAppQuits() throws {
-        let harness = try Harness()
+    func testEndsWhenLastChosenAppQuits() {
+        let harness = Harness()
         harness.apps.runningApps = [.finder, .safari, .terminal]
         let controller = harness.makeActiveModule().controller
         controller.start(.whileRunning([.safari, .terminal]))
@@ -65,8 +65,8 @@ final class KeepAwakeModuleTests: XCTestCase {
         XCTAssertNil(controller.session)
     }
 
-    func testLowBatteryEndsAndRefusesSessionsOnlyOnBattery() throws {
-        let harness = try Harness()
+    func testLowBatteryEndsAndRefusesSessionsOnlyOnBattery() {
+        let harness = Harness()
         var settings = AwakeSettings()
         settings.batteryThreshold = 20
         let controller = harness.makeActiveModule(settings).controller
@@ -83,8 +83,8 @@ final class KeepAwakeModuleTests: XCTestCase {
         XCTAssertNotNil(controller.session)
     }
 
-    func testPowerAdapterStartsAndEndsItsOwnSession() throws {
-        let harness = try Harness()
+    func testPowerAdapterStartsAndEndsItsOwnSession() {
+        let harness = Harness()
         var settings = AwakeSettings()
         settings.startsOnPowerAdapter = true
         let controller = harness.makeActiveModule(settings).controller
@@ -100,8 +100,8 @@ final class KeepAwakeModuleTests: XCTestCase {
         XCTAssertEqual(controller.session?.origin, .user)
     }
 
-    func testStoppingOnAdapterStaysOffUntilReconnected() throws {
-        let harness = try Harness()
+    func testStoppingOnAdapterStaysOffUntilReconnected() {
+        let harness = Harness()
         harness.power.status = PowerStatus(level: 80, isOnBattery: false)
         var settings = AwakeSettings()
         settings.startsOnPowerAdapter = true
@@ -112,8 +112,8 @@ final class KeepAwakeModuleTests: XCTestCase {
         XCTAssertNil(controller.session)
     }
 
-    func testStartsAtLaunchWithDefaultDuration() throws {
-        let harness = try Harness()
+    func testStartsAtLaunchWithDefaultDuration() {
+        let harness = Harness()
         var settings = AwakeSettings()
         settings.startsAtLaunch = true
         settings.defaultDuration = 1800
@@ -122,8 +122,8 @@ final class KeepAwakeModuleTests: XCTestCase {
         XCTAssertEqual(controller.session?.origin, .launch)
     }
 
-    func testDisplayOptionAppliesToRunningSessionAndPersists() throws {
-        let harness = try Harness()
+    func testDisplayOptionAppliesToRunningSessionAndPersists() {
+        let harness = Harness()
         let module = harness.makeActiveModule()
         module.controller.toggle()
         module.settings.keepsDisplayOn = true
@@ -132,8 +132,8 @@ final class KeepAwakeModuleTests: XCTestCase {
         XCTAssertEqual(saved, module.settings)
     }
 
-    func testRejectedAssertionIsReported() throws {
-        let harness = try Harness()
+    func testRejectedAssertionIsReported() {
+        let harness = Harness()
         harness.assertions.succeeds = false
         let controller = harness.makeActiveModule().controller
         controller.toggle()
@@ -141,8 +141,8 @@ final class KeepAwakeModuleTests: XCTestCase {
         XCTAssertEqual(harness.context.notices.current?.title, "Couldn’t keep your Mac awake")
     }
 
-    func testDeactivateReleasesEverything() throws {
-        let harness = try Harness()
+    func testDeactivateReleasesEverything() {
+        let harness = Harness()
         let module = harness.makeActiveModule()
         module.controller.start(.duration(600))
         module.deactivate()

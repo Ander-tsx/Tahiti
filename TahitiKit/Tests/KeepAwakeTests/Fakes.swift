@@ -129,12 +129,9 @@ final class Harness {
     let context: ModuleContext
     private var modules: [KeepAwakeModule] = []
 
-    init() throws {
-        let name = "KeepAwakeTests.\(UUID().uuidString)"
-        guard let defaults = UserDefaults(suiteName: name) else { throw CocoaError(.fileNoSuchFile) }
-        defaults.removePersistentDomain(forName: name)
+    init() {
         context = ModuleContext(
-            preferences: PreferencesStore(defaults: defaults), notices: NoticeCenter(), hotKeys: HotKeyCenter(),
+            preferences: PreferencesStore(defaults: MemoryDefaults()), notices: NoticeCenter(), hotKeys: HotKeyCenter(),
             island: IslandState(), storageDirectory: FileManager.default.temporaryDirectory
         )
     }

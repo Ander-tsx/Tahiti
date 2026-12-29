@@ -10,16 +10,16 @@ final class ClosedLidTests: XCTestCase {
         return settings
     }
 
-    func testNothingPrivilegedRunsUntilAsked() throws {
-        let harness = try Harness()
+    func testNothingPrivilegedRunsUntilAsked() {
+        let harness = Harness()
         let controller = harness.makeActiveModule(lidSettings).controller
         controller.toggle()
         controller.toggle()
         XCTAssertTrue(harness.sleepSetting.requests.isEmpty)
     }
 
-    func testEnableMarksAndSessionEndRestores() throws {
-        let harness = try Harness()
+    func testEnableMarksAndSessionEndRestores() {
+        let harness = Harness()
         let controller = harness.makeActiveModule(lidSettings).controller
         controller.toggleClosedLid()
         XCTAssertNotNil(controller.session)
@@ -32,8 +32,8 @@ final class ClosedLidTests: XCTestCase {
         XCTAssertFalse(harness.hasMarker)
     }
 
-    func testCancelledEnableLeavesNoMarker() throws {
-        let harness = try Harness()
+    func testCancelledEnableLeavesNoMarker() {
+        let harness = Harness()
         harness.sleepSetting.outcome = .cancelled
         let controller = harness.makeActiveModule(lidSettings).controller
         controller.toggleClosedLid()
@@ -43,8 +43,8 @@ final class ClosedLidTests: XCTestCase {
         XCTAssertNotNil(controller.session)
     }
 
-    func testCancelledRestoreKeepsWarningUntilApproved() throws {
-        let harness = try Harness()
+    func testCancelledRestoreKeepsWarningUntilApproved() {
+        let harness = Harness()
         let module = harness.makeActiveModule(lidSettings)
         module.controller.toggleClosedLid()
         harness.sleepSetting.outcome = .cancelled
@@ -60,8 +60,8 @@ final class ClosedLidTests: XCTestCase {
         XCTAssertFalse(harness.hasMarker)
     }
 
-    func testNextLaunchAfterCrashWarnsWithoutPrompting() throws {
-        let harness = try Harness()
+    func testNextLaunchAfterCrashWarnsWithoutPrompting() {
+        let harness = Harness()
         harness.setMarker()
         harness.sleepSetting.isSleepDisabled = true
         let module = harness.makeActiveModule(lidSettings)
@@ -70,16 +70,16 @@ final class ClosedLidTests: XCTestCase {
         XCTAssertTrue(harness.sleepSetting.requests.isEmpty)
     }
 
-    func testStaleMarkerIsClearedAtLaunch() throws {
-        let harness = try Harness()
+    func testStaleMarkerIsClearedAtLaunch() {
+        let harness = Harness()
         harness.setMarker()
         _ = harness.makeActiveModule(lidSettings)
         XCTAssertFalse(harness.hasMarker)
         XCTAssertNil(harness.context.notices.current)
     }
 
-    func testSettingMadeByAnotherAppIsNeverUndoneAutomatically() throws {
-        let harness = try Harness()
+    func testSettingMadeByAnotherAppIsNeverUndoneAutomatically() {
+        let harness = Harness()
         harness.sleepSetting.isSleepDisabled = true
         let module = harness.makeActiveModule(lidSettings)
         module.controller.toggleClosedLid()
@@ -89,8 +89,8 @@ final class ClosedLidTests: XCTestCase {
         XCTAssertFalse(harness.hasMarker)
     }
 
-    func testQuitRequestsRestoreSynchronously() throws {
-        let harness = try Harness()
+    func testQuitRequestsRestoreSynchronously() {
+        let harness = Harness()
         let module = harness.makeActiveModule(lidSettings)
         module.controller.toggleClosedLid()
         harness.sleepSetting.outcome = nil
@@ -99,8 +99,8 @@ final class ClosedLidTests: XCTestCase {
         XCTAssertTrue(harness.hasMarker, "The marker must survive until sleep is confirmed restored")
     }
 
-    func testEndingWhileEnablePromptIsOpenWithdrawsIt() throws {
-        let harness = try Harness()
+    func testEndingWhileEnablePromptIsOpenWithdrawsIt() {
+        let harness = Harness()
         harness.sleepSetting.outcome = nil
         let controller = harness.makeActiveModule(lidSettings).controller
         controller.toggleClosedLid()
@@ -111,8 +111,8 @@ final class ClosedLidTests: XCTestCase {
         XCTAssertFalse(harness.hasMarker)
     }
 
-    func testBatteryFloorAppliesEvenWhenBatteryOptionIsOff() throws {
-        let harness = try Harness()
+    func testBatteryFloorAppliesEvenWhenBatteryOptionIsOff() {
+        let harness = Harness()
         let controller = harness.makeActiveModule(lidSettings).controller
         controller.toggleClosedLid()
         harness.power.change(to: PowerStatus(level: 19, isOnBattery: true))
@@ -120,8 +120,8 @@ final class ClosedLidTests: XCTestCase {
         XCTAssertEqual(harness.sleepSetting.requests, [true, false])
     }
 
-    func testOptingOutRestores() throws {
-        let harness = try Harness()
+    func testOptingOutRestores() {
+        let harness = Harness()
         let module = harness.makeActiveModule(lidSettings)
         module.controller.toggleClosedLid()
         module.settings.allowsClosedLid = false

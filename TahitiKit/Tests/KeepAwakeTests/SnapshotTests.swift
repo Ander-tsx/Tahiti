@@ -13,7 +13,7 @@ final class SnapshotTests: XCTestCase {
     }
 
     func testContentSnapshots() throws {
-        let harness = try Harness()
+        let harness = Harness()
         harness.clock.now = Date()
         harness.apps.runningApps = [.finder, .safari, .terminal]
         let module = harness.makeActiveModule(settings)
@@ -37,7 +37,7 @@ final class SnapshotTests: XCTestCase {
     }
 
     func testActivitySnapshots() throws {
-        let harness = try Harness()
+        let harness = Harness()
         harness.clock.now = Date()
         harness.apps.runningApps = [.safari]
         let module = harness.makeActiveModule()

@@ -6,8 +6,8 @@ import XCTest
 
 @MainActor
 final class ControlsModuleTests: XCTestCase {
-    func testExternalVolumeChangePostsReplaceableNotice() throws {
-        let harness = try Harness()
+    func testExternalVolumeChangePostsReplaceableNotice() {
+        let harness = Harness()
         harness.module.activate()
         XCTAssertNil(harness.notice)
         harness.audio.setVolume(0.75)
@@ -20,8 +20,8 @@ final class ControlsModuleTests: XCTestCase {
         XCTAssertNil(harness.notice)
     }
 
-    func testOwnChangesAreSilent() throws {
-        let harness = try Harness()
+    func testOwnChangesAreSilent() {
+        let harness = Harness()
         harness.module.activate()
         harness.model.setVolume(0.333)
         harness.model.setMuted(true)
@@ -35,16 +35,16 @@ final class ControlsModuleTests: XCTestCase {
         XCTAssertNotNil(harness.notice)
     }
 
-    func testRaisingVolumeUnmutes() throws {
-        let harness = try Harness()
+    func testRaisingVolumeUnmutes() {
+        let harness = Harness()
         harness.audio.isMuted = true
         harness.module.activate()
         harness.model.setVolume(0.4)
         XCTAssertEqual(harness.audio.isMuted, false)
     }
 
-    func testSwitchingDeviceIsSilentAndUpdatesLevel() throws {
-        let harness = try Harness()
+    func testSwitchingDeviceIsSilentAndUpdatesLevel() {
+        let harness = Harness()
         harness.module.activate()
         harness.model.select(FakeAudio.airPods)
         XCTAssertEqual(harness.model.currentDevice, FakeAudio.airPods)
@@ -52,8 +52,8 @@ final class ControlsModuleTests: XCTestCase {
         XCTAssertNil(harness.notice)
     }
 
-    func testBrightnessKeysNotifyButSlowDriftDoesNot() throws {
-        let harness = try Harness()
+    func testBrightnessKeysNotifyButSlowDriftDoesNot() {
+        let harness = Harness()
         harness.module.activate()
         for step in 1 ... 20 {
             harness.now += .milliseconds(250)
@@ -67,8 +67,8 @@ final class ControlsModuleTests: XCTestCase {
         XCTAssertEqual(harness.notice?.level, 0.61)
     }
 
-    func testNoticesCanBeTurnedOff() throws {
-        let harness = try Harness()
+    func testNoticesCanBeTurnedOff() {
+        let harness = Harness()
         harness.module.settings = ControlsSettings(showsVolumeNotices: false, showsBrightnessNotices: false)
         harness.module.activate()
         harness.audio.setVolume(0.75)
@@ -76,8 +76,8 @@ final class ControlsModuleTests: XCTestCase {
         XCTAssertNil(harness.notice)
     }
 
-    func testDeactivateStopsObserving() throws {
-        let harness = try Harness()
+    func testDeactivateStopsObserving() {
+        let harness = Harness()
         harness.module.activate()
         harness.module.deactivate()
         XCTAssertFalse(harness.audio.isRunning)
@@ -111,7 +111,7 @@ final class ControlsModuleTests: XCTestCase {
     }
 
     func testSnapshots() throws {
-        let harness = try Harness()
+        let harness = Harness()
         harness.module.activate()
         try snap(harness, "controls-full")
         harness.model.setMuted(true)
@@ -119,7 +119,7 @@ final class ControlsModuleTests: XCTestCase {
         harness.display.setBrightness(0.05)
         try snap(harness, "controls-muted")
 
-        let external = try Harness()
+        let external = Harness()
         external.audio.currentDeviceID = 3
         external.audio.volume = nil
         external.audio.isMuted = nil
@@ -127,7 +127,7 @@ final class ControlsModuleTests: XCTestCase {
         external.module.activate()
         try snap(external, "controls-no-volume")
 
-        let empty = try Harness()
+        let empty = Harness()
         empty.audio.devices = []
         empty.display.brightness = nil
         empty.module.activate()

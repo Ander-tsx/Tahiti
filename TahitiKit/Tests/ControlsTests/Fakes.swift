@@ -64,12 +64,9 @@ final class Harness {
     private(set) lazy var model = ControlsModel(audio: audio, display: display) { [unowned self] in now }
     private(set) lazy var module = ControlsModule(context: context, model: model)
 
-    init() throws {
-        guard let defaults = UserDefaults(suiteName: "ControlsTests.\(UUID().uuidString)") else {
-            throw CocoaError(.fileNoSuchFile)
-        }
+    init() {
         context = ModuleContext(
-            preferences: PreferencesStore(defaults: defaults), notices: NoticeCenter(), hotKeys: HotKeyCenter(),
+            preferences: PreferencesStore(defaults: MemoryDefaults()), notices: NoticeCenter(), hotKeys: HotKeyCenter(),
             island: IslandState(), storageDirectory: FileManager.default.temporaryDirectory
         )
     }
