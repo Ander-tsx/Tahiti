@@ -53,11 +53,21 @@ function followScenes(onChange) {
   refresh();
 }
 
+/** Downloads out of sight, so that the page and its guide stay whatever the server answers. */
+function download(address) {
+  const frame = document.createElement("iframe");
+  frame.hidden = true;
+  frame.src = address;
+  document.body.append(frame);
+  setTimeout(() => frame.remove(), 60_000);
+}
+
 /** Help opens in the island. Without scripts, the same links lead to the readme. */
 function startGuides() {
   for (const link of document.querySelectorAll("[data-guide]")) {
     link.addEventListener("click", (event) => {
-      if (!link.matches("[data-download]")) event.preventDefault();
+      event.preventDefault();
+      if (link.matches("[data-download]")) download(link.href);
       stopTour();
       openIsland(link.dataset.guide, { movesFocus: event.detail === 0 });
     });
