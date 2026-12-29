@@ -1,0 +1,126 @@
+import AppKit
+@testable import Clipboard
+import SwiftUI
+import TahitiTestSupport
+import TahitiUI
+import XCTest
+
+@MainActor
+final class ClipboardTrayTests: XCTestCase {
+    private func command(
+        _ keyCode: UInt16, _ characters: String = "", modifiers: NSEvent.ModifierFlags = [], isRepeat: Bool = false,
+        hasQuery: Bool = false
+    ) throws -> ClipboardKeyCommand? {
+        let event = try XCTUnwrap(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: modifiers, timestamp: 0, windowNumber: 0, context: nil,
+            characters: characters, charactersIgnoringModifiers: characters, isARepeat: isRepeat, keyCode: keyCode
+        ))
+        return ClipboardKeyCommand(event: event, hasQuery: hasQuery)
+    }
+
+    func testKeyMapping() throws {
+        XCTAssertEqual(try command(124), .next)
+        XCTAssertNil(try command(124, modifiers: .option))
+        XCTAssertEqual(try command(36), .use(asPlainText: false))
+        XCTAssertEqual(try command(36, modifiers: .shift), .use(asPlainText: true))
+        XCTAssertEqual(try command(51), .delete)
+        XCTAssertNil(try command(51, hasQuery: true))
+        XCTAssertNil(try command(51, isRepeat: true))
+        XCTAssertEqual(try command(20, "3", modifiers: .command), .useNumber(3))
+        XCTAssertNil(try command(20, "3"))
+        XCTAssertNil(try command(0, "a"))
+    }
+
+    func testNavigationSearchAndDeletion() async throws {
+        let harness = try Harness()
+        defer { harness.stop() }
+        await harness.start()
+        for (index, text) in ["apple", "banana", "https://example.com"].enumerated() {
+            try await harness.copy(text: text, expecting: index + 1)
+        }
+        let model = ClipboardTrayModel(store: harness.store)
+        XCTAssertFalse(model.handle(.delete))
+        XCTAssertEqual(harness.store.items.count, 3)
+
+        _ = model.handle(.next)
+        _ = model.handle(.next)
+        XCTAssertEqual(model.selectedID, harness.store.items[1].id)
+        XCTAssertTrue(model.handle(.delete))
+        XCTAssertEqual(harness.store.items.map(\.text), ["https://example.com", "apple"])
+        XCTAssertEqual(model.selectedID, harness.store.items[1].id)
+
+        model.filter = .links
+        XCTAssertEqual(model.visibleItems.map(\.text), ["https://example.com"])
+        model.filter = .all
+        model.query = "APP"
+        XCTAssertNil(model.selectedID)
+        XCTAssertTrue(model.handle(.use(asPlainText: false)))
+        try await waitUntil { harness.pasteboard.string(forType: .string) == "apple" }
+    }
+
+    func testImagesDragAsFileAndData() throws {
+        let image = try ClipboardPayload(entries: [[.init(type: "public.png", data: pngData())]])
+        let writer = try XCTUnwrap(ClipboardDragView.writers(for: image).first as? ImageFilePromise)
+        let pasteboard = NSPasteboard(name: .init("TahitiTests.\(UUID().uuidString)"))
+        defer { pasteboard.releaseGlobally() }
+        XCTAssertTrue(writer.writableTypes(for: pasteboard).contains(.png))
+        XCTAssertGreaterThan(writer.writableTypes(for: pasteboard).count, 1)
+        XCTAssertEqual(writer.pasteboardPropertyList(forType: .png) as? Data, image.entries[0][0].data)
+
+        let files = ClipboardPayload(entries: ["a", "b"].map {
+            [.init(type: ClipboardTypes.fileURL, data: Data("file:///tmp/\($0)".utf8))]
+        })
+        XCTAssertEqual(ClipboardDragView.writers(for: files).count, 2)
+    }
+
+    func testSnapshots() async throws {
+        let harness = try Harness()
+        defer { harness.stop() }
+        harness.frontmostApp = "com.apple.Terminal"
+        await harness.start()
+        try render(harness, "clipboard-empty")
+        try await fill(harness)
+        for item in harness.store.items { _ = await harness.module.artwork.thumbnail(for: item.id) }
+        try render(harness, "clipboard-items")
+
+        let model = ClipboardTrayModel(store: harness.store)
+        _ = model.handle(.next)
+        _ = model.handle(.next)
+        try render(harness, "clipboard-selected", model: model)
+        model.query = "zzz"
+        try render(harness, "clipboard-no-matches", model: model)
+        harness.store.settings.isPaused = true
+        harness.store.clear(includingPinned: true)
+        try render(harness, "clipboard-paused")
+        for scheme in [ColorScheme.dark, .light] {
+            let settings = ClipboardSettingsView(store: harness.store).environment(\.colorScheme, scheme)
+            try snapshot(
+                settings, size: CGSize(width: 520, height: 1040), name: "clipboard-settings-\(scheme)",
+                background: Color(nsColor: .windowBackgroundColor)
+            )
+        }
+    }
+
+    private func fill(_ harness: Harness) async throws {
+        try await harness.copy(
+            [ClipboardTypes.fileURL: Data("file:///System/Applications/Calculator.app".utf8)],
+            [ClipboardTypes.fileURL: Data("file:///System/Applications".utf8)],
+            expecting: 1
+        )
+        try await harness.copy(text: "#40D6C9", expecting: 2)
+        try await harness.copy(["public.png": pngData(width: 640, height: 400)], expecting: 3)
+        try await harness.copy(text: "https://www.apple.com/macos/sonoma/", expecting: 4)
+        try await harness.copy(
+            text: "The lagoon was calm that morning, and the whole island seemed to be holding its breath.",
+            expecting: 5
+        )
+        harness.store.togglePin(harness.store.items[1])
+    }
+
+    private func render(_ harness: Harness, _ name: String, model: ClipboardTrayModel? = nil) throws {
+        try snapshot(
+            ClipboardTrayView(store: harness.store, artwork: harness.module.artwork, model: model),
+            size: IslandMetrics.contentSize, name: name
+        )
+    }
+}
