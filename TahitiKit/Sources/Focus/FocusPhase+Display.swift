@@ -16,7 +16,7 @@ extension FocusPhase {
 
     var symbolName: String { self == .focus ? "timer" : "cup.and.saucer.fill" }
 
-    var tint: Color { self == .focus ? IslandPalette.accent : IslandPalette.warm }
+    var tint: Color { self == .focus ? IslandPalette.accentTint : IslandPalette.warm }
 
     func upNextText(minutes: Int, isRunning: Bool) -> String {
         let length = Duration.seconds(minutes * 60).formatted(.units(allowed: [.minutes], width: .abbreviated))

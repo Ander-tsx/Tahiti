@@ -71,7 +71,7 @@ struct FocusView: View {
                 Capsule()
                     .fill(index < timer.completedSessions ? IslandPalette.accent : IslandPalette.fillHover)
                     .overlay {
-                        if isCurrent { Capsule().strokeBorder(IslandPalette.accent, lineWidth: 1.5) }
+                        if isCurrent { Capsule().strokeBorder(IslandPalette.accentTint, lineWidth: 1.5) }
                     }
                     .frame(width: isCurrent ? 16 : 7, height: 7)
             }

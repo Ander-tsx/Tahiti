@@ -50,7 +50,7 @@ public final class KeepAwakeModule: IslandModule {
         }
         guard let session = controller.session else { return nil }
         return LiveActivity(priority: .ambient) {
-            ActivitySymbol(name: descriptor.symbolName, tint: IslandPalette.accent)
+            ActivitySymbol(name: descriptor.symbolName, tint: IslandPalette.accentTint)
                 .accessibilityLabel("Keep Awake is on")
         } trailing: {
             SessionActivityDetail(session: session)

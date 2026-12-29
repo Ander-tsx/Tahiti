@@ -85,7 +85,7 @@ struct ActivityArtwork: View {
     let fallbackIcon: NSImage?
 
     var body: some View {
-        ArtworkView(artwork: nowPlaying.artwork, fallbackIcon: fallbackIcon, side: 20, radius: 5)
+        ArtworkView(artwork: nowPlaying.artwork, fallbackIcon: fallbackIcon, side: 18, radius: 9)
             .accessibilityElement()
             .accessibilityLabel(nowPlaying.track.title)
     }

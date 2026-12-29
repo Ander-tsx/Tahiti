@@ -35,27 +35,30 @@ final class ShellSnapshots: XCTestCase {
         try XCTSkipIf(ProcessInfo.processInfo.environment["TAHITI_SNAPSHOTS"] == nil)
     }
 
-    private func makeModel(_ screen: ScreenInfo) -> (IslandModel, [FakeModule]) {
+    private func makeModel(
+        _ screen: ScreenInfo,
+        _ appearance: IslandAppearance = .init()
+    ) -> (IslandModel, [FakeModule]) {
         let modules = Self.samples.map {
             FakeModule($0.id, title: $0.title, symbolName: $0.symbolName, content: AnyView(SampleContent()))
         }
         let store = makeStore()
         let model = IslandModel(
             registry: ModuleRegistry(modules: modules, store: store), context: makeContext(store: store),
-            geometry: IslandGeometry(screen: screen)
+            geometry: IslandGeometry(screen: screen, appearance: appearance)
         )
         return (model, modules)
     }
 
     private func render(_ model: IslandModel, _ name: String) throws {
-        let style = model.geometry.isNotched ? "notch" : "pill"
+        let style = model.geometry.hasCameraHousing ? "housing" : model.geometry.isAttached ? "notch" : "pill"
         let view = IslandRootView(model: model).background(alignment: .top) { SampleDesktop(geometry: model.geometry) }
         try snapshot(view, size: model.geometry.windowFrame.size, name: "\(style)-\(name)")
     }
 
     func testIslandStates() throws {
-        for screen in [ScreenInfo.notched, .plain] {
-            let (model, modules) = makeModel(screen)
+        for (screen, theme) in [(ScreenInfo.notched, IslandAppearance.Theme.pill), (.plain, .pill), (.plain, .notch)] {
+            let (model, modules) = makeModel(screen, IslandAppearance(theme: theme))
             try render(model, "idle")
             modules[5].liveActivity = LiveActivity(priority: .ongoing) {
                 Image(systemName: "timer").foregroundStyle(IslandPalette.warm)
@@ -107,6 +110,11 @@ final class ShellSnapshots: XCTestCase {
             let page = CGSize(width: 520, height: 560)
             try render(WelcomeView(model: settings) {}, WelcomeView.size, "welcome")
             try render(GeneralSettingsView(model: settings), CGSize(width: 520, height: 700), "general")
+            for theme in IslandAppearance.Theme.allCases {
+                settings.preferences.settings.appearance.theme = theme
+                let view = AppearanceSettingsView(preferences: settings.preferences, hasCameraHousing: theme == .notch)
+                try render(view, CGSize(width: 520, height: 640), "appearance-\(theme)")
+            }
             try render(ModulesSettingsView(registry: model.registry), page, "modules")
             try render(AboutView(), page, "about")
             for selection in [SettingsPage.modules, .module("mirror")] {

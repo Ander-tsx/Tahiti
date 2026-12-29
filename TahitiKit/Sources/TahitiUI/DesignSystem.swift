@@ -24,8 +24,10 @@ public enum IslandPalette {
     public static let fill = Color.white.opacity(0.09)
     public static let fillHover = Color.white.opacity(0.16)
     public static let hairline = Color.white.opacity(0.08)
-    /// Lagoon, the brand accent.
-    public static let accent = Color(red: 0.25, green: 0.84, blue: 0.79)
+    /// Deep ocean blue for fills. Text on it is white.
+    public static let accent = Color(red: 0.169, green: 0.412, blue: 0.745)
+    /// Lighter accent that keeps small symbols, text and thin strokes legible on black.
+    public static let accentTint = Color(red: 0.33, green: 0.58, blue: 0.93)
     public static let warm = Color(red: 1.0, green: 0.62, blue: 0.38)
 }
 
@@ -50,7 +52,7 @@ private struct IslandButtonBody: View {
     var body: some View {
         configuration.label
             .font(.system(size: 12, weight: .medium))
-            .foregroundStyle(isProminent ? Color.black : IslandPalette.primary)
+            .foregroundStyle(IslandPalette.primary)
             .padding(.horizontal, 10)
             .frame(minHeight: 26)
             .background(background, in: .rect(cornerRadius: IslandMetrics.controlRadius, style: .continuous))
@@ -62,7 +64,7 @@ private struct IslandButtonBody: View {
     }
 
     private var background: Color {
-        if isProminent { return IslandPalette.accent.opacity(isHovered ? 1 : 0.9) }
+        if isProminent { return IslandPalette.accent.opacity(isHovered ? 1 : 0.88) }
         return isHovered ? IslandPalette.fillHover : IslandPalette.fill
     }
 }

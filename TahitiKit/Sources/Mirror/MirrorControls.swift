@@ -17,7 +17,7 @@ struct MirrorControls: View {
                     onEditingChanged: controller.setPinned
                 )
                 .controlSize(.small)
-                .tint(IslandPalette.accent)
+                .tint(IslandPalette.accentTint)
                 .accessibilityLabel("Zoom")
                 Image(systemName: "plus.magnifyingglass").accessibilityHidden(true)
             }
@@ -42,7 +42,7 @@ struct MirrorControls: View {
         return Button { controller.settings.shape = shape } label: {
             Label(shape.title, systemImage: shape.symbolName)
                 .labelStyle(.iconOnly)
-                .foregroundStyle(isSelected ? IslandPalette.accent : IslandPalette.secondary)
+                .foregroundStyle(isSelected ? IslandPalette.accentTint : IslandPalette.secondary)
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(IslandButtonStyle())
@@ -62,7 +62,7 @@ private struct CameraRow: View {
         Button { controller.settings.cameraID = device.id } label: {
             HStack(spacing: 7) {
                 Image(systemName: device.kind.symbolName)
-                    .foregroundStyle(isActive ? IslandPalette.accent : IslandPalette.secondary)
+                    .foregroundStyle(isActive ? IslandPalette.accentTint : IslandPalette.secondary)
                     .frame(width: 16)
                 Text(verbatim: device.name)
                     .foregroundStyle(isActive ? IslandPalette.primary : IslandPalette.secondary)
@@ -71,7 +71,7 @@ private struct CameraRow: View {
                 if isActive {
                     Image(systemName: "checkmark")
                         .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(IslandPalette.accent)
+                        .foregroundStyle(IslandPalette.accentTint)
                 }
             }
             .font(.system(size: 11.5, weight: .medium))

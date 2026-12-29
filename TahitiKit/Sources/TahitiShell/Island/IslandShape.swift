@@ -1,13 +1,13 @@
 import SwiftUI
 
-/// A rounded rectangle, or a tab hanging from the top edge when the display has a notch.
+/// A rounded rectangle, or a tab hanging from the top edge when it is attached to it.
 struct IslandShape: Shape {
-    var isNotched: Bool
+    var isAttached: Bool
     var flare: CGFloat
     var cornerRadius: CGFloat
 
-    init(layout: IslandLayout, isNotched: Bool) {
-        self.isNotched = isNotched
+    init(layout: IslandLayout, isAttached: Bool) {
+        self.isAttached = isAttached
         flare = layout.flare
         cornerRadius = layout.cornerRadius
     }
@@ -21,7 +21,7 @@ struct IslandShape: Shape {
     }
 
     func path(in rect: CGRect) -> Path {
-        isNotched ? hangingPath(in: rect) : floatingPath(in: rect)
+        isAttached ? hangingPath(in: rect) : floatingPath(in: rect)
     }
 
     private func floatingPath(in rect: CGRect) -> Path {

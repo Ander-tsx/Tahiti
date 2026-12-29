@@ -29,7 +29,7 @@ struct ClipboardPreview: View {
         return VStack(alignment: .leading, spacing: 5) {
             Image(systemName: "link")
                 .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(IslandPalette.accent)
+                .foregroundStyle(IslandPalette.accentTint)
                 .frame(width: 28, height: 28)
                 .background(IslandPalette.accent.opacity(0.16), in: .rect(cornerRadius: 8, style: .continuous))
             Text(verbatim: url?.host()?.replacing(/^www\./, with: "") ?? item.text)
@@ -77,7 +77,7 @@ struct ClipboardPreview: View {
     private var countBadge: some View {
         Text(item.filePaths.count, format: .number)
             .font(.system(size: 10, weight: .bold))
-            .foregroundStyle(.black)
+            .foregroundStyle(.white)
             .padding(.horizontal, 5)
             .frame(minWidth: 17, minHeight: 17)
             .background(IslandPalette.accent, in: .capsule)

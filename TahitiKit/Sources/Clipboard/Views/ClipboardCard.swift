@@ -27,7 +27,10 @@ struct ClipboardCard: View {
         .frame(width: Self.size.width, height: Self.size.height)
         .overlay {
             RoundedRectangle(cornerRadius: IslandMetrics.cardRadius, style: .continuous)
-                .strokeBorder(isSelected ? IslandPalette.accent : IslandPalette.hairline, lineWidth: isSelected ? 2 : 1)
+                .strokeBorder(
+                    isSelected ? IslandPalette.accentTint : IslandPalette.hairline,
+                    lineWidth: isSelected ? 2 : 1
+                )
                 .allowsHitTesting(false)
         }
         .onHover { isHovered = $0 }
@@ -50,7 +53,7 @@ struct ClipboardCard: View {
                 ClipboardCardButton(
                     title: item.isPinned ? "Unpin" : "Pin",
                     symbolName: item.isPinned ? "pin.fill" : "pin",
-                    tint: item.isPinned ? IslandPalette.accent : IslandPalette.primary,
+                    tint: item.isPinned ? IslandPalette.accentTint : IslandPalette.primary,
                     action: actions.togglePin
                 )
             }
@@ -77,13 +80,10 @@ private struct ClipboardCardButton: View {
 
     var body: some View {
         Button(title, systemImage: symbolName, action: action)
-            .labelStyle(.iconOnly)
-            .buttonStyle(.plain)
+            .buttonStyle(IslandIconButtonStyle(
+                size: CGSize(width: 24, height: 24), tint: tint, background: .black.opacity(0.72)
+            ))
             .font(.system(size: 10, weight: .semibold))
-            .foregroundStyle(tint)
-            .frame(width: 22, height: 22)
-            .background(.black.opacity(0.72), in: .circle)
-            .contentShape(.circle)
             .help(title)
     }
 }

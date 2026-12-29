@@ -60,7 +60,7 @@ struct AppPicker: View {
                 .background(isSelected ? IslandPalette.accent.opacity(0.3) : .clear, in: .rect(cornerRadius: 9))
                 .overlay {
                     RoundedRectangle(cornerRadius: 9)
-                        .strokeBorder(isSelected ? IslandPalette.accent : .clear, lineWidth: 1.5)
+                        .strokeBorder(isSelected ? IslandPalette.accentTint : .clear, lineWidth: 1.5)
                 }
         }
         .buttonStyle(.plain)

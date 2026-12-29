@@ -35,7 +35,7 @@ struct AlertsContentView: View {
         StatusTile(
             title: "Battery",
             symbolName: battery.symbolName,
-            tint: isLow(battery) ? IslandPalette.warm : IslandPalette.accent,
+            tint: isLow(battery) ? IslandPalette.warm : IslandPalette.accentTint,
             value: StatusFormat.percent(battery.level),
             detail: batteryDetail(battery)
         )
@@ -61,7 +61,7 @@ struct AlertsContentView: View {
         return StatusTile(
             title: "Power",
             symbolName: isOnBattery ? "powerplug" : "powerplug.fill",
-            tint: isOnBattery ? IslandPalette.secondary : IslandPalette.accent,
+            tint: isOnBattery ? IslandPalette.secondary : IslandPalette.accentTint,
             value: isOnBattery ? String(localized: "On battery") : String(localized: "Plugged in"),
             detail: status.power?.adapterWatts.map { String(localized: "\($0) W adapter") }
         )
@@ -71,7 +71,7 @@ struct AlertsContentView: View {
         StatusTile(
             title: "Sound output",
             symbolName: status.output?.symbolName ?? "speaker.slash.fill",
-            tint: status.output == nil ? IslandPalette.secondary : IslandPalette.accent,
+            tint: status.output == nil ? IslandPalette.secondary : IslandPalette.accentTint,
             value: status.output?.name ?? String(localized: "No output")
         )
     }
@@ -80,7 +80,7 @@ struct AlertsContentView: View {
         StatusTile(
             title: "Network",
             symbolName: (status.network ?? .other).symbolName,
-            tint: status.network == .offline ? IslandPalette.warm : IslandPalette.accent,
+            tint: status.network == .offline ? IslandPalette.warm : IslandPalette.accentTint,
             value: status.network?.title ?? String(localized: "Checking…")
         )
     }
@@ -170,7 +170,7 @@ private struct AlertRow: View {
         HStack(spacing: 8) {
             Image(systemName: record.symbolName)
                 .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(record.isWarning ? IslandPalette.warm : IslandPalette.accent)
+                .foregroundStyle(record.isWarning ? IslandPalette.warm : IslandPalette.accentTint)
                 .frame(width: 20)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {

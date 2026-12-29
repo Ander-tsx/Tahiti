@@ -732,6 +732,16 @@
         }
       }
     },
+    "Blend with the edge" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unión con el borde"
+          }
+        }
+      }
+    },
     "Blue" : {
       "localizations" : {
         "es" : {
@@ -1173,6 +1183,16 @@
         }
       }
     },
+    "Closed" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrada"
+          }
+        }
+      }
+    },
     "Closed lid" : {
       "localizations" : {
         "es" : {
@@ -1334,6 +1354,16 @@
         }
       }
     },
+    "Corner radius" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Radio de las esquinas"
+          }
+        }
+      }
+    },
     "Couldn’t change lid sleep" : {
       "localizations" : {
         "es" : {
@@ -1424,6 +1454,16 @@
         }
       }
     },
+    "Details" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detalles"
+          }
+        }
+      }
+    },
     "Display" : {
       "localizations" : {
         "es" : {
@@ -1440,6 +1480,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Muestra la carátula mientras algo se reproduce y unos momentos después de pausar."
+          }
+        }
+      }
+    },
+    "Distance from the top" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distancia desde arriba"
           }
         }
       }
@@ -1793,6 +1843,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verde"
+          }
+        }
+      }
+    },
+    "Height" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alto"
           }
         }
       }
@@ -2609,6 +2669,16 @@
         }
       }
     },
+    "Notch" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notch"
+          }
+        }
+      }
+    },
     "Nothing Copied Yet" : {
       "localizations" : {
         "es" : {
@@ -2746,6 +2816,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usando la batería"
+          }
+        }
+      }
+    },
+    "Open" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abierta"
           }
         }
       }
@@ -2930,6 +3010,16 @@
         }
       }
     },
+    "Outline" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contorno"
+          }
+        }
+      }
+    },
     "Output" : {
       "localizations" : {
         "es" : {
@@ -2996,6 +3086,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En pausa"
+          }
+        }
+      }
+    },
+    "Pill" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Píldora"
           }
         }
       }
@@ -3273,6 +3373,16 @@
         }
       }
     },
+    "Reset Appearance" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restablecer aspecto"
+          }
+        }
+      }
+    },
     "Reset this phase" : {
       "localizations" : {
         "es" : {
@@ -3329,6 +3439,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Volver a guardar lo que copio"
+          }
+        }
+      }
+    },
+    "Roundness" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redondez"
           }
         }
       }
@@ -3501,6 +3621,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Configuración…"
+          }
+        }
+      }
+    },
+    "Shadow when open" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sombra al abrirse"
           }
         }
       }
@@ -4621,12 +4751,32 @@
         }
       }
     },
+    "Width" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancho"
+          }
+        }
+      }
+    },
     "Window" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ventana"
+          }
+        }
+      }
+    },
+    "With a camera notch, the island always attaches to it and keeps its size when closed." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con notch de cámara, la isla siempre se acopla a él y conserva su tamaño al cerrarse."
           }
         }
       }

@@ -74,7 +74,7 @@ struct AwakeStatusCard: View {
                 .rotationEffect(.degrees(-90))
             Image(systemName: session == nil ? "cup.and.saucer" : "cup.and.saucer.fill")
                 .font(.system(size: 28, weight: .medium))
-                .foregroundStyle(session == nil ? IslandPalette.secondary : IslandPalette.accent)
+                .foregroundStyle(session == nil ? IslandPalette.secondary : IslandPalette.accentTint)
         }
         .frame(width: 84, height: 84)
         .accessibilityHidden(true)

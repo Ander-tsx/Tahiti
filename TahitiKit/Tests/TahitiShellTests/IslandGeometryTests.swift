@@ -64,6 +64,49 @@ final class IslandGeometryTests: XCTestCase {
         XCTAssertEqual(IslandGeometry(screen: screen).style, .pill(barHeight: 24))
     }
 
+    func testDrawnNotchHangsFromTheTopEdge() {
+        var appearance = IslandAppearance(theme: .notch)
+        appearance.notch.width = 240
+        let geometry = IslandGeometry(screen: .plain, appearance: appearance)
+        XCTAssertTrue(geometry.isAttached)
+        XCTAssertFalse(geometry.hasCameraHousing)
+        for mode in [IslandMode.idle, activity, .notice(contentWidth: 200), .expanded] {
+            let layout = geometry.layout(for: mode)
+            XCTAssertEqual(geometry.frame(of: layout).maxY, 900)
+            XCTAssertGreaterThanOrEqual(layout.size.width - 2 * layout.flare, 240)
+            XCTAssertTrue(geometry.windowFrame.contains(geometry.frame(of: layout)))
+        }
+    }
+
+    func testPillFollowsItsAppearance() {
+        var appearance = IslandAppearance()
+        appearance.pill = PillAppearance(width: 120, height: 36, roundness: 0.5, offset: 24, panelRadius: 10)
+        let geometry = IslandGeometry(screen: .plain, appearance: appearance)
+        XCTAssertEqual(
+            geometry.layout(for: .idle),
+            IslandLayout(size: CGSize(width: 120, height: 36), topInset: 24, cornerRadius: 9)
+        )
+        XCTAssertEqual(geometry.layout(for: .expanded).cornerRadius, 10)
+        XCTAssertTrue(geometry.windowFrame.contains(geometry.frame(of: geometry.layout(for: .expanded))))
+    }
+
+    func testCameraHousingIgnoresThemeAndClosedSize() {
+        var appearance = IslandAppearance(theme: .pill)
+        appearance.notch.width = 320
+        let geometry = IslandGeometry(screen: .notched, appearance: appearance)
+        XCTAssertTrue(geometry.hasCameraHousing)
+        XCTAssertEqual(geometry.layout(for: .idle).size, CGSize(width: 185, height: 32))
+    }
+
+    func testAppearanceSurvivesMissingAndOutOfRangeValues() throws {
+        let data = Data(#"{"appearance":{"theme":"notch","notch":{"width":9000},"pill":{"theme":1}}}"#.utf8)
+        let appearance = try JSONDecoder().decode(ShellSettings.self, from: data).appearance
+        XCTAssertEqual(appearance.theme, .notch)
+        XCTAssertEqual(appearance.notch.width, NotchAppearance.widthRange.upperBound)
+        XCTAssertEqual(appearance.notch.height, NotchAppearance().height)
+        XCTAssertEqual(appearance.pill, PillAppearance())
+    }
+
     func testDisplayWithOffsetOrigin() {
         var screen = ScreenInfo.plain
         screen.frame.origin = CGPoint(x: -1440, y: 300)

@@ -39,7 +39,7 @@ enum ActionOutcome: Equatable {
         case .opened, .cancelled:
             nil
         case let .finished(detail):
-            Self.notice("checkmark.circle.fill", action.title, detail, IslandPalette.accent, 2.5)
+            Self.notice("checkmark.circle.fill", action.title, detail, IslandPalette.accentTint, 2.5)
         case let .failed(detail):
             Self.failure(String(localized: "\(action.title) failed"), detail)
         case let .timedOut(seconds):

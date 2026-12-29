@@ -24,7 +24,7 @@ struct QuickActionsGridView: View {
         .contentShape(.rect)
         .overlay {
             RoundedRectangle(cornerRadius: IslandMetrics.cardRadius, style: .continuous)
-                .strokeBorder(IslandPalette.accent, lineWidth: 2)
+                .strokeBorder(IslandPalette.accentTint, lineWidth: 2)
                 .opacity(isDropTarget ? 1 : 0)
                 .allowsHitTesting(false)
         }

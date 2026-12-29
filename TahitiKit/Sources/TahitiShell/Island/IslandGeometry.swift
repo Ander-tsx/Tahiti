@@ -12,14 +12,17 @@ enum IslandMode: Equatable, Sendable {
 struct IslandLayout: Equatable, Sendable {
     var size: CGSize
     var topInset: CGFloat = 0
-    /// Radius of the inverse corners that blend a notched island into the top edge.
+    /// Radius of the inverse corners that blend an attached island into the top edge.
     var flare: CGFloat = 0
     var cornerRadius: CGFloat
 }
 
 struct IslandGeometry: Equatable, Sendable {
     enum Style: Equatable, Sendable {
-        case notch(CGSize)
+        /// Attached to the physical camera housing, whose size is fixed.
+        case housing(CGSize)
+        /// Attached to the top edge.
+        case notch
         case pill(barHeight: CGFloat)
     }
 
@@ -30,24 +33,31 @@ struct IslandGeometry: Equatable, Sendable {
     static let activityPadding: CGFloat = 8
 
     private static let shadowMargin = CGSize(width: 48, height: 56)
-    private static let idlePillWidth: CGFloat = 72
     private static let pillGap: CGFloat = 16
     private static let widthStep: CGFloat = 4
 
     let screen: ScreenInfo
+    let appearance: IslandAppearance
     let style: Style
 
-    init(screen: ScreenInfo, defaultBarHeight: CGFloat = 24) {
+    init(screen: ScreenInfo, appearance: IslandAppearance = IslandAppearance(), defaultBarHeight: CGFloat = 24) {
         self.screen = screen
+        self.appearance = appearance
         if let notch = screen.notch {
-            style = .notch(notch.size)
+            style = .housing(notch.size)
+        } else if appearance.theme == .notch {
+            style = .notch
         } else {
             style = .pill(barHeight: screen.menuBarHeight >= 20 ? screen.menuBarHeight : defaultBarHeight)
         }
     }
 
-    var isNotched: Bool {
-        if case .notch = style { true } else { false }
+    var hasCameraHousing: Bool {
+        if case .housing = style { true } else { false }
+    }
+
+    var isAttached: Bool {
+        if case .pill = style { false } else { true }
     }
 
     var centerX: CGFloat { screen.notch?.midX ?? screen.frame.midX }
@@ -55,14 +65,15 @@ struct IslandGeometry: Equatable, Sendable {
     /// Distance from the top of the expanded surface to the module content.
     var contentTop: CGFloat {
         switch style {
-        case let .notch(size): max(size.height, Self.headerHeight) + 10
-        case .pill: 10 + Self.headerHeight + 10
+        case let .housing(size): max(size.height, Self.headerHeight) + 10
+        case .notch, .pill: 10 + Self.headerHeight + 10
         }
     }
 
     func layout(for mode: IslandMode) -> IslandLayout {
         switch style {
-        case let .notch(size): notchLayout(for: mode, notch: size)
+        case let .housing(size): housingLayout(for: mode, housing: size)
+        case .notch: notchLayout(for: mode)
         case let .pill(barHeight): pillLayout(for: mode, barHeight: barHeight)
         }
     }
@@ -92,47 +103,77 @@ struct IslandGeometry: Equatable, Sendable {
         )
     }
 
-    private func notchLayout(for mode: IslandMode, notch: CGSize) -> IslandLayout {
+    private func housingLayout(for mode: IslandMode, housing: CGSize) -> IslandLayout {
+        let notch = appearance.notch
         switch mode {
         case .idle:
-            return IslandLayout(size: notch, cornerRadius: 10)
+            return IslandLayout(size: housing, cornerRadius: 10)
         case let .activity(leading, trailing):
             let slot = max(slotWidth(leading), slotWidth(trailing))
-            guard slot > 0 else { return notchLayout(for: .idle, notch: notch) }
-            let width = notch.width + 2 * (slot + 2 * Self.activityPadding)
-            return flared(CGSize(width: width, height: notch.height), flare: 6, cornerRadius: 12)
-        case let .notice(contentWidth):
-            let width = max(noticeWidth(contentWidth), notch.width + 48)
+            guard slot > 0 else { return housingLayout(for: .idle, housing: housing) }
+            let width = housing.width + 2 * (slot + 2 * Self.activityPadding)
             return flared(
-                CGSize(width: width, height: notch.height + Self.noticeHeight), flare: 8, cornerRadius: 20
+                CGSize(width: width, height: housing.height), flare: notch.flare, cornerRadius: notch.cornerRadius
             )
+        case let .notice(contentWidth):
+            let width = max(noticeWidth(contentWidth), housing.width + 48)
+            return noticeLayout(CGSize(width: width, height: housing.height + Self.noticeHeight))
         case .expanded:
-            return flared(expandedSize, flare: 14, cornerRadius: 28)
+            return flared(expandedSize, flare: 2 * notch.flare, cornerRadius: notch.panelRadius)
         }
     }
 
-    private func pillLayout(for mode: IslandMode, barHeight: CGFloat) -> IslandLayout {
-        let height = min(((barHeight - 2) / 2).rounded(.down) * 2, 26)
-        let inset = ((barHeight - height) / 2).rounded(.down)
+    private func notchLayout(for mode: IslandMode) -> IslandLayout {
+        let notch = appearance.notch
+        let idle = flared(
+            CGSize(width: notch.width, height: notch.height), flare: notch.flare, cornerRadius: notch.cornerRadius
+        )
         switch mode {
         case .idle:
-            return IslandLayout(
-                size: CGSize(width: Self.idlePillWidth, height: height), topInset: inset, cornerRadius: height / 2
-            )
+            return idle
         case let .activity(leading, trailing):
-            let slots = slotWidth(leading) + slotWidth(trailing)
-            let width = max(slots + Self.pillGap + 2 * Self.activityPadding, Self.idlePillWidth)
-            return IslandLayout(
-                size: CGSize(width: width, height: height), topInset: inset, cornerRadius: height / 2
-            )
+            var layout = idle
+            layout.size.width = max(idle.size.width, activityWidth(leading, trailing) + 2 * notch.flare)
+            return layout
+        case let .notice(contentWidth):
+            return noticeLayout(CGSize(
+                width: max(noticeWidth(contentWidth), notch.width), height: max(notch.height, Self.noticeHeight)
+            ))
+        case .expanded:
+            return flared(expandedSize, flare: 2 * notch.flare, cornerRadius: notch.panelRadius)
+        }
+    }
+
+    private func noticeLayout(_ size: CGSize) -> IslandLayout {
+        flared(size, flare: appearance.notch.flare, cornerRadius: min(2 * appearance.notch.cornerRadius, 20))
+    }
+
+    private func pillLayout(for mode: IslandMode, barHeight: CGFloat) -> IslandLayout {
+        let pill = appearance.pill
+        let idle = IslandLayout(
+            size: CGSize(width: pill.width, height: pill.height),
+            topInset: max(((barHeight - pill.height) / 2).rounded(.down), 0) + pill.offset,
+            cornerRadius: pill.height / 2 * pill.roundness
+        )
+        switch mode {
+        case .idle:
+            return idle
+        case let .activity(leading, trailing):
+            var layout = idle
+            layout.size.width = max(pill.width, activityWidth(leading, trailing))
+            return layout
         case let .notice(contentWidth):
             return IslandLayout(
-                size: CGSize(width: noticeWidth(contentWidth), height: Self.noticeHeight),
-                topInset: 4, cornerRadius: Self.noticeHeight / 2
+                size: CGSize(width: max(noticeWidth(contentWidth), pill.width), height: Self.noticeHeight),
+                topInset: 4 + pill.offset, cornerRadius: Self.noticeHeight / 2 * pill.roundness
             )
         case .expanded:
-            return IslandLayout(size: expandedSize, topInset: 6, cornerRadius: 28)
+            return IslandLayout(size: expandedSize, topInset: 6 + pill.offset, cornerRadius: pill.panelRadius)
         }
+    }
+
+    private func activityWidth(_ leading: CGFloat, _ trailing: CGFloat) -> CGFloat {
+        slotWidth(leading) + slotWidth(trailing) + Self.pillGap + 2 * Self.activityPadding
     }
 
     private func flared(_ body: CGSize, flare: CGFloat, cornerRadius: CGFloat) -> IslandLayout {

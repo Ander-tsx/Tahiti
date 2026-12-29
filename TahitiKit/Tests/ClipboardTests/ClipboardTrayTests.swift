@@ -112,6 +112,39 @@ final class ClipboardTrayTests: XCTestCase {
         try await waitUntil { harness.pasteboard.string(forType: .string) == "first" }
     }
 
+    func testFiltersRespondUpToTheirEdges() async throws {
+        let harness = try Harness()
+        defer { harness.stop() }
+        await harness.start()
+        let model = ClipboardTrayModel(store: harness.store)
+        let size = IslandMetrics.contentSize
+        let hosting = NSHostingView(
+            rootView: ClipboardTrayView(store: harness.store, artwork: harness.module.artwork, model: model)
+                .frame(width: size.width, height: size.height)
+        )
+        hosting.frame = CGRect(origin: .zero, size: size)
+        let window = NSWindow(contentRect: hosting.frame, styleMask: .borderless, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = hosting
+        hosting.layoutSubtreeIfNeeded()
+        await harness.settle()
+
+        let barMinX: CGFloat = 240
+        for (index, filter) in ClipboardFilter.allCases.enumerated().reversed() {
+            let point = CGPoint(x: barMinX + CGFloat(index) * 36 + 3, y: size.height - 3)
+            func event(_ type: NSEvent.EventType) throws -> NSEvent {
+                try XCTUnwrap(NSEvent.mouseEvent(
+                    with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                    windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1
+                ))
+            }
+            let target = try XCTUnwrap(hosting.hitTest(point))
+            try target.mouseDown(with: event(.leftMouseDown))
+            try target.mouseUp(with: event(.leftMouseUp))
+            try await waitUntil { model.filter == filter }
+        }
+    }
+
     func testSnapshots() async throws {
         let harness = try Harness()
         defer { harness.stop() }

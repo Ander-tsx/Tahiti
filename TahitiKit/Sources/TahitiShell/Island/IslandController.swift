@@ -44,7 +44,9 @@ final class IslandController {
         self.context = context
         self.preferences = preferences
         let screen = Self.currentScreen(for: preferences.settings.display)
-        model = IslandModel(registry: registry, context: context, geometry: Self.geometry(for: screen))
+        model = IslandModel(registry: registry, context: context, geometry: Self.geometry(
+            for: screen, appearance: preferences.settings.appearance
+        ))
         model.clicked = { [weak self] in self?.send(.islandClicked) }
     }
 
@@ -307,9 +309,10 @@ private extension IslandController {
         NSScreen.screens.map(\.info).preferred(preference, pointer: NSEvent.mouseLocation)
     }
 
-    static func geometry(for screen: ScreenInfo?) -> IslandGeometry {
+    static func geometry(for screen: ScreenInfo?, appearance: IslandAppearance) -> IslandGeometry {
         IslandGeometry(
             screen: screen ?? ScreenInfo(id: 0, frame: .zero),
+            appearance: appearance,
             defaultBarHeight: NSStatusBar.system.thickness
         )
     }
@@ -319,7 +322,7 @@ private extension IslandController {
             panel?.orderOut(nil)
             return
         }
-        let geometry = Self.geometry(for: screen)
+        let geometry = Self.geometry(for: screen, appearance: settings.appearance)
         if geometry != model.geometry { model.geometry = geometry }
         if panel?.frame != geometry.windowFrame { panel?.setFrame(geometry.windowFrame, display: true) }
         fullScreenMayHaveChanged()

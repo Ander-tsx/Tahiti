@@ -1,7 +1,7 @@
 import Observation
 
 enum SettingsPage: Hashable {
-    case general, modules, about
+    case general, appearance, modules, about
     case module(String)
 }
 
@@ -18,6 +18,7 @@ final class SettingsModel {
     var title: String {
         switch page ?? .general {
         case .general: String(localized: "General")
+        case .appearance: String(localized: "Appearance")
         case .modules: String(localized: "Modules")
         case .about: String(localized: "About")
         case let .module(id): registry.module(id: id)?.descriptor.title ?? ""

@@ -50,11 +50,11 @@ private struct OptionChip: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 Image(systemName: symbolName)
-                    .foregroundStyle(isOn ? IslandPalette.accent : IslandPalette.secondary)
+                    .foregroundStyle(isOn ? IslandPalette.accentTint : IslandPalette.secondary)
                 Text(title)
                 Spacer(minLength: 0)
                 Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(isOn ? IslandPalette.accent : IslandPalette.tertiary)
+                    .foregroundStyle(isOn ? IslandPalette.accentTint : IslandPalette.tertiary)
             }
             .frame(maxWidth: .infinity, minHeight: 32)
         }

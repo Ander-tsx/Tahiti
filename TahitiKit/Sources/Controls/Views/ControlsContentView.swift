@@ -134,7 +134,7 @@ private struct OutputRow: View {
             HStack(spacing: 8) {
                 Image(systemName: device.symbolName)
                     .font(.system(size: 12))
-                    .foregroundStyle(isCurrent ? IslandPalette.accent : IslandPalette.secondary)
+                    .foregroundStyle(isCurrent ? IslandPalette.accentTint : IslandPalette.secondary)
                     .frame(width: 20)
                 Text(verbatim: device.name)
                     .font(.system(size: 12))
@@ -145,7 +145,7 @@ private struct OutputRow: View {
                 if isCurrent {
                     Image(systemName: "checkmark")
                         .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(IslandPalette.accent)
+                        .foregroundStyle(IslandPalette.accentTint)
                 }
             }
             .padding(.horizontal, 8)

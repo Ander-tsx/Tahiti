@@ -28,14 +28,15 @@ private struct IslandSurface: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let shape = IslandShape(layout: layout, isNotched: model.geometry.isNotched)
+        let shape = IslandShape(layout: layout, isAttached: model.geometry.isAttached)
         let isExpanded = mode == .expanded
+        let appearance = model.geometry.appearance
         ZStack(alignment: .top) {
             shape
                 .fill(.black)
                 .frame(width: layout.size.width, height: layout.size.height)
-                .shadow(color: .black.opacity(isExpanded ? 0.4 : 0), radius: 18, y: 8)
-            if !model.geometry.isNotched {
+                .shadow(color: .black.opacity(isExpanded && appearance.showsShadow ? 0.4 : 0), radius: 18, y: 8)
+            if appearance.showsOutline, !model.geometry.hasCameraHousing {
                 shape
                     .stroke(IslandPalette.hairline, lineWidth: 1)
                     .frame(width: layout.size.width, height: layout.size.height)

@@ -19,7 +19,7 @@ struct IslandHitTester {
         guard point.y <= frame.maxY else { return .margin }
         // Shapes use a top-left origin, and paths exclude points that lie exactly on the top edge.
         let local = CGPoint(x: point.x - frame.minX, y: max(frame.maxY - point.y, 0.01))
-        let shape = IslandShape(layout: layout, isNotched: geometry.isNotched)
+        let shape = IslandShape(layout: layout, isAttached: geometry.isAttached)
         return shape.path(in: CGRect(origin: .zero, size: frame.size)).contains(local) ? .surface : .outside
     }
 }

@@ -17,7 +17,7 @@ struct ExpandedView: View {
         .fixedSize()
     }
 
-    private var headerGap: CGFloat { model.geometry.isNotched ? 10 : 8 }
+    private var headerGap: CGFloat { model.geometry.hasCameraHousing ? 10 : 8 }
 
     private var content: some View {
         ZStack {

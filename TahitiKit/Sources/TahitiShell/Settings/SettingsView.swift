@@ -10,6 +10,8 @@ struct SettingsView: View {
                 Section {
                     SettingsRow(title: String(localized: "General"), symbolName: "gearshape.fill", tint: .gray)
                         .tag(SettingsPage.general)
+                    SettingsRow(title: String(localized: "Appearance"), symbolName: "paintbrush.fill", tint: .indigo)
+                        .tag(SettingsPage.appearance)
                     SettingsRow(title: String(localized: "Modules"), symbolName: "square.grid.2x2.fill", tint: .blue)
                         .tag(SettingsPage.modules)
                 }
@@ -44,6 +46,8 @@ struct SettingsView: View {
         switch model.page ?? .general {
         case .general:
             GeneralSettingsView(model: model)
+        case .appearance:
+            AppearanceSettingsView(preferences: model.preferences)
         case .modules:
             ModulesSettingsView(registry: model.registry)
         case let .module(id):

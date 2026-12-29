@@ -5,9 +5,11 @@ struct ClipboardToolbar: View {
     @Bindable var model: ClipboardTrayModel
     let store: ClipboardStore
     var isSearchFocused: FocusState<Bool>.Binding
+    @Namespace private var filterSelection
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 4) {
             searchField
             Spacer(minLength: 0)
             filters
@@ -27,50 +29,38 @@ struct ClipboardToolbar: View {
                 .focused(isSearchFocused)
             if !model.query.isEmpty {
                 Button("Clear search", systemImage: "xmark.circle.fill") { model.query = "" }
-                    .labelStyle(.iconOnly)
-                    .buttonStyle(.plain)
-                    .foregroundStyle(IslandPalette.secondary)
+                    .buttonStyle(IslandIconButtonStyle(size: CGSize(width: 22, height: 22)))
+                    .padding(.trailing, -6)
             }
         }
         .font(.system(size: 12))
         .padding(.horizontal, 9)
-        .frame(width: 190, height: 28)
+        .frame(width: 176, height: 28)
         .background(IslandPalette.fill, in: .capsule)
         .overlay {
-            Capsule().strokeBorder(IslandPalette.accent.opacity(isSearchFocused.wrappedValue ? 0.7 : 0))
+            Capsule().strokeBorder(IslandPalette.accentTint.opacity(isSearchFocused.wrappedValue ? 0.7 : 0))
         }
     }
 
     private var filters: some View {
         HStack(spacing: 0) {
             ForEach(ClipboardFilter.allCases) { filter in
-                let isSelected = model.filter == filter
-                Button(filter.title, systemImage: filter.symbolName) { model.filter = filter }
-                    .labelStyle(.iconOnly)
-                    .buttonStyle(.plain)
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(isSelected ? IslandPalette.primary : IslandPalette.secondary)
-                    .frame(width: 30, height: 24)
-                    .background(isSelected ? IslandPalette.fillHover : .clear, in: .capsule)
-                    .contentShape(.capsule)
-                    .help(filter.title)
-                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                FilterButton(filter: filter, isSelected: model.filter == filter, selection: filterSelection) {
+                    model.filter = filter
+                }
             }
         }
-        .padding(2)
         .background(IslandPalette.fill, in: .capsule)
+        .animation(reduceMotion ? nil : IslandMotion.press, value: model.filter)
+        .padding(.trailing, 4)
     }
 
     private var deniedButton: some View {
         Button("Clipboard access is off", systemImage: "hand.raised.fill") {
             NSWorkspace.shared.open(SystemSettingsLink.pasteboard)
         }
-        .labelStyle(.iconOnly)
-        .buttonStyle(.plain)
+        .buttonStyle(IslandIconButtonStyle(tint: IslandPalette.warm))
         .font(.system(size: 12, weight: .medium))
-        .foregroundStyle(IslandPalette.warm)
-        .frame(width: 24, height: 28)
-        .contentShape(.rect)
         .help("macOS is blocking clipboard access. Click to open System Settings.")
     }
 
@@ -81,12 +71,8 @@ struct ClipboardToolbar: View {
             systemImage: isPaused ? "play.fill" : "pause.fill",
             action: store.toggleCapture
         )
-        .labelStyle(.iconOnly)
-        .buttonStyle(.plain)
+        .buttonStyle(IslandIconButtonStyle(tint: isPaused ? IslandPalette.warm : nil))
         .font(.system(size: 12, weight: .medium))
-        .foregroundStyle(isPaused ? IslandPalette.warm : IslandPalette.secondary)
-        .frame(width: 24, height: 28)
-        .contentShape(.rect)
         .help(isPaused ? "Resume saving copies" : "Pause saving copies")
     }
 
@@ -95,14 +81,43 @@ struct ClipboardToolbar: View {
             Button("Clear All Except Pinned") { store.clear(includingPinned: false) }
             Button("Clear Everything", role: .destructive) { store.clear(includingPinned: true) }
         }
-        .labelStyle(.iconOnly)
         .menuStyle(.button)
-        .buttonStyle(.plain)
+        .buttonStyle(IslandIconButtonStyle())
         .menuIndicator(.hidden)
         .font(.system(size: 12, weight: .medium))
-        .foregroundStyle(IslandPalette.secondary)
-        .frame(width: 24, height: 28)
         .disabled(store.items.isEmpty)
         .help("Clear history")
+    }
+}
+
+/// Fills its share of the bar edge to edge, so there are no dead gaps between filters.
+private struct FilterButton: View {
+    let filter: ClipboardFilter
+    let isSelected: Bool
+    let selection: Namespace.ID
+    let action: () -> Void
+    @State private var isHovered = false
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: filter.symbolName)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(isSelected || isHovered ? IslandPalette.primary : IslandPalette.secondary)
+                .frame(width: 36, height: 28)
+                .background {
+                    if isSelected {
+                        Capsule()
+                            .fill(IslandPalette.accent)
+                            .padding(2)
+                            .matchedGeometryEffect(id: "selection", in: selection)
+                    }
+                }
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovered = $0 }
+        .help(filter.title)
+        .accessibilityLabel(filter.title)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

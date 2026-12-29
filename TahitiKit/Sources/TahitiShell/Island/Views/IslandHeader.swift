@@ -3,7 +3,7 @@ import TahitiCore
 import TahitiUI
 import UniformTypeIdentifiers
 
-/// Tabs and settings. On notched displays they sit on both sides of the camera housing.
+/// Tabs and settings. On displays with a camera housing they sit on both sides of the camera housing.
 struct IslandHeader: View {
     let model: IslandModel
     @Namespace private var selection
@@ -11,7 +11,7 @@ struct IslandHeader: View {
     var body: some View {
         let descriptors = model.registry.enabled.map(\.descriptor)
         switch model.geometry.style {
-        case let .notch(size):
+        case let .housing(size):
             let split = (descriptors.count + 1) / 2
             let side = (IslandMetrics.contentSize.width - size.width) / 2 - 6
             HStack(spacing: 0) {
@@ -29,7 +29,7 @@ struct IslandHeader: View {
                 }
                 .frame(width: side)
             }
-        case .pill:
+        case .pill, .notch:
             HStack(spacing: 0) {
                 tabs(descriptors, width: IslandTab.size.width + 2, showsTitle: true)
                 Spacer(minLength: IslandMetrics.spacing)

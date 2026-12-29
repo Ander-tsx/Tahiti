@@ -98,7 +98,7 @@ private struct MonthDayCell: View {
         HStack(spacing: 2) {
             ForEach(Array((controller.dotColors[day] ?? []).enumerated()), id: \.offset) {
                 Circle()
-                    .fill(isToday && isSelected ? .black.opacity(0.6) : $0.element)
+                    .fill(isToday && isSelected ? .white.opacity(0.8) : $0.element)
                     .frame(width: 3, height: 3)
             }
         }
@@ -107,7 +107,7 @@ private struct MonthDayCell: View {
     }
 
     private var foreground: Color {
-        if isToday { return isSelected ? .black : IslandPalette.accent }
+        if isToday { return isSelected ? .white : IslandPalette.accentTint }
         return isInMonth ? IslandPalette.primary : IslandPalette.tertiary
     }
 

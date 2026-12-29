@@ -170,7 +170,8 @@ extension ClipboardStore {
 
     private func post(_ symbolName: String, _ title: String) {
         context.notices.post(Notice(
-            symbolName: symbolName, title: title, tint: IslandPalette.accent, duration: 1.5, replacementKey: "clipboard"
+            symbolName: symbolName, title: title, tint: IslandPalette.accentTint, duration: 1.5,
+            replacementKey: "clipboard"
         ))
     }
 }

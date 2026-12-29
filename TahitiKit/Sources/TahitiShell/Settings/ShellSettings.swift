@@ -16,6 +16,7 @@ struct ShellSettings: Codable, Equatable, Sendable {
         KeyCombo(keyCode: UInt32($0), modifiers: UInt32(controlKey | optionKey))
     }
 
+    var appearance = IslandAppearance()
     var openTrigger = OpenTrigger.hover
     var hoverDelay = 0.15
     var playsHaptics = true
@@ -26,21 +27,17 @@ struct ShellSettings: Codable, Equatable, Sendable {
 }
 
 extension ShellSettings {
-    /// Tolerates missing or unknown values so that settings survive upgrades and downgrades.
     init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
-        func value<Value: Decodable>(_ key: CodingKeys, default fallback: Value) -> Value {
-            (try? values.decode(Value.self, forKey: key)) ?? fallback
-        }
         let defaults = ShellSettings()
-        let delay = value(.hoverDelay, default: defaults.hoverDelay)
         self.init(
-            openTrigger: value(.openTrigger, default: defaults.openTrigger),
-            hoverDelay: min(max(delay, Self.hoverDelayRange.lowerBound), Self.hoverDelayRange.upperBound),
-            playsHaptics: value(.playsHaptics, default: defaults.playsHaptics),
-            display: value(.display, default: defaults.display),
-            hidesInFullScreen: value(.hidesInFullScreen, default: defaults.hidesInFullScreen),
-            showsMenuBarIcon: value(.showsMenuBarIcon, default: defaults.showsMenuBarIcon),
+            appearance: values.value(.appearance, default: defaults.appearance),
+            openTrigger: values.value(.openTrigger, default: defaults.openTrigger),
+            hoverDelay: values.value(.hoverDelay, default: defaults.hoverDelay, in: Self.hoverDelayRange),
+            playsHaptics: values.value(.playsHaptics, default: defaults.playsHaptics),
+            display: values.value(.display, default: defaults.display),
+            hidesInFullScreen: values.value(.hidesInFullScreen, default: defaults.hidesInFullScreen),
+            showsMenuBarIcon: values.value(.showsMenuBarIcon, default: defaults.showsMenuBarIcon),
             shortcut: try? values.decode(KeyCombo.self, forKey: .shortcut)
         )
     }

@@ -90,7 +90,7 @@ extension AlertEvent {
             symbolName: symbolName,
             title: title,
             detail: detail,
-            tint: isWarning ? IslandPalette.warm : IslandPalette.accent,
+            tint: isWarning ? IslandPalette.warm : IslandPalette.accentTint,
             duration: isWarning ? 4 : 2.5,
             replacementKey: "alerts.\(topic)"
         )

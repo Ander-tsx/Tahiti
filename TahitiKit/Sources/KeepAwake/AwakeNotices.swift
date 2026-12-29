@@ -48,7 +48,13 @@ private extension Notice {
     static let awakeKey = "keep-awake"
 
     static func keepAwake(_ symbol: String, _ title: String, _ detail: String? = nil) -> Notice {
-        Notice(symbolName: symbol, title: title, detail: detail, tint: IslandPalette.accent, replacementKey: awakeKey)
+        Notice(
+            symbolName: symbol,
+            title: title,
+            detail: detail,
+            tint: IslandPalette.accentTint,
+            replacementKey: awakeKey
+        )
     }
 
     static func warning(_ symbol: String, _ title: String, _ detail: String) -> Notice {

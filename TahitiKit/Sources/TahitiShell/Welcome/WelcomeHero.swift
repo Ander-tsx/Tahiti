@@ -39,7 +39,7 @@ struct WelcomeHero: View {
                 .foregroundStyle(IslandPalette.warm)
             Spacer()
             Image(systemName: "cup.and.saucer.fill")
-                .foregroundStyle(IslandPalette.accent)
+                .foregroundStyle(IslandPalette.accentTint)
         }
         .font(.system(size: 15, weight: .semibold))
         .opacity(isOpen ? 1 : 0)

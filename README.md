@@ -15,7 +15,8 @@ It is a native Swift app for macOS 14 or later, on Apple silicon and Intel, in E
 
 ## Modules
 
-Turn off the ones you don't need and drag the rest into your order.
+Turn off the ones you don't need and drag the rest into your order. In Settings › Appearance you can choose a floating pill or a
+notch attached to the top edge, and adjust its size and corners.
 
 | Module | What it does |
 | --- | --- |
