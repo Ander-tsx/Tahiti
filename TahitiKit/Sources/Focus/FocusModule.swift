@@ -7,13 +7,30 @@ import TahitiUI
 @Observable
 public final class FocusModule: IslandModule {
     public let descriptor = ModuleDescriptor(id: "focus", title: String(localized: "Focus"), symbolName: "timer")
-    @ObservationIgnored private let context: ModuleContext
+    @ObservationIgnored private let controller: FocusController
 
-    public init(context: ModuleContext) {
-        self.context = context
+    public convenience init(context: ModuleContext) {
+        self.init(controller: FocusController(context: context))
     }
 
-    public func makeContentView() -> AnyView {
-        AnyView(IslandEmptyState(symbolName: descriptor.symbolName, title: "Focus", message: "Coming soon"))
+    init(controller: FocusController) {
+        self.controller = controller
     }
+
+    public var liveActivity: LiveActivity? {
+        guard !controller.timer.isIdle else { return nil }
+        return LiveActivity(priority: controller.timer.endDate == nil ? .ambient : .timeSensitive) {
+            FocusActivityRing(controller: controller)
+        } trailing: {
+            FocusActivityTime(controller: controller)
+        }
+    }
+
+    public func activate() { controller.activate() }
+
+    public func deactivate() { controller.deactivate() }
+
+    public func makeContentView() -> AnyView { AnyView(FocusView(controller: controller)) }
+
+    public func makeSettingsView() -> AnyView? { AnyView(FocusSettingsView(controller: controller)) }
 }
