@@ -37,7 +37,7 @@ final class AgendaModuleTests: XCTestCase {
     private func activated() async -> AgendaController {
         let controller = makeController()
         controller.activate()
-        controller.viewAppeared()
+        controller.viewAppeared(UUID())
         await controller.reloadTask?.value
         return controller
     }
@@ -82,7 +82,7 @@ final class AgendaModuleTests: XCTestCase {
         XCTAssertEqual(context.notices.current?.title, "Review")
         context.notices.dismiss()
 
-        controller.viewAppeared()
+        controller.viewAppeared(UUID())
         await controller.reloadTask?.value
         XCTAssertNil(context.notices.current)
 
@@ -110,6 +110,19 @@ final class AgendaModuleTests: XCTestCase {
         NotificationCenter.default.post(name: .EKEventStoreChanged, object: nil)
         await controller.reloadTask?.value
         XCTAssertEqual(controller.items.count, 1)
+    }
+
+    func testOverlappingViewsKeepTheAgendaCurrent() async {
+        let first = UUID()
+        let controller = makeController()
+        controller.activate()
+        controller.viewAppeared(first)
+        controller.viewAppeared(UUID())
+        controller.viewDisappeared(first)
+        store.items = [item("Late addition", start: now)]
+        controller.settings.leadMinutes = 15
+        await controller.reloadTask?.value
+        XCTAssertEqual(controller.items.map(\.title), ["Late addition"])
     }
 
     func testHiddenCalendarsPersistAndFilter() async {
@@ -182,7 +195,7 @@ final class AgendaModuleTests: XCTestCase {
         let full = makeController(locale: "en_GB")
         full.settings.showsReminders = true
         full.activate()
-        full.viewAppeared()
+        full.viewAppeared(UUID())
         await full.reloadTask?.value
         let module = AgendaModule(controller: full)
         try snapshot(module.makeContentView(), size: size, name: "agenda-full")

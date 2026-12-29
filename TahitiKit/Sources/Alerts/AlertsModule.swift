@@ -58,8 +58,13 @@ public final class AlertsModule: IslandModule {
         context.preferences.save(history, for: Self.historyKey)
     }
 
+    /// With the island open, the output was most likely just chosen there.
+    private func isAlreadyVisible(_ event: AlertEvent) -> Bool {
+        if case .outputChanged = event { context.island.isExpanded } else { false }
+    }
+
     private func show(_ event: AlertEvent) {
-        context.notices.post(event.notice)
+        if !isAlreadyVisible(event) { context.notices.post(event.notice) }
         history = Array(([event.record(at: Date())] + history).prefix(Self.historyLimit))
         context.preferences.save(history, for: Self.historyKey)
     }

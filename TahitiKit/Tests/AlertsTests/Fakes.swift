@@ -45,11 +45,12 @@ final class Harness {
 
     let power: FakeSource<PowerReading>
     let output = FakeSource<SoundOutput>(.speakers)
-    let network = FakeSource<NetworkReading>(.wifi)
+    let network: FakeSource<NetworkReading>
     let context: ModuleContext
     let module: AlertsModule
 
-    init(power reading: PowerReading = .battery(72, minutes: 340)) {
+    init(power reading: PowerReading = .battery(72, minutes: 340), network: NetworkReading? = .wifi) {
+        self.network = FakeSource(network)
         power = FakeSource(reading)
         context = ModuleContext(
             preferences: PreferencesStore(defaults: MemoryDefaults()), notices: NoticeCenter(), hotKeys: HotKeyCenter(),
@@ -57,7 +58,7 @@ final class Harness {
         )
         module = AlertsModule(
             context: context,
-            sources: StatusSources(power: power, output: output, network: network),
+            sources: StatusSources(power: power, output: output, network: self.network),
             delays: SettleDelays(
                 power: Self.settle, output: Self.settle, online: Self.settle, offline: Self.settle
             )

@@ -28,7 +28,7 @@ final class ClosedLidTests: XCTestCase {
 
         controller.toggle()
         XCTAssertEqual(harness.sleepSetting.requests, [true, false])
-        XCTAssertFalse(harness.sleepSetting.isSleepDisabled)
+        XCTAssertEqual(harness.sleepSetting.isSleepDisabled, false)
         XCTAssertFalse(harness.hasMarker)
     }
 
@@ -109,6 +109,53 @@ final class ClosedLidTests: XCTestCase {
         XCTAssertEqual(harness.sleepSetting.cancelCount, 1)
         XCTAssertFalse(controller.closedLid.isPending)
         XCTAssertFalse(harness.hasMarker)
+    }
+
+    func testQuickTogglesAskOnlyOnce() {
+        let harness = Harness()
+        let closedLid = harness.makeActiveModule(lidSettings).controller.closedLid
+        harness.sleepSetting.isSlow = true
+        harness.sleepSetting.outcome = nil
+        closedLid.enable()
+        closedLid.restore()
+        closedLid.enable()
+        harness.sleepSetting.finishReads()
+        XCTAssertEqual(harness.sleepSetting.requests, [true])
+    }
+
+    func testUnreadableSettingIsNotClaimed() {
+        let harness = Harness()
+        harness.sleepSetting.isSleepDisabled = nil
+        let controller = harness.makeActiveModule(lidSettings).controller
+        controller.toggleClosedLid()
+        XCTAssertTrue(harness.sleepSetting.requests.isEmpty)
+        XCTAssertFalse(controller.closedLid.isPending)
+        XCTAssertFalse(harness.hasMarker)
+        XCTAssertEqual(harness.context.notices.current?.title, "Couldn’t change lid sleep")
+    }
+
+    func testSettingMadeByAnotherAppDuringTheDeclinedPromptIsNotClaimed() {
+        let harness = Harness()
+        harness.sleepSetting.outcome = nil
+        let controller = harness.makeActiveModule(lidSettings).controller
+        controller.toggleClosedLid()
+        harness.sleepSetting.isSleepDisabled = true
+        harness.sleepSetting.finish(.cancelled)
+        XCTAssertFalse(controller.closedLid.isEngaged)
+        XCTAssertFalse(harness.hasMarker)
+        controller.toggle()
+        XCTAssertEqual(harness.sleepSetting.requests, [true])
+    }
+
+    func testLowBatteryRefusesBeforeAskingForAPassword() {
+        let harness = Harness()
+        harness.power.status = PowerStatus(level: 15, isOnBattery: true)
+        let controller = harness.makeActiveModule(lidSettings).controller
+        controller.toggle()
+        controller.toggleClosedLid()
+        XCTAssertTrue(harness.sleepSetting.requests.isEmpty)
+        XCTAssertNotNil(controller.session)
+        XCTAssertEqual(harness.context.notices.current?.title, "Battery at 15%")
     }
 
     func testBatteryFloorAppliesEvenWhenBatteryOptionIsOff() {

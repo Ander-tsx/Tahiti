@@ -1,7 +1,8 @@
 import AppKit
 
 final class WorkspaceApps: AppMonitoring {
-    private var observers: [any NSObjectProtocol] = []
+    private var launchObserver: (any NSObjectProtocol)?
+    private var appsObservation: NSKeyValueObservation?
 
     var runningApps: [RunningApp] {
         let ownID = Bundle.main.bundleIdentifier
@@ -17,18 +18,24 @@ final class WorkspaceApps: AppMonitoring {
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
+    func isRunning(_ id: String) -> Bool {
+        NSRunningApplication.runningApplications(withBundleIdentifier: id).contains { !$0.isTerminated }
+    }
+
+    /// macOS posts no notification when an app without a Dock icon quits, so the list itself is observed too.
     func start(onChange: @escaping @MainActor () -> Void) {
         stop()
-        let names = [NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification]
-        observers = names.map { name in
-            NSWorkspace.shared.notificationCenter.addObserver(forName: name, object: nil, queue: .main) { _ in
-                MainActor.assumeIsolated(onChange)
-            }
+        launchObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didLaunchApplicationNotification, object: nil, queue: .main
+        ) { _ in MainActor.assumeIsolated(onChange) }
+        appsObservation = NSWorkspace.shared.observe(\.runningApplications) { _, _ in
+            MainActor.assumeIsolated(onChange)
         }
     }
 
     func stop() {
-        observers.forEach(NSWorkspace.shared.notificationCenter.removeObserver)
-        observers = []
+        if let launchObserver { NSWorkspace.shared.notificationCenter.removeObserver(launchObserver) }
+        launchObserver = nil
+        appsObservation = nil
     }
 }

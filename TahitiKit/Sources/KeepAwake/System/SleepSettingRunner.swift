@@ -26,7 +26,7 @@ final class SleepSettingRunner: SleepSettingRunning {
 
     func setSleepDisabled(_ isDisabled: Bool, completion: @escaping @MainActor (SleepSettingOutcome) -> Void) {
         request = launch("/usr/bin/osascript", Self.arguments(isDisabled: isDisabled)) { [weak self] status, _, error in
-            self?.request = nil
+            if self?.request?.isRunning == false { self?.request = nil }
             completion(Self.outcome(status: status, error: error))
         }
     }

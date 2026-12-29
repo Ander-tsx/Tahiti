@@ -22,6 +22,8 @@ final class ClosedLidController {
     @ObservationIgnored var onEvent: (Event) -> Void = { _ in }
     @ObservationIgnored private let preferences: PreferencesStore
     @ObservationIgnored private let runner: any SleepSettingRunning
+    /// Tells the current request to turn the setting on from ones that were withdrawn.
+    @ObservationIgnored private var attempt = 0
 
     init(preferences: PreferencesStore, runner: any SleepSettingRunning) {
         self.preferences = preferences
@@ -52,14 +54,17 @@ final class ClosedLidController {
     func enable() {
         guard !isPending else { return }
         isPending = true
-        refresh { [weak self] in
-            guard let self, isPending else { return }
-            if isSleepDisabled {
-                isPending = false
-                onEvent(.alreadyDisabled)
-            } else {
-                requestEnable()
+        attempt += 1
+        runner.readSleepDisabled { [weak self, attempt] value in
+            guard let self, isPending, attempt == self.attempt else { return }
+            if value == false {
+                isSleepDisabled = false
+                return requestEnable()
             }
+            // An unreadable setting may belong to someone else, so it is never claimed.
+            isPending = false
+            isSleepDisabled = value ?? isSleepDisabled
+            onEvent(value == nil ? .failed("") : .alreadyDisabled)
         }
     }
 
@@ -67,6 +72,7 @@ final class ClosedLidController {
     func restore() {
         if isPending, !isSleepDisabled {
             isPending = false
+            attempt += 1
             runner.cancel()
         } else if isEngaged {
             allowSleep()
@@ -85,18 +91,22 @@ final class ClosedLidController {
 
     private func requestEnable() {
         setOwned(true)
-        runner.setSleepDisabled(true) { [weak self] outcome in
-            self?.finishEnable(outcome)
+        runner.setSleepDisabled(true) { [weak self, attempt] outcome in
+            self?.finishEnable(outcome, isWithdrawn: attempt != self?.attempt)
         }
     }
 
-    private func finishEnable(_ outcome: SleepSettingOutcome) {
-        isPending = false
+    private func finishEnable(_ outcome: SleepSettingOutcome, isWithdrawn: Bool) {
+        if !isWithdrawn {
+            isPending = false
+            // The user declined, so if sleep is disabled by now, someone else did it.
+            if outcome == .cancelled { setOwned(false) }
+        }
         if outcome == .done { isSleepDisabled = true }
         refresh { [weak self] in
-            guard let self else { return }
+            guard let self, !isPending else { return }
             switch outcome {
-            case _ where isSleepDisabled: onEvent(.enabled)
+            case _ where isEngaged: onEvent(.enabled)
             case .done: onEvent(.failed(""))
             case .cancelled: onEvent(.enableCancelled)
             case let .failed(message): onEvent(.failed(message))

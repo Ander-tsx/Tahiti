@@ -92,6 +92,8 @@ final class StatusModel {
     private func settleNetwork() {
         guard let network else { return }
         let old = settledNetwork
+        // At login Wi-Fi may still be joining. Being offline from the start is not a loss to recover from.
+        if old == nil, network == .offline { return }
         settledNetwork = network
         guard let old, (old == .offline) != (network == .offline) else { return }
         report(network == .offline ? .networkLost : .networkRestored(network))

@@ -20,7 +20,7 @@ final class ControlsModel {
     @ObservationIgnored private let audio: any AudioOutputControlling
     @ObservationIgnored private let display: any BrightnessControlling
     @ObservationIgnored private let now: () -> ContinuousClock.Instant
-    @ObservationIgnored private var lastVolumeWrite: ContinuousClock.Instant?
+    @ObservationIgnored private var volumeQuietUntil: ContinuousClock.Instant?
     @ObservationIgnored private var brightnessFilter = BrightnessFilter()
 
     init(
@@ -51,7 +51,7 @@ final class ControlsModel {
     func setVolume(_ value: Double) {
         guard volume != nil else { return }
         let value = value.clampedToUnit
-        lastVolumeWrite = now()
+        ignoreEcho()
         volume = value
         audio.setVolume(value)
         if isMuted == true, value > 0 { setMuted(false) }
@@ -59,7 +59,7 @@ final class ControlsModel {
 
     func setMuted(_ value: Bool) {
         guard isMuted != nil else { return }
-        lastVolumeWrite = now()
+        ignoreEcho()
         isMuted = value
         audio.setMuted(value)
     }
@@ -86,15 +86,24 @@ final class ControlsModel {
     private func audioChanged() {
         let old = (device: currentDeviceID, volume: volume, isMuted: isMuted)
         readAudio()
-        guard old.device == currentDeviceID, let level = volume, let oldLevel = old.volume else { return }
+        if old.device != currentDeviceID {
+            // A device that has just connected often restores its own volume a moment later.
+            volumeQuietUntil = now() + .seconds(1)
+            return
+        }
+        guard let level = volume, let oldLevel = old.volume else { return }
         let isSameLevel = abs(level - oldLevel) < 0.001
-        guard !isSameLevel || old.isMuted != isMuted, !isEcho else { return }
+        guard !isSameLevel || old.isMuted != isMuted, !isVolumeQuiet else { return }
         onExternalChange(.volume(level: level, isMuted: isMuted == true))
     }
 
+    private var isVolumeQuiet: Bool {
+        volumeQuietUntil.map { now() < $0 } ?? false
+    }
+
     /// Devices report our own writes back shortly afterwards, sometimes rounded.
-    private var isEcho: Bool {
-        lastVolumeWrite.map { now() - $0 < .milliseconds(400) } ?? false
+    private func ignoreEcho() {
+        volumeQuietUntil = now() + .milliseconds(400)
     }
 
     private func brightnessChanged() {

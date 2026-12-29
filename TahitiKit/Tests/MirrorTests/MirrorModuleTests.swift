@@ -72,6 +72,21 @@ final class MirrorModuleTests: XCTestCase {
         XCTAssertNil(camera.runningDeviceID)
     }
 
+    func testLockingOrSwitchingUserStopsTheCamera() async {
+        await show()
+        let center = NSWorkspace.shared.notificationCenter
+        center.post(name: NSWorkspace.sessionDidResignActiveNotification, object: nil)
+        XCTAssertNil(camera.runningDeviceID)
+        center.post(name: NSWorkspace.screensDidSleepNotification, object: nil)
+        center.post(name: NSWorkspace.screensDidWakeNotification, object: nil)
+        await settle()
+        XCTAssertNil(camera.runningDeviceID, "Waking the display does not bring the user back")
+        center.post(name: NSWorkspace.sessionDidBecomeActiveNotification, object: nil)
+        await settle()
+        XCTAssertEqual(camera.runningDeviceID, "front")
+        controller.deactivate()
+    }
+
     func testOverlappingViewsKeepTheCameraUntilTheLastLeaves() async {
         await show()
         let second = UUID()

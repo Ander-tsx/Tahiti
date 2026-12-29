@@ -149,6 +149,15 @@ final class FocusModuleTests: XCTestCase {
         XCTAssertEqual(makeController().settings.focusMinutes, 10)
     }
 
+    func testUnrelatedSettingsKeepAnExtendedPhase() {
+        let controller = makeController()
+        controller.addFiveMinutes()
+        controller.settings.sound = nil
+        XCTAssertEqual(controller.timer.duration, 1800)
+        controller.settings.focusMinutes = 50
+        XCTAssertEqual(controller.timer.duration, 3000)
+    }
+
     func testNotificationsNeedPermission() async {
         let controller = makeController()
         await controller.setNotifications(true)

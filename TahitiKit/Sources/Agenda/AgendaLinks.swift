@@ -2,11 +2,11 @@ import Foundation
 
 enum AgendaLinks {
     /// Calendar and Reminders have no public link format; these are the ones their own widgets and scripts use.
-    static func item(_ item: AgendaItem) -> URL? {
+    static func item(_ item: AgendaItem, calendar: Calendar) -> URL? {
         switch item.source {
         case .events:
             var url = URL(string: "ical://ekevent")
-            if item.isRepeating { url?.append(path: occurrenceFormat.format(item.start)) }
+            if item.isRepeating { url?.append(path: occurrence(of: item, calendar: calendar)) }
             url?.append(path: item.externalID)
             url?.append(queryItems: [.init(name: "method", value: "show"), .init(name: "options", value: "more")])
             return url
@@ -20,12 +20,17 @@ enum AgendaLinks {
         return URL(string: "x-apple.systempreferences:com.apple.preference.security?\(pane)")
     }
 
-    private static let occurrenceFormat = Date.VerbatimFormatStyle(
-        format: """
-        \(year: .padded(4))\(month: .twoDigits)\(day: .twoDigits)T\
-        \(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased))\(minute: .twoDigits)\(second: .twoDigits)Z
-        """,
-        timeZone: .gmt,
-        calendar: Calendar(identifier: .gregorian)
-    )
+    /// All-day events have no time zone, so theirs is the local date rather than the same instant in GMT.
+    private static func occurrence(of item: AgendaItem, calendar: Calendar) -> String {
+        Date.VerbatimFormatStyle(
+            format: """
+            \(year: .padded(4))\(month: .twoDigits)\(day: .twoDigits)T\
+            \(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased))\(minute: .twoDigits)\
+            \(second: .twoDigits)Z
+            """,
+            timeZone: item.isAllDay ? calendar.timeZone : .gmt,
+            calendar: Calendar(identifier: .gregorian)
+        )
+        .format(item.start)
+    }
 }

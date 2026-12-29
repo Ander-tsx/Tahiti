@@ -65,6 +65,19 @@ final class KeepAwakeModuleTests: XCTestCase {
         XCTAssertNil(controller.session)
     }
 
+    func testAppThatHidesItsDockIconStillCounts() {
+        let harness = Harness()
+        harness.apps.runningApps = [.finder, .safari]
+        let controller = harness.makeActiveModule().controller
+        controller.start(.whileRunning([.safari]))
+        harness.apps.hiddenIDs = [RunningApp.safari.id]
+        harness.apps.change(to: [.finder])
+        XCTAssertNotNil(controller.session)
+        harness.apps.hiddenIDs = []
+        harness.apps.change(to: [.finder])
+        XCTAssertNil(controller.session)
+    }
+
     func testLowBatteryEndsAndRefusesSessionsOnlyOnBattery() {
         let harness = Harness()
         var settings = AwakeSettings()

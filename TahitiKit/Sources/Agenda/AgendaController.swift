@@ -44,7 +44,8 @@ final class AgendaController {
     @ObservationIgnored private var announcedIDs: Set<String> = []
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
     @ObservationIgnored private var isActive = false
-    @ObservationIgnored private var isVisible = false
+    /// A set because a new view can appear before the one it replaces has finished leaving.
+    @ObservationIgnored private var visibleViews: Set<UUID> = []
     @ObservationIgnored private(set) var reloadTask: Task<Void, Never>?
 
     init(
@@ -93,13 +94,13 @@ final class AgendaController {
         highlighted = nil
     }
 
-    func viewAppeared() {
-        isVisible = true
+    func viewAppeared(_ id: UUID) {
+        visibleViews.insert(id)
         reload()
     }
 
-    func viewDisappeared() {
-        isVisible = false
+    func viewDisappeared(_ id: UUID) {
+        visibleViews.remove(id)
     }
 
     // MARK: Navigation
@@ -140,7 +141,7 @@ final class AgendaController {
     }
 
     func show(_ item: AgendaItem) {
-        guard let url = AgendaLinks.item(item) else { return }
+        guard let url = AgendaLinks.item(item, calendar: calendar) else { return }
         open(url)
         island.collapse()
     }
@@ -183,7 +184,7 @@ final class AgendaController {
         self.calendars = calendars
         setUpcoming(upcoming)
 
-        guard isVisible else { return }
+        guard !visibleViews.isEmpty else { return }
         if !settings.showsReminders { sources.removeAll { $0 == .reminders } }
         var items: [AgendaItem] = []
         for source in sources {

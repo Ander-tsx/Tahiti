@@ -4,7 +4,16 @@ import Foundation
 final class SoundOutputSource: StatusSource {
     private nonisolated static let headphoneSource: UInt32 = 0x6864_706E
 
-    private var listener: AudioObjectPropertyListenerBlock?
+    private nonisolated static let didChange = Notification.Name("TahitiAlertsOutputDidChange")
+
+    /// Listener blocks cannot be used from Swift: Core Audio removes them by identity, but each call wraps the closure
+    /// in a new block. The callback runs on Core Audio's thread, which posting directly would block.
+    private nonisolated static let listener: AudioObjectPropertyListenerProc = { _, _, _, _ in
+        DispatchQueue.main.async { NotificationCenter.default.post(name: SoundOutputSource.didChange, object: nil) }
+        return noErr
+    }
+
+    private var observer: (any NSObjectProtocol)?
 
     var current: SoundOutput? {
         var device = AudioObjectID(kAudioObjectUnknown)
@@ -26,17 +35,19 @@ final class SoundOutputSource: StatusSource {
 
     func start(onChange: @escaping @MainActor () -> Void) {
         stop()
-        let listener: AudioObjectPropertyListenerBlock = { _, _ in MainActor.assumeIsolated(onChange) }
+        observer = NotificationCenter.default.addObserver(forName: Self.didChange, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated(onChange)
+        }
         var address = Self.address(kAudioHardwarePropertyDefaultOutputDevice)
-        AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, .main, listener)
-        self.listener = listener
+        AudioObjectAddPropertyListener(AudioObjectID(kAudioObjectSystemObject), &address, Self.listener, nil)
     }
 
     func stop() {
-        guard let listener else { return }
+        guard let observer else { return }
+        NotificationCenter.default.removeObserver(observer)
+        self.observer = nil
         var address = Self.address(kAudioHardwarePropertyDefaultOutputDevice)
-        AudioObjectRemovePropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, .main, listener)
-        self.listener = nil
+        AudioObjectRemovePropertyListener(AudioObjectID(kAudioObjectSystemObject), &address, Self.listener, nil)
     }
 
     nonisolated static func symbolName(name: String, transport: UInt32, source: UInt32) -> String {

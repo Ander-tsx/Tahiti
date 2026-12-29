@@ -54,6 +54,8 @@ public final class ControlsModule: IslandModule {
     }
 
     private func post(_ change: ControlsChange) {
+        // The sliders already show it.
+        if context.island.isExpanded, context.island.selectedModuleID == descriptor.id { return }
         switch change {
         case let .volume(level, isMuted):
             guard settings.showsVolumeNotices else { return }

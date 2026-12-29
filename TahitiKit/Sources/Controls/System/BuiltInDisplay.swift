@@ -1,8 +1,6 @@
 import AppKit
 
 final class BuiltInDisplay: BrightnessControlling {
-    private nonisolated static let didChange = Notification.Name("TahitiBuiltInDisplayBrightnessDidChange")
-
     private let services: DisplayServices?
     private var displayID: CGDirectDisplayID?
     private var observers: [any NSObjectProtocol] = []
@@ -25,9 +23,7 @@ final class BuiltInDisplay: BrightnessControlling {
         guard services != nil else { return }
         let center = NotificationCenter.default
         observers = [
-            center.addObserver(forName: Self.didChange, object: nil, queue: .main) { _ in
-                MainActor.assumeIsolated(onChange)
-            },
+            HardwareSignal.brightness.observe(onChange),
             center.addObserver(
                 forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
             ) { [weak self] _ in
@@ -55,9 +51,7 @@ final class BuiltInDisplay: BrightnessControlling {
         if let displayID { services?.stopObserving(displayID) }
         displayID = display
         guard let display else { return }
-        _ = services?.observe(display) { _, _, _, _, _ in
-            NotificationCenter.default.post(name: BuiltInDisplay.didChange, object: nil)
-        }
+        _ = services?.observe(display) { _, _, _, _, _ in HardwareSignal.brightness.send() }
     }
 
     private static func findBuiltInDisplay() -> CGDirectDisplayID? {

@@ -53,6 +53,27 @@ final class AlertsModuleTests: XCTestCase {
         XCTAssertEqual(harness.titles.count, 3)
     }
 
+    func testJoiningWiFiAfterLoginIsSilent() async throws {
+        let harness = Harness(network: nil)
+        harness.network.send(.offline)
+        try await harness.waitUntilSettled()
+        harness.network.send(.wifi)
+        try await harness.waitUntilSettled()
+        XCTAssertEqual(harness.titles, [])
+        harness.network.send(.offline)
+        try await harness.waitUntilSettled()
+        XCTAssertEqual(harness.titles, ["No network connection"])
+    }
+
+    func testOutputChosenInTheOpenIslandIsOnlyRecorded() async throws {
+        let harness = Harness()
+        harness.context.island.expand()
+        harness.output.send(.airPods)
+        try await harness.waitUntilSettled()
+        XCTAssertEqual(harness.titles, ["AirPods Pro"])
+        XCTAssertNil(harness.context.notices.current)
+    }
+
     func testDisabledAlertsAreNeitherShownNorRecorded() async throws {
         let harness = Harness()
         harness.module.settings.charger = false

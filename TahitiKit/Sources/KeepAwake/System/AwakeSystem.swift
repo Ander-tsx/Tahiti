@@ -33,7 +33,10 @@ protocol PowerMonitoring: AnyObject {
 
 @MainActor
 protocol AppMonitoring: AnyObject {
+    /// Apps worth choosing, which are the ones in the Dock.
     var runningApps: [RunningApp] { get }
+    /// Also true for an app that has hidden its Dock icon since it was chosen.
+    func isRunning(_ id: String) -> Bool
     func start(onChange: @escaping @MainActor () -> Void)
     func stop()
 }

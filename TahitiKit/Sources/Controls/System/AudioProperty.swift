@@ -54,13 +54,21 @@ struct AudioProperty {
         return Array(ids.prefix(Int(size) / MemoryLayout<AudioObjectID>.size))
     }
 
-    func addListener(_ listener: @escaping AudioObjectPropertyListenerBlock) {
+    /// Changes arrive through `HardwareSignal.audio`. Listener blocks cannot be used from Swift: Core Audio removes
+    /// them
+    /// by identity, but each call wraps the closure in a new block, so they would stay registered for ever.
+    func addListener() {
         var address = address
-        AudioObjectAddPropertyListenerBlock(object, &address, .main, listener)
+        AudioObjectAddPropertyListener(object, &address, Self.sendSignal, nil)
     }
 
-    func removeListener(_ listener: @escaping AudioObjectPropertyListenerBlock) {
+    func removeListener() {
         var address = address
-        AudioObjectRemovePropertyListenerBlock(object, &address, .main, listener)
+        AudioObjectRemovePropertyListener(object, &address, Self.sendSignal, nil)
+    }
+
+    private static let sendSignal: AudioObjectPropertyListenerProc = { _, _, _, _ in
+        HardwareSignal.audio.send()
+        return noErr
     }
 }

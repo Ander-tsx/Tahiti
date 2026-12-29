@@ -72,15 +72,22 @@ final class AgendaLogicTests: XCTestCase {
     func testCalendarLinks() throws {
         let start = try date(2026, 5, 10, 18)
         XCTAssertEqual(
-            AgendaLinks.item(item("One", start: start))?.absoluteString,
+            AgendaLinks.item(item("One", start: start), calendar: calendar)?.absoluteString,
             "ical://ekevent/ID-1?method=show&options=more"
         )
         XCTAssertEqual(
-            AgendaLinks.item(item("Weekly", start: start, isRepeating: true))?.absoluteString,
+            AgendaLinks.item(item("Weekly", start: start, isRepeating: true), calendar: calendar)?.absoluteString,
             "ical://ekevent/20260511T000000Z/ID-1?method=show&options=more"
         )
+        let midnight = try date(2026, 5, 10, 0)
         XCTAssertEqual(
-            AgendaLinks.item(item("Buy", start: start, source: .reminders))?.absoluteString,
+            AgendaLinks.item(
+                item("Birthday", start: midnight, isAllDay: true, isRepeating: true), calendar: calendar
+            )?.absoluteString,
+            "ical://ekevent/20260510T000000Z/ID-1?method=show&options=more"
+        )
+        XCTAssertEqual(
+            AgendaLinks.item(item("Buy", start: start, source: .reminders), calendar: calendar)?.absoluteString,
             "x-apple-reminderkit://REMCDReminder/ID-1"
         )
     }

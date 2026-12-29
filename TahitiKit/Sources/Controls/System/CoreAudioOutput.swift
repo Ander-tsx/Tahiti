@@ -1,10 +1,11 @@
 import AudioToolbox
 import CoreAudio
+import Foundation
 
 final class CoreAudioOutput: AudioOutputControlling {
     private static let system = AudioObjectID(kAudioObjectSystemObject)
 
-    private var listener: AudioObjectPropertyListenerBlock?
+    private var observer: (any NSObjectProtocol)?
     private var systemProperties: [AudioProperty] = []
     private var deviceProperties: [AudioProperty] = []
 
@@ -41,34 +42,31 @@ final class CoreAudioOutput: AudioOutputControlling {
 
     func start(onChange: @escaping @MainActor () -> Void) {
         stop()
-        let listener: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
-            MainActor.assumeIsolated {
-                self?.observeCurrentDevice()
-                onChange()
-            }
+        observer = HardwareSignal.audio.observe { [weak self] in
+            self?.observeCurrentDevice()
+            onChange()
         }
-        self.listener = listener
         systemProperties = [
             AudioProperty(Self.system, kAudioHardwarePropertyDefaultOutputDevice),
             AudioProperty(Self.system, kAudioHardwarePropertyDevices),
         ]
-        systemProperties.forEach { $0.addListener(listener) }
+        systemProperties.forEach { $0.addListener() }
         observeCurrentDevice()
     }
 
     func stop() {
-        guard let listener else { return }
-        (systemProperties + deviceProperties).forEach { $0.removeListener(listener) }
+        if let observer { NotificationCenter.default.removeObserver(observer) }
+        observer = nil
+        (systemProperties + deviceProperties).forEach { $0.removeListener() }
         systemProperties = []
         deviceProperties = []
-        self.listener = nil
     }
 
     private func observeCurrentDevice() {
-        guard let listener, deviceProperties.first?.object != currentDeviceID else { return }
-        deviceProperties.forEach { $0.removeListener(listener) }
+        guard deviceProperties.first?.object != currentDeviceID else { return }
+        deviceProperties.forEach { $0.removeListener() }
         deviceProperties = [volumeProperty, muteProperty].compactMap(\.self)
-        deviceProperties.forEach { $0.addListener(listener) }
+        deviceProperties.forEach { $0.addListener() }
     }
 
     private var volumeProperty: AudioProperty? {

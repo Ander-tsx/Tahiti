@@ -52,6 +52,44 @@ final class ControlsModuleTests: XCTestCase {
         XCTAssertNil(harness.notice)
     }
 
+    func testNewDeviceMayRestoreItsVolumeSilently() {
+        let harness = Harness()
+        harness.module.activate()
+        harness.audio.select(2)
+        harness.now += .milliseconds(600)
+        harness.audio.setVolume(0.6)
+        XCTAssertNil(harness.notice)
+        harness.now += .seconds(1)
+        harness.audio.setVolume(0.7)
+        XCTAssertNotNil(harness.notice)
+    }
+
+    func testVisibleSlidersNeedNoNotice() {
+        let harness = Harness()
+        harness.module.activate()
+        harness.context.island.expand(moduleID: "controls")
+        harness.audio.setVolume(0.75)
+        XCTAssertNil(harness.notice)
+        harness.context.island.collapse()
+        harness.audio.setVolume(0.25)
+        XCTAssertNotNil(harness.notice)
+    }
+
+    func testHardwareCallbacksDoNotWaitForTheMainThread() {
+        let posted = expectation(description: "posted")
+        let received = expectation(description: "received")
+        let observer = HardwareSignal.brightness.observe { received.fulfill() }
+        defer { NotificationCenter.default.removeObserver(observer) }
+        let semaphore = DispatchSemaphore(value: 0)
+        DispatchQueue.global().async {
+            HardwareSignal.brightness.send()
+            semaphore.signal()
+            posted.fulfill()
+        }
+        XCTAssertEqual(semaphore.wait(timeout: .now() + 1), .success)
+        wait(for: [posted, received], timeout: 2)
+    }
+
     func testBrightnessKeysNotifyButSlowDriftDoesNot() {
         let harness = Harness()
         harness.module.activate()

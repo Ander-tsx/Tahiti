@@ -3,6 +3,7 @@ import TahitiUI
 
 struct AgendaView: View {
     let controller: AgendaController
+    @State private var id = UUID()
 
     var body: some View {
         Group {
@@ -16,8 +17,8 @@ struct AgendaView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .onAppear(perform: controller.viewAppeared)
-        .onDisappear(perform: controller.viewDisappeared)
+        .onAppear { controller.viewAppeared(id) }
+        .onDisappear { controller.viewDisappeared(id) }
     }
 }
 

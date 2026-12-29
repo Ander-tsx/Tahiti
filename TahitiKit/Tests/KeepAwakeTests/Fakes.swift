@@ -36,10 +36,15 @@ final class FakePower: PowerMonitoring {
 
 final class FakeApps: AppMonitoring {
     var runningApps: [RunningApp] = []
+    var hiddenIDs: Set<String> = []
     private var onChange: (@MainActor () -> Void)?
 
     func start(onChange: @escaping @MainActor () -> Void) { self.onChange = onChange }
     func stop() { onChange = nil }
+
+    func isRunning(_ id: String) -> Bool {
+        hiddenIDs.contains(id) || runningApps.contains { $0.id == id }
+    }
 
     func change(to apps: [RunningApp]) {
         runningApps = apps
@@ -91,14 +96,24 @@ final class FakeClock: SessionClock {
 }
 
 final class FakeSleepSetting: SleepSettingRunning {
-    var isSleepDisabled = false
+    /// Nil when it cannot be read.
+    var isSleepDisabled: Bool? = false
+    /// Leaves reads pending until `finishReads`, as a busy Mac would.
+    var isSlow = false
     var outcome: SleepSettingOutcome? = .done
     private(set) var requests: [Bool] = []
     private(set) var cancelCount = 0
+    private var reads: [@MainActor (Bool?) -> Void] = []
     private var pending: (isDisabled: Bool, completion: @MainActor (SleepSettingOutcome) -> Void)?
 
     func readSleepDisabled(completion: @escaping @MainActor (Bool?) -> Void) {
-        completion(isSleepDisabled)
+        if isSlow { reads.append(completion) } else { completion(isSleepDisabled) }
+    }
+
+    func finishReads() {
+        isSlow = false
+        reads.forEach { $0(isSleepDisabled) }
+        reads = []
     }
 
     func setSleepDisabled(_ isDisabled: Bool, completion: @escaping @MainActor (SleepSettingOutcome) -> Void) {

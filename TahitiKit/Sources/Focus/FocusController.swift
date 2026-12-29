@@ -16,7 +16,8 @@ final class FocusController {
         didSet {
             guard settings != oldValue else { return }
             preferences.save(settings, for: Key.settings)
-            if timer.isIdle { update { $0.resetPhase(settings: settings) } }
+            let isLengthChanged = settings.minutes(for: timer.phase) != oldValue.minutes(for: timer.phase)
+            if timer.isIdle, isLengthChanged { update { $0.resetPhase(settings: settings) } }
         }
     }
 

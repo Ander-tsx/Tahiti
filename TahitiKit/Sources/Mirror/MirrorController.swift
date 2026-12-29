@@ -3,10 +3,15 @@ import Observation
 import TahitiCore
 import TahitiUI
 
-/// Runs the camera only while the mirror is on screen: its view exists, the island is open and the display is awake.
+/// Runs the camera only while the mirror is on screen: its view exists, the island is open and nothing covers it.
 @MainActor
 @Observable
 final class MirrorController {
+    /// Reasons why the island is open but cannot be seen.
+    private enum Cover {
+        case displaySleep, screenLock, otherUser
+    }
+
     enum Status: Equatable {
         case off, starting, running, noCamera, failed
     }
@@ -32,10 +37,10 @@ final class MirrorController {
     @ObservationIgnored private let open: (URL) -> Void
     @ObservationIgnored private var visibleViews: Set<UUID> = []
     @ObservationIgnored private var isActive = false
-    @ObservationIgnored private var isDisplayAsleep = false
+    @ObservationIgnored private var covers: Set<Cover> = []
     @ObservationIgnored private var isTrackingIsland = false
     @ObservationIgnored private var startCount = 0
-    @ObservationIgnored private var displayObservers: [NSObjectProtocol] = []
+    @ObservationIgnored private var coverObservers: [(center: NotificationCenter, token: NSObjectProtocol)] = []
 
     init(
         context: ModuleContext,
@@ -51,16 +56,33 @@ final class MirrorController {
 
     func activate() {
         isActive = true
-        isDisplayAsleep = false
-        observeDisplay(NSWorkspace.screensDidSleepNotification, isAsleep: true)
-        observeDisplay(NSWorkspace.screensDidWakeNotification, isAsleep: false)
+        covers = []
+        let workspace = NSWorkspace.shared.notificationCenter
+        observe(
+            .displaySleep,
+            in: workspace,
+            from: NSWorkspace.screensDidSleepNotification,
+            to: NSWorkspace.screensDidWakeNotification
+        )
+        observe(
+            .otherUser,
+            in: workspace,
+            from: NSWorkspace.sessionDidResignActiveNotification,
+            to: NSWorkspace.sessionDidBecomeActiveNotification
+        )
+        observe(
+            .screenLock,
+            in: DistributedNotificationCenter.default(),
+            from: .init("com.apple.screenIsLocked"),
+            to: .init("com.apple.screenIsUnlocked")
+        )
         trackIsland()
     }
 
     func deactivate() {
         isActive = false
-        displayObservers.forEach(NSWorkspace.shared.notificationCenter.removeObserver)
-        displayObservers = []
+        coverObservers.forEach { $0.center.removeObserver($0.token) }
+        coverObservers = []
         update()
     }
 
@@ -94,7 +116,7 @@ final class MirrorController {
     }
 
     private var shouldRun: Bool {
-        isActive && !visibleViews.isEmpty && island.isExpanded && !isDisplayAsleep
+        isActive && !visibleViews.isEmpty && island.isExpanded && covers.isEmpty
     }
 
     private func update() {
@@ -167,14 +189,18 @@ final class MirrorController {
         }
     }
 
-    private func observeDisplay(_ name: Notification.Name, isAsleep: Bool) {
-        displayObservers.append(NSWorkspace.shared.notificationCenter.addObserver(
-            forName: name, object: nil, queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated {
-                self?.isDisplayAsleep = isAsleep
-                self?.update()
+    private func observe(
+        _ cover: Cover, in center: NotificationCenter, from start: Notification.Name, to end: Notification.Name
+    ) {
+        for (name, isCovered) in [(start, true), (end, false)] {
+            let token = center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    if isCovered { self.covers.insert(cover) } else { self.covers.remove(cover) }
+                    self.update()
+                }
             }
-        })
+            coverObservers.append((center, token))
+        }
     }
 }

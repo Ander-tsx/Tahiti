@@ -31,10 +31,7 @@ final class AwakeController {
         self.closedLid = closedLid
     }
 
-    var batteryFloor: Int? {
-        if settings.endsOnLowBattery { return settings.batteryThreshold }
-        return closedLid.isEngaged ? Self.closedLidBatteryFloor : nil
-    }
+    var batteryFloor: Int? { batteryFloor(isLidOverridden: closedLid.isEngaged) }
 
     /// Sleep stays disabled after a session until an administrator approves restoring it.
     var needsSleepRestored: Bool { session == nil && closedLid.isEngaged }
@@ -84,10 +81,7 @@ final class AwakeController {
     }
 
     func start(_ plan: AwakeSession.Plan, origin: AwakeSession.Origin = .user) {
-        guard isActive else { return }
-        if let floor = batteryFloor, let level = power.batteryLevel(below: floor) {
-            return onEvent(.refusedLowBattery(level: level, threshold: floor))
-        }
+        guard isActive, !refusesForLowBattery(below: batteryFloor) else { return }
         session = AwakeSession(plan: plan, origin: origin, now: system.clock.now, uptime: system.clock.uptime)
         guard holdAssertions() else { return }
         scheduleEnd()
@@ -106,8 +100,21 @@ final class AwakeController {
 
     func toggleClosedLid() {
         if closedLid.isEngaged { return closedLid.restore() }
+        // Checked first, so nobody types a password for a session that would end at once.
+        if refusesForLowBattery(below: batteryFloor(isLidOverridden: true)) { return }
         if session == nil { startDefault(origin: .user) }
         if session != nil { closedLid.enable() }
+    }
+
+    private func batteryFloor(isLidOverridden: Bool) -> Int? {
+        if settings.endsOnLowBattery { return settings.batteryThreshold }
+        return isLidOverridden ? Self.closedLidBatteryFloor : nil
+    }
+
+    private func refusesForLowBattery(below floor: Int?) -> Bool {
+        guard let floor, let level = power.batteryLevel(below: floor) else { return false }
+        onEvent(.refusedLowBattery(level: level, threshold: floor))
+        return true
     }
 
     private func startDefault(origin: AwakeSession.Origin) {
@@ -158,7 +165,8 @@ final class AwakeController {
     }
 
     private func appsChanged() {
-        apps = system.apps.runningApps
+        let current = system.apps.runningApps
+        if current != apps { apps = current }
         endIfNeeded()
     }
 
@@ -166,14 +174,14 @@ final class AwakeController {
         guard let session else { return }
         if let endDate = session.endDate, system.clock.now >= endDate {
             end(.timeUp)
-        } else if case let .whileRunning(chosen) = session.plan, !chosen.contains(where: { isRunning($0) }) {
+        } else if case let .whileRunning(chosen) = session.plan, !isAnyRunning(chosen) {
             end(.appsQuit)
         } else if let floor = batteryFloor, let level = power.batteryLevel(below: floor) {
             end(.lowBattery(level: level))
         }
     }
 
-    private func isRunning(_ app: RunningApp) -> Bool {
-        apps.contains { $0.id == app.id }
+    private func isAnyRunning(_ apps: [RunningApp]) -> Bool {
+        apps.contains { system.apps.isRunning($0.id) }
     }
 }
