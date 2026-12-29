@@ -181,6 +181,15 @@ extension QuickActionsStore {
         if !island.isExpanded || island.selectedModuleID != moduleID { cancelConfirmation() }
     }
 
+    /// Runs the action, after another look for its file when that was missing.
+    func open(_ action: QuickAction) {
+        if missingIDs.contains(action.id) {
+            Task { await runIfFound(action) }
+        } else {
+            run(action)
+        }
+    }
+
     /// Runs an action marked as missing if its file is back, or leads to the settings where it can be chosen again.
     func runIfFound(_ action: QuickAction) async {
         await refreshFiles()

@@ -227,7 +227,8 @@ final class WelcomeTests: XCTestCase {
         let store = makeStore()
         return SettingsModel(
             registry: ModuleRegistry(modules: ids.sorted().map { FakeModule($0) }, store: store),
-            preferences: ShellPreferences(store: store), loginItem: LoginItem(service: FakeLoginItemService())
+            preferences: ShellPreferences(store: store), loginItem: LoginItem(service: FakeLoginItemService()),
+            updater: FakeUpdater()
         )
     }
 

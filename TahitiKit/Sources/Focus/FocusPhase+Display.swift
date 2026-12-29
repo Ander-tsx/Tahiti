@@ -26,6 +26,17 @@ extension FocusPhase {
     }
 }
 
+extension FocusTimer.Activity {
+    /// What the main button does.
+    var actionTitle: LocalizedStringKey {
+        switch self {
+        case .idle: "Start"
+        case .running: "Pause"
+        case .paused: "Resume"
+        }
+    }
+}
+
 enum FocusFormat {
     /// Rounds up so a new phase shows its full length and zero appears only at the end.
     static func countdown(_ remaining: TimeInterval) -> String {

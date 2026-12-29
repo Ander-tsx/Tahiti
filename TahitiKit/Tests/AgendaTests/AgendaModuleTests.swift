@@ -199,6 +199,8 @@ final class AgendaModuleTests: XCTestCase {
         await full.reloadTask?.value
         let module = AgendaModule(controller: full)
         try snapshot(module.makeContentView(), size: size, name: "agenda-full")
+        try snapshotFitted(module, name: "agenda")
+        try snapshotWidgets(module, name: "agenda")
         let activity = try XCTUnwrap(module.liveActivity)
         let row = HStack { activity.leading; Spacer(); activity.trailing }.padding(8)
         try snapshot(row, size: CGSize(width: 260, height: 34), name: "agenda-activity")

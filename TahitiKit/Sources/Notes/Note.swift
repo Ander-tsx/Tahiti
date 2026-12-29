@@ -39,6 +39,11 @@ struct Note: Codable, Identifiable, Equatable, Sendable {
         return name.isEmpty ? String(localized: "Note") : String(name.prefix(80))
     }
 
+    /// Lines with words, skipping the first ones.
+    func lines(after count: Int, limit: Int) -> [NoteLine] {
+        Array(lines.lazy.filter { !$0.plainContent.isEmpty }.dropFirst(count).prefix(limit))
+    }
+
     private var lines: some Collection<NoteLine> {
         text.split(whereSeparator: \.isNewline).lazy.map { NoteLine(String($0)) }
     }

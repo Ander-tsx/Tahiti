@@ -5,10 +5,12 @@ import TahitiUI
 @MainActor
 final class MenuActions: NSObject {
     private let island: IslandState
+    private let updater: any AppUpdater
     private let showSettings: (SettingsPage?) -> Void
 
-    init(island: IslandState, showSettings: @escaping (SettingsPage?) -> Void) {
+    init(island: IslandState, updater: any AppUpdater, showSettings: @escaping (SettingsPage?) -> Void) {
         self.island = island
+        self.updater = updater
         self.showSettings = showSettings
     }
 
@@ -28,6 +30,10 @@ final class MenuActions: NSObject {
         showSettings(.about)
     }
 
+    @objc func checkForUpdates(_: Any?) {
+        updater.check()
+    }
+
     func showModuleSettings(_ id: String?) {
         showSettings(id.map(SettingsPage.module))
     }
@@ -38,6 +44,11 @@ final class MenuActions: NSObject {
 
     func aboutItem() -> NSMenuItem {
         item(String(localized: "About Tahiti"), #selector(openAbout))
+    }
+
+    func updateItem() -> NSMenuItem {
+        let title = updater.availableVersion.map { String(localized: "Update to Tahiti \($0)…") }
+        return item(title ?? String(localized: "Check for Updates…"), #selector(checkForUpdates))
     }
 
     func quitItem() -> NSMenuItem {

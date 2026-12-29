@@ -217,7 +217,7 @@ private struct FeaturesStep: View {
     }
 
     private var initialOrder: [String] {
-        let all = registry.arranged.map(\.descriptor.id)
+        let all = registry.arranged.map(\.descriptor.id).filter { $0 != HomeModule.id }
         return all.filter { registry.isEnabled($0) } + all.filter { !registry.isEnabled($0) }
     }
 

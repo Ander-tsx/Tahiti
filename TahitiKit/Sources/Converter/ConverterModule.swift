@@ -39,6 +39,16 @@ public final class ConverterModule: FileReceiver {
 
     public func deactivate() { controller.deactivate() }
 
+    public var contentHeight: CGFloat {
+        controller.contentHeight
+    }
+
+    public var widgetSizes: [WidgetSize] { [.small, .medium] }
+
+    public func makeWidget(_: WidgetSize) -> AnyView {
+        AnyView(ConverterWidget(controller: controller))
+    }
+
     public func makeContentView() -> AnyView { AnyView(ConverterView(controller: controller)) }
 
     public func makeSettingsView() -> AnyView? { AnyView(ConverterSettingsView(controller: controller)) }

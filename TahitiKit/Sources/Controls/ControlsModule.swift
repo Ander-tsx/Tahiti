@@ -26,6 +26,7 @@ public final class ControlsModule: IslandModule {
     }
 
     @ObservationIgnored private let context: ModuleContext
+    @ObservationIgnored private var visibleViews: Set<UUID> = []
 
     public convenience init(context: ModuleContext) {
         self.init(context: context, model: ControlsModel(audio: CoreAudioOutput(), display: BuiltInDisplay()))
@@ -46,17 +47,33 @@ public final class ControlsModule: IslandModule {
         model.deactivate()
     }
 
+    public var contentHeight: CGFloat {
+        if model.devices.isEmpty, model.brightness == nil { return IslandMetrics.messageHeight }
+        let sliders: CGFloat = model.brightness == nil ? 92 : IslandMetrics.contentSize.height
+        return max(sliders, min(37 + 32 * CGFloat(model.devices.count), 240))
+    }
+
+    public var widgetSizes: [WidgetSize] { [.medium, .small, .large] }
+
+    public func makeWidget(_ size: WidgetSize) -> AnyView {
+        AnyView(ControlsWidget(model: model, size: size).onVisibilityChange(setVisible))
+    }
+
     public func makeContentView() -> AnyView {
-        AnyView(ControlsContentView(model: model))
+        AnyView(ControlsContentView(model: model).onVisibilityChange(setVisible))
     }
 
     public func makeSettingsView() -> AnyView? {
         AnyView(ControlsSettingsView(module: self))
     }
 
+    func setVisible(_ id: UUID, _ isVisible: Bool) {
+        if isVisible { visibleViews.insert(id) } else { visibleViews.remove(id) }
+    }
+
     private func post(_ change: ControlsChange) {
         // The sliders already show it.
-        if context.island.isExpanded, context.island.selectedModuleID == descriptor.id { return }
+        if context.island.isExpanded, !visibleViews.isEmpty { return }
         switch change {
         case let .volume(level, isMuted):
             guard settings.showsVolumeNotices else { return }

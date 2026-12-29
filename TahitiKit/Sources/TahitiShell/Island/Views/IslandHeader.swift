@@ -1,54 +1,38 @@
 import SwiftUI
 import TahitiCore
 import TahitiUI
-import UniformTypeIdentifiers
 
-/// Tabs and settings. On displays with a camera housing they sit on both sides of the camera housing.
+/// Tabs on one side, and editing, the other features and settings on the other. The camera housing, if any, sits
+/// between.
 struct IslandHeader: View {
     let model: IslandModel
     @Namespace private var selection
 
     var body: some View {
-        let descriptors = model.registry.enabled.map(\.descriptor)
         switch model.geometry.style {
         case let .housing(size):
-            let split = (descriptors.count + 1) / 2
             let side = (IslandMetrics.contentSize.width - size.width) / 2 - 6
             HStack(spacing: 0) {
-                tabs(Array(descriptors.prefix(split)), width: side / CGFloat(max(split, 1)), showsTitle: false)
+                tabs(width: side / CGFloat(max(model.tabs.count, 1)), showsTitle: false)
                     .frame(width: side, alignment: .leading)
                 Spacer(minLength: 0)
-                HStack(spacing: 0) {
-                    tabs(
-                        Array(descriptors.dropFirst(split)),
-                        width: (side - IslandTab.size.width) / CGFloat(max(descriptors.count - split, 1)),
-                        showsTitle: false
-                    )
-                    Spacer(minLength: 0)
-                    settingsButton
-                }
-                .frame(width: side)
+                buttons
+                    .frame(width: side, alignment: .trailing)
             }
         case .pill, .notch:
             HStack(spacing: 0) {
-                tabs(descriptors, width: compactWidth(count: descriptors.count), showsTitle: true)
+                tabs(width: IslandTab.size.width + 2, showsTitle: true)
                 Spacer(minLength: IslandMetrics.spacing)
-                settingsButton
+                buttons
             }
             .frame(maxHeight: .infinity, alignment: .bottom)
         }
     }
 
-    /// Tabs narrow down when many features are on, leaving room for the title of the selected one.
-    private func compactWidth(count: Int) -> CGFloat {
-        let room = IslandMetrics.contentSize.width - IslandGeometry.headerHeight - IslandMetrics.spacing - 140
-        return min(IslandTab.size.width + 2, room / CGFloat(max(count - 1, 1)))
-    }
-
-    private func tabs(_ descriptors: [ModuleDescriptor], width: CGFloat, showsTitle: Bool) -> some View {
+    private func tabs(width: CGFloat, showsTitle: Bool) -> some View {
         let selectedID = model.selectedModule?.descriptor.id
         return HStack(spacing: 2) {
-            ForEach(descriptors) { descriptor in
+            ForEach(model.tabs) { descriptor in
                 IslandTab(
                     descriptor: descriptor,
                     isSelected: descriptor.id == selectedID,
@@ -58,16 +42,39 @@ struct IslandHeader: View {
                 ) {
                     model.select(descriptor.id)
                 }
+                .transition(.opacity)
             }
         }
         .animation(IslandMotion.press, value: selectedID)
     }
 
-    private var settingsButton: some View {
-        Button("Settings", systemImage: "gearshape.fill", action: model.openSettings)
-            .labelStyle(.iconOnly)
-            .buttonStyle(HeaderButtonStyle())
-            .help("Settings")
+    private var buttons: some View {
+        HStack(spacing: 2) {
+            if let version = model.updater?.availableVersion {
+                Button("Update to Tahiti \(version)", systemImage: "arrow.down.circle.fill", action: model.update)
+                    .buttonStyle(HeaderButtonStyle(isSelected: true))
+                    .help("Update to Tahiti \(version)")
+            }
+            if let home = model.home, model.selectedModule === home, !home.isEditing {
+                Button("Edit Widgets", systemImage: "pencil", action: home.startEditing)
+                    .help("Edit Widgets")
+            }
+            if model.hasMoreFeatures {
+                Button("All Features", systemImage: "square.grid.3x3.fill", action: toggleLauncher)
+                    .buttonStyle(HeaderButtonStyle(isSelected: model.showsAllFeatures))
+                    .springLoaded { model.select(FeatureLauncher.id) }
+                    .help("All Features")
+                    .accessibilityAddTraits(model.showsAllFeatures ? .isSelected : [])
+            }
+            Button("Settings", systemImage: "gearshape.fill", action: model.openSettings)
+                .help("Settings")
+        }
+        .labelStyle(.iconOnly)
+        .buttonStyle(HeaderButtonStyle())
+    }
+
+    private func toggleLauncher() {
+        model.select(model.showsAllFeatures ? HomeModule.id : FeatureLauncher.id)
     }
 }
 
@@ -81,7 +88,6 @@ private struct IslandTab: View {
     let selection: Namespace.ID
     let action: () -> Void
     @State private var isHovered = false
-    @State private var isDragTarget = false
 
     var body: some View {
         Button(action: action) {
@@ -104,12 +110,7 @@ private struct IslandTab: View {
         .buttonStyle(.plain)
         .onHover { isHovered = $0 }
         .animation(IslandMotion.press, value: isHovered)
-        // Resting a dragged item on a tab opens it, so that the item can be dropped on its content.
-        .onDrop(of: [.item, .data], isTargeted: $isDragTarget) { _ in false }
-        .task(id: isDragTarget) {
-            guard isDragTarget, await (try? Task.sleep(for: .milliseconds(350))) != nil else { return }
-            action()
-        }
+        .springLoaded(action)
         .help(Text(verbatim: descriptor.title))
         .accessibilityLabel(Text(verbatim: descriptor.title))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -128,21 +129,24 @@ private struct IslandTab: View {
 }
 
 private struct HeaderButtonStyle: ButtonStyle {
+    var isSelected = false
+
     func makeBody(configuration: Configuration) -> some View {
-        HeaderButtonBody(configuration: configuration)
+        HeaderButtonBody(configuration: configuration, isSelected: isSelected)
     }
 }
 
 private struct HeaderButtonBody: View {
     let configuration: ButtonStyleConfiguration
+    let isSelected: Bool
     @State private var isHovered = false
 
     var body: some View {
         configuration.label
             .font(.system(size: 13, weight: .medium))
-            .foregroundStyle(isHovered ? IslandPalette.primary : IslandPalette.secondary)
+            .foregroundStyle(isHovered || isSelected ? IslandPalette.primary : IslandPalette.secondary)
             .frame(width: IslandGeometry.headerHeight, height: IslandGeometry.headerHeight)
-            .background(isHovered ? IslandPalette.fill : .clear, in: .circle)
+            .background(isSelected ? IslandPalette.fillHover : isHovered ? IslandPalette.fill : .clear, in: .circle)
             .contentShape(.circle)
             .scaleEffect(configuration.isPressed ? 0.92 : 1)
             .animation(IslandMotion.press, value: isHovered)

@@ -2,6 +2,9 @@ import SwiftUI
 import TahitiUI
 
 struct MonthView: View {
+    /// Six weeks under the title and the weekdays.
+    static let height: CGFloat = 172
+
     let controller: AgendaController
 
     var body: some View {

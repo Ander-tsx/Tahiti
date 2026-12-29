@@ -10,6 +10,8 @@ import TahitiUI
 final class FakeModule: IslandModule {
     let descriptor: ModuleDescriptor
     var liveActivity: LiveActivity?
+    var widgetSizes: [WidgetSize] = []
+    var contentHeight = IslandMetrics.contentSize.height
     @ObservationIgnored private(set) var activations = 0
     @ObservationIgnored private(set) var deactivations = 0
     @ObservationIgnored private let content: AnyView
@@ -26,6 +28,9 @@ final class FakeModule: IslandModule {
     func activate() { activations += 1 }
     func deactivate() { deactivations += 1 }
     func makeContentView() -> AnyView { content }
+    func makeWidget(_: WidgetSize) -> AnyView {
+        AnyView(WidgetMessage(symbolName: descriptor.symbolName, title: "\(descriptor.title)"))
+    }
 
     func makeSettingsView() -> AnyView? {
         AnyView(Form { Section("Sample") { Text(verbatim: descriptor.title) } }.formStyle(.grouped))
@@ -76,4 +81,16 @@ extension ScreenInfo {
         id: 2, frame: CGRect(x: 0, y: 0, width: 1512, height: 982), isBuiltIn: true, menuBarHeight: 37,
         safeAreaTop: 32, leadingAreaWidth: 663, trailingAreaWidth: 664
     )
+}
+
+@MainActor
+@Observable
+final class FakeUpdater: AppUpdater {
+    var availableVersion: String?
+    var checksAutomatically = true
+    var installsAutomatically = false
+    @ObservationIgnored private(set) var checks = 0
+
+    func start() {}
+    func check() { checks += 1 }
 }

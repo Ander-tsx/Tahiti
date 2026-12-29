@@ -26,6 +26,11 @@ if codesign --display --entitlements - --xml "$stage/Tahiti.app" 2>/dev/null | g
     exit 1
 fi
 lipo "$stage/Tahiti.app/Contents/MacOS/Tahiti" -verify_arch arm64 x86_64
+# Without this path the app can't find Sparkle and doesn't open.
+if ! otool -l "$stage/Tahiti.app/Contents/MacOS/Tahiti" | grep '@executable_path/../Frameworks' > /dev/null; then
+    echo "error: the app would not load its frameworks" >&2
+    exit 1
+fi
 
 ln -s /Applications "$stage/Applications"
 # hdiutil sometimes reports a busy volume on shared runners.

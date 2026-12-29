@@ -50,6 +50,16 @@ public final class AlertsModule: IslandModule {
         status.deactivate()
     }
 
+    public var contentHeight: CGFloat {
+        min(max(IslandMetrics.contentSize.height, 37 + 35 * CGFloat(history.count)), 226)
+    }
+
+    public var widgetSizes: [WidgetSize] { [.small, .medium, .large] }
+
+    public func makeWidget(_ size: WidgetSize) -> AnyView {
+        AnyView(AlertsWidget(module: self, size: size))
+    }
+
     public func makeContentView() -> AnyView {
         AnyView(AlertsContentView(module: self))
     }

@@ -26,5 +26,15 @@ public final class MirrorModule: IslandModule {
 
     public func deactivate() { controller.deactivate() }
 
+    public var contentHeight: CGFloat {
+        controller.isAuthorized ? IslandMetrics.contentSize.height : IslandMetrics.promptHeight
+    }
+
+    public var widgetSizes: [WidgetSize] { [.small, .tall, .large, .medium] }
+
+    public func makeWidget(_: WidgetSize) -> AnyView {
+        AnyView(MirrorWidget(controller: controller))
+    }
+
     public func makeContentView() -> AnyView { AnyView(MirrorView(controller: controller)) }
 }

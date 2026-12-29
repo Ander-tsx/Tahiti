@@ -2,6 +2,8 @@ import SwiftUI
 import TahitiUI
 
 struct TeleprompterView: View {
+    static let listWidth: CGFloat = 164
+
     let controller: TeleprompterController
 
     var body: some View {
@@ -14,7 +16,7 @@ struct TeleprompterView: View {
                     .transition(.opacity)
             }
         }
-        .frame(width: IslandMetrics.contentSize.width, height: IslandMetrics.contentSize.height)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .animation(IslandMotion.content, value: controller.phase == .editing)
         .dropDestination(for: URL.self) { urls, _ in
             guard let url = urls.first(where: \.isFileURL) else { return false }
@@ -47,7 +49,7 @@ private struct ScriptEditor: View {
         } else {
             HStack(spacing: IslandMetrics.spacing) {
                 ScriptList(controller: controller)
-                    .frame(width: 164)
+                    .frame(width: TeleprompterView.listWidth)
                 ScriptPage(controller: controller)
             }
             .padding(.top, 6)
@@ -141,7 +143,7 @@ private struct ScriptPage: View {
                 .id(controller.selectedID)
             HStack(spacing: 10) {
                 if let script = controller.selected {
-                    Text(summary(of: script))
+                    Text(controller.summary(of: script))
                         .font(.system(size: 11).monospacedDigit())
                         .foregroundStyle(IslandPalette.secondary)
                 }
@@ -151,10 +153,5 @@ private struct ScriptPage: View {
                     .disabled(!controller.canStart)
             }
         }
-    }
-
-    private func summary(of script: Script) -> String {
-        let time = Duration.seconds(script.readingTime(wordsPerMinute: controller.settings.speed))
-        return String(localized: "\(script.wordCount) words, \(time.formatted(.time(pattern: .minuteSecond)))")
     }
 }

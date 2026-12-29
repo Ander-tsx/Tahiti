@@ -1,5 +1,6 @@
 import Observation
 import SwiftUI
+import TahitiCore
 import TahitiUI
 
 /// What the island shows and how large it is. Drives both the views and hit testing.
@@ -10,6 +11,10 @@ final class IslandModel {
     let context: ModuleContext
     var geometry: IslandGeometry
     var isHovered = false
+    /// Set by the shell.
+    var updater: (any AppUpdater)?
+    /// Tabs in the bar. The rest are one click away, so that the bar stays readable.
+    var tabLimit = ShellSettings().tabLimit
     private var slotWidths: [HorizontalEdge: CGFloat] = [:]
     @ObservationIgnored var openSettings: () -> Void = {}
     @ObservationIgnored var clicked: () -> Void = {}
@@ -21,7 +26,7 @@ final class IslandModel {
     }
 
     var mode: IslandMode {
-        if context.island.isExpanded { return .expanded }
+        if context.island.isExpanded { return .expanded(contentHeight: contentHeight) }
         if let notice = context.notices.current { return .notice(contentWidth: NoticeMetrics.width(of: notice)) }
         if let featured = registry.featured {
             return .activity(
@@ -34,8 +39,32 @@ final class IslandModel {
 
     var layout: IslandLayout { geometry.layout(for: mode) }
 
+    var contentHeight: CGFloat {
+        geometry.contentHeight(
+            showsAllFeatures
+                ? FeatureLauncher.height(count: launcherFeatures.count)
+                : selectedModule?.contentHeight ?? IslandMetrics.promptHeight
+        )
+    }
+
     var selectedModule: (any IslandModule)? {
-        registry.selection(for: context.island.selectedModuleID)
+        showsAllFeatures ? nil : registry.selection(for: context.island.selectedModuleID)
+    }
+
+    var home: HomeModule? { registry.module(id: HomeModule.id) as? HomeModule }
+
+    /// The first features in the user's order, and the open one when it is not among them.
+    var tabs: [ModuleDescriptor] {
+        let enabled = registry.enabled.map(\.descriptor)
+        let tabs = Array(enabled.prefix(tabLimit))
+        guard let selected = selectedModule?.descriptor, !tabs.contains(selected) else { return tabs }
+        return tabs + [selected]
+    }
+
+    var hasMoreFeatures: Bool { registry.enabled.count > tabLimit }
+    var showsAllFeatures: Bool { hasMoreFeatures && context.island.selectedModuleID == FeatureLauncher.id }
+    var launcherFeatures: [ModuleDescriptor] {
+        registry.enabled.map(\.descriptor).filter { $0.id != HomeModule.id }
     }
 
     func setSlotWidth(_ width: CGFloat, at edge: HorizontalEdge) {
@@ -54,8 +83,13 @@ final class IslandModel {
         context.island.selectedModuleID = id
     }
 
+    func update() {
+        context.island.collapse()
+        updater?.check()
+    }
+
     func selectNeighbor(_ direction: SwipeTracker.Direction) {
-        let ids = registry.enabled.map(\.descriptor.id)
+        let ids = tabs.map(\.id)
         guard let selected = selectedModule?.descriptor.id, let index = ids.firstIndex(of: selected) else { return }
         let target = direction == .next ? index + 1 : index - 1
         if ids.indices.contains(target) { select(ids[target]) }

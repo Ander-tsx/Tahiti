@@ -47,6 +47,7 @@ struct ArtworkButton: View {
     let artwork: Artwork?
     let sourceApp: SourceApp?
     let side: CGFloat
+    var radius = IslandMetrics.cardRadius
     let action: () -> Void
 
     @State private var isHovered = false
@@ -64,7 +65,7 @@ struct ArtworkButton: View {
     }
 
     private var cover: some View {
-        ArtworkView(artwork: artwork, fallbackIcon: sourceApp?.icon, side: side, radius: IslandMetrics.cardRadius)
+        ArtworkView(artwork: artwork, fallbackIcon: sourceApp?.icon, side: side, radius: radius)
     }
 }
 

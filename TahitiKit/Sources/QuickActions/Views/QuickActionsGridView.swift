@@ -8,7 +8,13 @@ struct QuickActionsGridView: View {
     @State private var isDropTarget = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private static let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 6)
+    private static let columnCount = 6
+    private static let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: columnCount)
+
+    static func height(count: Int) -> CGFloat {
+        let rows = CGFloat((count + columnCount - 1) / columnCount)
+        return rows * (QuickActionTile.height + 10) - 10
+    }
 
     var body: some View {
         ZStack {
@@ -52,7 +58,7 @@ struct QuickActionsGridView: View {
             action: action,
             isRunning: store.runningIDs.contains(action.id),
             isMissing: store.missingIDs.contains(action.id),
-            run: { run(action) }
+            run: { store.open(action) }
         )
         .opacity(draggedID == action.id ? 0.4 : 1)
         .onDrag { beginDragging(action) }
@@ -89,14 +95,6 @@ private extension QuickActionsGridView {
     static let reorderType = UTType.plainText
     static let addableTypes = [UTType.fileURL, .url]
     static let dragPin = "quick-actions.drag"
-
-    func run(_ action: QuickAction) {
-        if store.missingIDs.contains(action.id) {
-            Task { await store.runIfFound(action) }
-        } else {
-            store.run(action)
-        }
-    }
 
     func beginDragging(_ action: QuickAction) -> NSItemProvider {
         draggedID = action.id

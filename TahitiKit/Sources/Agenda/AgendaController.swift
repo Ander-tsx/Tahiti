@@ -25,6 +25,8 @@ final class AgendaController {
     private(set) var today: Date
     private(set) var selectedDay: Date
     private(set) var items: [AgendaItem] = []
+    /// Events of the next two days, whichever month is on screen.
+    private var nextEvents: [AgendaItem] = []
     private(set) var dotColors: [Date: [Color]] = [:]
     /// Event shown by the closed island.
     private(set) var highlighted: AgendaItem?
@@ -121,6 +123,14 @@ final class AgendaController {
 
     var selectedItems: [AgendaItem] {
         AgendaDay.items(on: selectedDay, from: items, calendar: calendar)
+    }
+
+    /// What is left of today, and tomorrow.
+    func upcoming(at date: Date) -> [AgendaItem] {
+        guard let limit = calendar.date(byAdding: .day, value: 2, to: calendar.startOfDay(for: date)) else { return [] }
+        return nextEvents
+            .filter { $0.end > date && $0.start < limit }
+            .sorted { ($0.start, $0.title) < ($1.start, $1.title) }
     }
 
     // MARK: Actions
@@ -230,6 +240,7 @@ final class AgendaController {
     // MARK: Upcoming events
 
     private func setUpcoming(_ items: [AgendaItem]) {
+        nextEvents = items
         schedule = UpcomingSchedule(items: items, leadMinutes: settings.leadMinutes)
         announcedIDs.formIntersection(items.map(\.id))
         evaluateSchedule()

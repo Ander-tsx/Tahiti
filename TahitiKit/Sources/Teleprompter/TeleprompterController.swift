@@ -58,6 +58,21 @@ final class TeleprompterController {
         (selected?.readingTime(wordsPerMinute: settings.speed) ?? 0) * (1 - progress)
     }
 
+    /// The editor follows the script. Reading keeps the text close to the camera.
+    var contentHeight: CGFloat {
+        guard phase == .editing else { return IslandMetrics.contentSize.height }
+        guard let selected else { return IslandMetrics.promptHeight }
+        let width = IslandMetrics.contentSize.width - TeleprompterView.listWidth - IslandMetrics.spacing - 22
+        // Margins of the text, the button under it and the space around them.
+        let text = TextHeight.of(selected.text, width: width, fontSize: 13) + 16 + 34 + 14
+        return min(max(IslandMetrics.contentSize.height, text), 280)
+    }
+
+    func summary(of script: Script) -> String {
+        let time = Duration.seconds(script.readingTime(wordsPerMinute: settings.speed))
+        return String(localized: "\(script.wordCount) words, \(time.formatted(.time(pattern: .minuteSecond)))")
+    }
+
     func activate() {
         isActive = true
         scripts = store.load()
@@ -127,6 +142,12 @@ final class TeleprompterController {
         guard canStart else { return }
         restart()
         resume(countingDown: settings.countsDown)
+    }
+
+    /// Starts from Home.
+    func present() {
+        context.island.selectedModuleID = Self.moduleID
+        start()
     }
 
     func toggle() {

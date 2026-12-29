@@ -31,6 +31,7 @@ final class IslandController {
     private var dragTracking: Task<Void, Never>?
     /// Kept because working out the layout asks every module for its activity, too much for each pointer event.
     private var layout: IslandLayout?
+    private var pointerHold = PointerHold()
     private var hasEscapeKey = false
     /// The module to show when the island opens for a drag that carries files.
     private var dragDestination: String?
@@ -141,7 +142,7 @@ private extension IslandController {
 
     var zoneUnderPointer: IslandHitTester.Zone {
         guard panel?.isVisible == true else { return .outside }
-        return IslandHitTester(geometry: model.geometry, layout: layout ?? model.layout).zone(at: NSEvent.mouseLocation)
+        return pointerHold.zone(at: NSEvent.mouseLocation, geometry: model.geometry, layout: layout ?? model.layout)
     }
 
     /// Popovers and sheets opened from the island belong to it.
@@ -253,6 +254,7 @@ private extension IslandController {
             preferences.settings
         } apply: { [weak self] in
             self?.interaction.opensOnHover = $0.openTrigger == .hover
+            self?.model.tabLimit = $0.tabLimit
             self?.refreshScreen()
         }
     }
@@ -277,6 +279,11 @@ private extension IslandController {
 
     /// A notice growing under a resting pointer must not open the island; the next movement will.
     func layoutChanged(_ layout: IslandLayout) {
+        if let old = self.layout, island.isExpanded {
+            pointerHold.shrink(from: old, to: layout, geometry: model.geometry, pointer: NSEvent.mouseLocation)
+        } else {
+            pointerHold = PointerHold()
+        }
         self.layout = layout
         trackPointer(mayEnter: island.isExpanded)
     }

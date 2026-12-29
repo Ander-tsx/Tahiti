@@ -104,7 +104,36 @@ function eventTime(hours, minutes) {
   return date.toLocaleTimeString(language(), { hour: "numeric", minute: "2-digit" });
 }
 
+/** The arrangement on screen, so that only a new one moves in. */
+let drawnLayout = 0;
+
 export const demos = {
+  home: {
+    title: ["Home", "Inicio"],
+    render() {
+      const { home, media, awake, isNight } = state;
+      const { title, artist } = tracks[media.track];
+      const isFresh = drawnLayout !== home.layout;
+      drawnLayout = home.layout;
+      const toggle = media.isPlaying ? t(["Pause", "Pausar"]) : t(["Play", "Reproducir"]);
+      const player = `<li class="${home.layout ? "wide" : "large"} player">${art()}<p><b>${title}</b><span class="soft">${artist}</span></p>
+        ${button("play", "", icon(media.isPlaying ? "pause" : "play"), `aria-label="${toggle}"`)}</li>`;
+      const keepAwake = `<li class="${awake.mode ? "is-on" : ""}">${button("awake", "always",
+        `<span class="lamp" aria-hidden="true"></span><b>${awake.mode ? t(["Awake", "Despierta"]) : t(["Keep Awake", "Sin reposo"])}</b>`,
+        `aria-pressed="${awake.mode !== null}"`)}</li>`;
+      const battery = `<li class="stat">${icon("battery")}<b>82%</b><span class="soft">${t(["Battery", "Batería"])}</span></li>`;
+      const timer = `<li class="tall">${button("focus", "", `<span class="ring" data-live="ring" style="--done:${1 - state.focus.left / 1500}">
+        <span data-live="left">${clock(state.focus.left)}</span></span><b>${t(["Focus", "Enfoque"])}</b>`)}</li>`;
+      const shortcuts = `<li class="wide pair">
+        ${button("theme", "", `${icon(isNight ? "sun" : "moon")}<span>${t(["Dark Mode", "Modo oscuro"])}</span>`)}
+        ${button("visit", "", `${icon("globe")}<span>GitHub</span>`)}</li>`;
+      const widgets = home.layout ? [player, timer, keepAwake, shortcuts, battery] : [player, keepAwake, battery, shortcuts];
+      return `<div class="home-page"><ul class="widgets ${isFresh ? "is-fresh" : ""}">${widgets.join("")}</ul>
+        ${button("home-layout", "", icon("pencil"), `aria-label="${t(["Rearrange", "Reacomodar"])}" title="${t(["Rearrange", "Reacomodar"])}"`)}</div>`;
+    },
+    live: () => demos.focus.live(),
+  },
+
   media: {
     title: ["Now Playing", "Ahora suena"],
     render() {
@@ -315,6 +344,7 @@ export const noticeContent = (value) =>
 
 /** Actions on demo content. `notice` is handled by the island because it closes the panel. */
 export const actions = {
+  "home-layout": () => update(({ home }) => { home.layout = 1 - home.layout; }),
   play: () => update((current) => {
     current.media.isPlaying = !current.media.isPlaying;
     if (current.media.isPlaying) current.activity = "media";

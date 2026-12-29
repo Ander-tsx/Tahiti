@@ -141,6 +141,8 @@ final class TeleprompterTests: XCTestCase {
                 + "small, it is quiet, and it sits right where you are already looking.\nLet’s begin with the problem."
         )
         try render("editor")
+        try snapshotFitted(TeleprompterModule(controller: controller), name: "teleprompter")
+        try snapshotWidgets(TeleprompterModule(controller: controller), name: "teleprompter")
         controller.settings.countsDown = false
         controller.start()
         controller.pause()

@@ -172,6 +172,12 @@ final class MirrorModuleTests: XCTestCase {
         camera.connected = [front, phone, CameraDevice(id: "usb", name: "Studio Display Camera", kind: .external)]
         controller.viewAppeared(viewID)
         await settle()
+        try snapshotFitted(MirrorModule(controller: controller), name: "mirror")
+        try snapshotWidgets(MirrorModule(controller: controller), name: "mirror")
+        let live = HStack(spacing: 12) {
+            LiveMirror(controller: controller).frame(width: 131, height: 86)
+        }
+        try snapshot(live, size: CGSize(width: 155, height: 110), name: "widget-mirror-live")
         for shape in MirrorShape.allCases {
             controller.settings.shape = shape
             try snapshot(MirrorView(controller: controller), size: size, name: "mirror-\(shape.rawValue)")

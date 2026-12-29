@@ -121,6 +121,8 @@ final class AlertsModuleTests: XCTestCase {
         harness.power.send(.battery(18, minutes: 42))
         try await harness.waitUntilSettled()
         try snap(harness, "alerts-populated")
+        try snapshotFitted(harness.module, name: "alerts")
+        try snapshotWidgets(harness.module, name: "alerts")
         try snap(Harness(power: PowerReading()), "alerts-desktop")
         try snapshot(
             harness.module.makeSettingsView(), size: CGSize(width: 480, height: 420), name: "alerts-settings",

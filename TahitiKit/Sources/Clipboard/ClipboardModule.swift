@@ -33,6 +33,17 @@ public final class ClipboardModule: IslandModule {
         artwork.removeAll()
     }
 
+    public var contentHeight: CGFloat {
+        if !store.items.isEmpty { return IslandMetrics.contentSize.height }
+        return store.isAccessDenied ? 200 : 150
+    }
+
+    public var widgetSizes: [WidgetSize] { [.medium, .small, .tall, .large] }
+
+    public func makeWidget(_ size: WidgetSize) -> AnyView {
+        AnyView(ClipboardWidget(store: store, artwork: artwork, size: size))
+    }
+
     public func makeContentView() -> AnyView {
         AnyView(ClipboardTrayView(store: store, artwork: artwork))
     }

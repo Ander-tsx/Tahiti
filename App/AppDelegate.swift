@@ -43,7 +43,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             island: IslandState(),
             storageDirectory: storage
         )
-        return ShellController(context: context, modules: [
+        return ShellController(context: context, updater: SparkleUpdater(), modules: [
             MediaModule(context: context),
             ClipboardModule(context: context),
             QuickActionsModule(context: context),

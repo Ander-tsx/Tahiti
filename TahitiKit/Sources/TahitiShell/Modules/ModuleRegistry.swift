@@ -21,6 +21,9 @@ final class ModuleRegistry {
         layout = store.load(for: Self.layoutKey) ?? ModuleLayout()
     }
 
+    /// Every module except Home, which only gathers the others.
+    var features: [any IslandModule] { modules.filter { $0.descriptor.id != HomeModule.id } }
+
     var arranged: [any IslandModule] {
         layout.arranged(modules.map(\.descriptor.id)).compactMap { module(id: $0) }
     }

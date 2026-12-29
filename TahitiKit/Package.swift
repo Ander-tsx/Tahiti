@@ -21,7 +21,7 @@ let package = Package(
             name: "LAME", exclude: ["COPYING"],
             cSettings: [.define("HAVE_CONFIG_H"), .headerSearchPath(".")]
         ),
-        .target(name: "TahitiTestSupport", path: "Tests/TahitiTestSupport"),
+        .target(name: "TahitiTestSupport", dependencies: ["TahitiUI"], path: "Tests/TahitiTestSupport"),
         .testTarget(name: "TahitiCoreTests", dependencies: ["TahitiCore"]),
         .testTarget(name: "TahitiUITests", dependencies: ["TahitiUI", "TahitiTestSupport"]),
         .testTarget(name: "TahitiShellTests", dependencies: ["TahitiShell", "TahitiTestSupport"]),

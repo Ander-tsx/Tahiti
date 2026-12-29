@@ -123,7 +123,7 @@ private struct OutputList: View {
     }
 }
 
-private struct OutputRow: View {
+struct OutputRow: View {
     let device: OutputDevice
     let isCurrent: Bool
     let select: () -> Void

@@ -10,18 +10,21 @@ struct ExpandedView: View {
                 .frame(width: IslandMetrics.contentSize.width, height: model.geometry.contentTop - headerGap)
                 .padding(.bottom, headerGap)
             content
-                .frame(width: IslandMetrics.contentSize.width, height: IslandMetrics.contentSize.height)
+                .frame(width: IslandMetrics.contentSize.width, height: model.contentHeight, alignment: .top)
                 .overlay(alignment: .bottom) { toast }
         }
-        // Laid out at its final size from the start, so nothing reflows while the surface grows.
+        // Laid out at its own size from the start, so nothing reflows while the surface opens.
         .fixedSize()
     }
 
     private var headerGap: CGFloat { model.geometry.hasCameraHousing ? 10 : 8 }
 
     private var content: some View {
-        ZStack {
-            if let module = model.selectedModule {
+        ZStack(alignment: .top) {
+            if model.showsAllFeatures {
+                FeatureLauncher(features: model.launcherFeatures, open: model.select)
+                    .transition(.islandContent)
+            } else if let module = model.selectedModule {
                 ModuleContentView(module: module)
                     .id(module.descriptor.id)
                     .transition(.islandContent)
@@ -39,6 +42,7 @@ struct ExpandedView: View {
             }
         }
         .animation(IslandMotion.content, value: model.selectedModule?.descriptor.id)
+        .animation(IslandMotion.content, value: model.showsAllFeatures)
     }
 
     private var toast: some View {

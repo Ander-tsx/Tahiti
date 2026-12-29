@@ -30,6 +30,18 @@ public final class QuickActionsModule: IslandModule {
         store.deactivate()
     }
 
+    public var contentHeight: CGFloat {
+        if store.confirmation != nil || store.actions.isEmpty { return IslandMetrics.promptHeight }
+        return QuickActionsGridView.height(count: store.actions.count)
+    }
+
+    public var widgetSizes: [WidgetSize] { [.medium, .small, .tall, .large] }
+
+    public func makeWidget(_ size: WidgetSize) -> AnyView {
+        store.load()
+        return AnyView(QuickActionsWidget(store: store, size: size))
+    }
+
     public func makeContentView() -> AnyView {
         store.load()
         return AnyView(QuickActionsGridView(store: store))

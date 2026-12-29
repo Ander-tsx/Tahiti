@@ -1,4 +1,4 @@
-/// User-defined order and visibility. Unknown modules are appended in their default order.
+/// User-defined order and visibility. New modules go last, or first when they come before all others by default.
 public struct ModuleLayout: Codable, Equatable, Sendable {
     public var order: [String]
     public var disabledIDs: Set<String>
@@ -10,7 +10,8 @@ public struct ModuleLayout: Codable, Equatable, Sendable {
 
     public func arranged(_ ids: [String]) -> [String] {
         let known = order.filter(ids.contains)
-        return known + ids.filter { !known.contains($0) }
+        let leading = ids.prefix { !known.contains($0) }
+        return leading + known + ids.dropFirst(leading.count).filter { !known.contains($0) }
     }
 
     public func enabled(_ ids: [String]) -> [String] {

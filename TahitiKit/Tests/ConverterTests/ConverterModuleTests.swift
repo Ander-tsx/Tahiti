@@ -119,11 +119,15 @@ final class ConverterModuleTests: XCTestCase {
                 name: "converter-\(name)"
             )
         }
+        let module = ConverterModule(controller: controller)
         try render("empty")
+        try snapshotFitted(module, name: "converter")
+        try snapshotWidgets(module, name: "converter")
         await controller.findFFmpeg()
         try controller.receive([samples.image(), samples.image("A very long name for a photo.jpg")])
         controller.format = .webp
         try render("image")
+        try snapshotFitted(module, name: "converter-image")
         controller.clear()
         try controller.receive([samples.write("x", "Interview.mov")])
         try render("video")
@@ -132,8 +136,10 @@ final class ConverterModuleTests: XCTestCase {
         controller.format = .heic
         controller.start()
         try render("converting")
+        try snapshotFitted(module, name: "converter-converting")
         try await eventually("conversion ends") { if case .finished = controller.phase { true } else { false } }
         try render("finished")
+        try snapshotFitted(module, name: "converter-finished")
         let settings = ConverterSettingsView(controller: controller)
         try snapshot(
             settings,

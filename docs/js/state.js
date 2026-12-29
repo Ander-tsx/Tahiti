@@ -1,7 +1,7 @@
 const listeners = new Set();
 
 export const modules = [
-  "media", "clipboard", "converter", "notes", "actions", "awake", "controls", "focus", "agenda", "teleprompter", "mirror",
+  "home", "media", "clipboard", "converter", "notes", "actions", "awake", "controls", "focus", "agenda", "teleprompter", "mirror",
   "monitor", "alerts",
 ];
 
@@ -10,6 +10,8 @@ export const state = {
   shape: { style: "notch", width: 180, height: 36, roundness: 60 },
   /** The demo that owns the closed island. */
   activity: "media",
+  /** How the widgets of Home are arranged, one of two samples. */
+  home: { layout: 0 },
   media: { isPlaying: true, track: 0, elapsed: 47 },
   clipboard: { order: [0, 1, 2], copied: null },
   /** The format the sample file was converted to. */

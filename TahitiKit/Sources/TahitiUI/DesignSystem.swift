@@ -1,8 +1,13 @@
 import SwiftUI
 
 public enum IslandMetrics {
-    /// Area given to a module when the island is open.
+    /// Usual area of a module when the island is open. The height follows what the module asks for.
     public static let contentSize = CGSize(width: 560, height: 184)
+    /// Content outside these limits is padded or scrolls.
+    public static let contentHeights: ClosedRange<CGFloat> = 86 ... 324
+    /// Enough for an empty state, without and with buttons.
+    public static let messageHeight: CGFloat = 120
+    public static let promptHeight: CGFloat = 168
     /// Maximum size of each side of a live activity.
     public static let activitySlotSize = CGSize(width: 64, height: 22)
     public static let cardRadius: CGFloat = 14

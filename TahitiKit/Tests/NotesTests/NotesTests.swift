@@ -222,6 +222,8 @@ final class NotesControllerTests: XCTestCase {
         )
         try controller.togglePin(XCTUnwrap(controller.selectedID))
         try render("page")
+        try snapshotFitted(NotesModule(controller: controller), name: "notes")
+        try snapshotWidgets(NotesModule(controller: controller), name: "notes")
         try snapshot(
             NotesSettingsView(controller: controller), size: CGSize(width: 520, height: 260), name: "notes-settings",
             background: Color(white: 0.15)

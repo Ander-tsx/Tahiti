@@ -9,6 +9,9 @@ public final class IslandState {
     public private(set) var expansionCount = 0
     /// Opens the settings page of a module, or the last visited page. Set by the shell.
     @ObservationIgnored public var openSettings: @MainActor (_ moduleID: String?) -> Void = { _ in }
+    /// The module to show when the island opens without a request for a certain one. Nil keeps the last. Set by the
+    /// shell.
+    @ObservationIgnored public var landingModuleID: @MainActor () -> String? = { nil }
     /// While true, clicks in other windows leave the island open, so that it can be read next to another app.
     /// Collapsing resets it.
     @ObservationIgnored public var ignoresOutsideClicks = false
@@ -29,7 +32,7 @@ public final class IslandState {
     }
 
     public func expand(moduleID: String? = nil) {
-        if let moduleID { selectedModuleID = moduleID }
+        if let id = moduleID ?? (isExpanded ? nil : landingModuleID()) { selectedModuleID = id }
         expansionCount += 1
         isExpanded = true
     }

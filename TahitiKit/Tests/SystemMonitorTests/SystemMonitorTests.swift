@@ -29,6 +29,8 @@ private actor FakeSampler: SystemSampling {
 
 @MainActor
 final class SystemMonitorTests: XCTestCase {
+    private let view = UUID()
+
     private let sampler = FakeSampler()
 
     private func makeModule() -> SystemMonitorModule {
@@ -54,9 +56,9 @@ final class SystemMonitorTests: XCTestCase {
     func testMeasuresOnlyWhileItCanBeSeen() async throws {
         let module = makeModule()
         XCTAssertFalse(module.isSampling)
-        module.setVisible(true)
+        module.setVisible(true, id: view, includingApps: true)
         try await eventually("history") { module.processorHistory.count > 3 }
-        module.setVisible(false)
+        module.setVisible(false, id: view, includingApps: true)
         XCTAssertFalse(module.isSampling)
         XCTAssertNil(module.liveActivity)
         module.settings.showsWhenClosed = true
@@ -72,7 +74,7 @@ final class SystemMonitorTests: XCTestCase {
 
     func testAppsFollowTheChosenOrder() async throws {
         let module = makeModule()
-        module.setVisible(true)
+        module.setVisible(true, id: view, includingApps: true)
         try await eventually("reading") { module.reading != nil }
         XCTAssertEqual(module.apps.first?.name, "Safari")
         module.settings.order = .processor
@@ -130,10 +132,11 @@ final class SystemMonitorTests: XCTestCase {
 
     func testSnapshots() async throws {
         let module = makeModule()
-        module.setVisible(true)
+        module.setVisible(true, id: view, includingApps: true)
         try await eventually("history") { module.processorHistory.count > 30 }
-        module.setVisible(false)
-        try snapshot(SystemMonitorView(module: module), size: IslandMetrics.contentSize, name: "system")
+        module.setVisible(false, id: view, includingApps: true)
+        try snapshotFitted(module, name: "system")
+        try snapshotWidgets(module, name: "system")
         module.settings.showsWhenClosed = true
         let settings = SystemMonitorSettingsView(module: module)
         try snapshot(

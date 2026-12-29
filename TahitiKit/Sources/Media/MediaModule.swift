@@ -91,6 +91,20 @@ public final class MediaModule: IslandModule {
         refresh(announcing: false)
     }
 
+    public var contentHeight: CGFloat {
+        if isUnavailable { return IslandMetrics.promptHeight }
+        if nowPlaying == nil { return IslandMetrics.messageHeight }
+        // Lyrics read better with more lines in sight.
+        if settings.showsLyrics, case .found = lyrics.state { return 220 }
+        return IslandMetrics.contentSize.height
+    }
+
+    public var widgetSizes: [WidgetSize] { [.large, .medium, .small, .tall] }
+
+    public func makeWidget(_ size: WidgetSize) -> AnyView {
+        AnyView(MediaWidget(module: self, size: size))
+    }
+
     public func makeContentView() -> AnyView {
         AnyView(MediaContentView(module: self))
     }

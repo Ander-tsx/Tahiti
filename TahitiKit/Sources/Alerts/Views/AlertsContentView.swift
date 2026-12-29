@@ -9,21 +9,21 @@ struct AlertsContentView: View {
     var body: some View {
         HStack(spacing: IslandMetrics.spacing) {
             Grid(horizontalSpacing: IslandMetrics.spacing, verticalSpacing: IslandMetrics.spacing) {
-                if let battery = status.power?.battery {
+                if status.power?.battery != nil {
                     GridRow {
-                        batteryTile(battery)
-                        powerTile
+                        tile(.battery)
+                        tile(.power)
                     }
                     GridRow {
-                        outputTile
-                        networkTile
+                        tile(.output)
+                        tile(.network)
                     }
                 } else {
                     GridRow {
-                        powerTile
-                        networkTile
+                        tile(.power)
+                        tile(.network)
                     }
-                    GridRow { outputTile.gridCellColumns(2) }
+                    GridRow { tile(.output).gridCellColumns(2) }
                 }
             }
             AlertHistory(records: module.history) { module.clearHistory() }
@@ -31,8 +31,38 @@ struct AlertsContentView: View {
         }
     }
 
+    private func tile(_ kind: StatusTile.Kind) -> some View {
+        StatusTile(module: module, kind: kind).islandCard()
+    }
+}
+
+/// One reading of the Mac, without a background.
+struct StatusTile: View {
+    enum Kind: Hashable {
+        case battery, power, output, network
+
+        /// The most useful first.
+        static func available(hasBattery: Bool) -> [Kind] {
+            hasBattery ? [.battery, .network, .output, .power] : [.network, .output, .power]
+        }
+    }
+
+    let module: AlertsModule
+    let kind: Kind
+
+    private var status: StatusModel { module.status }
+
+    var body: some View {
+        switch kind {
+        case .battery: if let battery = status.power?.battery { batteryTile(battery) }
+        case .power: powerTile
+        case .output: outputTile
+        case .network: networkTile
+        }
+    }
+
     private func batteryTile(_ battery: PowerReading.Battery) -> some View {
-        StatusTile(
+        StatusTileLayout(
             title: "Battery",
             symbolName: battery.symbolName,
             tint: isLow(battery) ? IslandPalette.warm : IslandPalette.accentTint,
@@ -58,7 +88,7 @@ struct AlertsContentView: View {
 
     private var powerTile: some View {
         let isOnBattery = status.power?.isOnBattery == true
-        return StatusTile(
+        return StatusTileLayout(
             title: "Power",
             symbolName: isOnBattery ? "powerplug" : "powerplug.fill",
             tint: isOnBattery ? IslandPalette.secondary : IslandPalette.accentTint,
@@ -68,7 +98,7 @@ struct AlertsContentView: View {
     }
 
     private var outputTile: some View {
-        StatusTile(
+        StatusTileLayout(
             title: "Sound output",
             symbolName: status.output?.symbolName ?? "speaker.slash.fill",
             tint: status.output == nil ? IslandPalette.secondary : IslandPalette.accentTint,
@@ -77,7 +107,7 @@ struct AlertsContentView: View {
     }
 
     private var networkTile: some View {
-        StatusTile(
+        StatusTileLayout(
             title: "Network",
             symbolName: (status.network ?? .other).symbolName,
             tint: status.network == .offline ? IslandPalette.warm : IslandPalette.accentTint,
@@ -86,7 +116,7 @@ struct AlertsContentView: View {
     }
 }
 
-private struct StatusTile: View {
+private struct StatusTileLayout: View {
     let title: LocalizedStringKey
     let symbolName: String
     let tint: Color
@@ -119,7 +149,6 @@ private struct StatusTile: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .islandCard()
         .accessibilityElement(children: .combine)
     }
 }

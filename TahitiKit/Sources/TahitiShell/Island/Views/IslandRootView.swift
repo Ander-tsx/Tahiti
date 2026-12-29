@@ -29,7 +29,7 @@ private struct IslandSurface: View {
 
     var body: some View {
         let shape = IslandShape(layout: layout, isAttached: model.geometry.isAttached)
-        let isExpanded = mode == .expanded
+        let isExpanded = mode.kind == .expanded
         let appearance = model.geometry.appearance
         ZStack(alignment: .top) {
             shape
@@ -58,13 +58,13 @@ private struct IslandSurface: View {
     }
 
     /// A small swell acknowledges the pointer before the island opens.
-    private var isNudged: Bool { model.isHovered && mode != .expanded && !reduceMotion }
+    private var isNudged: Bool { model.isHovered && mode.kind != .expanded && !reduceMotion }
 
-    private var canvas: CGSize { model.geometry.layout(for: .expanded).size }
+    private var canvas: CGSize { model.geometry.largestLayout.size }
 
     private var content: some View {
         ZStack(alignment: .top) {
-            if mode == .expanded {
+            if mode.kind == .expanded {
                 ExpandedView(model: model)
                     .transition(.islandContent)
             } else {

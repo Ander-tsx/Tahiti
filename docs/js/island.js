@@ -27,7 +27,7 @@ const isFilmOpen = () => isOpen && selected === "film";
 
 const keys = ["width", "height", "top", "radius"];
 let isOpen = false;
-let selected = "media";
+let selected = "home";
 let notice = null;
 let noticeTimer;
 let hoverTimer;

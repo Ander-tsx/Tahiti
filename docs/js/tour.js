@@ -29,6 +29,10 @@ async function morph(target, milliseconds, signal) {
 
 /** What the island shows by itself when its part of the page arrives. */
 const tours = {
+  async home(signal) {
+    await wait(1600, signal);
+    if (state.home.layout === 0) await pressControl("home-layout", "", signal);
+  },
   async media(signal) {
     await wait(1500, signal);
     await pressControl("track", "1", signal);

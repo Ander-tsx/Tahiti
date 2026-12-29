@@ -556,6 +556,26 @@
         }
       }
     },
+    "Add the features you want to have at hand." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade las funciones que quieras tener a la mano."
+          }
+        }
+      }
+    },
+    "Add Widgets" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir widgets"
+          }
+        }
+      }
+    },
     "Address" : {
       "localizations" : {
         "es" : {
@@ -632,6 +652,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todo el día"
+          }
+        }
+      }
+    },
+    "All Features" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las funciones"
+          }
+        }
+      }
+    },
+    "All your features are here. Turn on more in Settings." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas tus funciones ya están aquí. Activa más en Ajustes."
           }
         }
       }
@@ -732,6 +772,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En Privacidad y seguridad, permite que Tahiti pegue desde otras apps."
+          }
+        }
+      }
+    },
+    "Always open the island on Home" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir siempre la isla en Inicio"
           }
         }
       }
@@ -1128,6 +1178,16 @@
         }
       }
     },
+    "Change Size" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar tamaño"
+          }
+        }
+      }
+    },
     "Charger connected" : {
       "localizations" : {
         "es" : {
@@ -1168,12 +1228,42 @@
         }
       }
     },
+    "Check for updates automatically" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar actualizaciones automáticamente"
+          }
+        }
+      }
+    },
+    "Check for Updates…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar actualizaciones…"
+          }
+        }
+      }
+    },
     "Check how you look" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mira cómo te ves"
+          }
+        }
+      }
+    },
+    "Check Now" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar ahora"
           }
         }
       }
@@ -1730,6 +1820,16 @@
         }
       }
     },
+    "Copy again" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar de nuevo"
+          }
+        }
+      }
+    },
     "Copy and convert" : {
       "localizations" : {
         "es" : {
@@ -1920,6 +2020,16 @@
         }
       }
     },
+    "Done" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listo"
+          }
+        }
+      }
+    },
     "Download" : {
       "localizations" : {
         "es" : {
@@ -2036,6 +2146,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Editar"
+          }
+        }
+      }
+    },
+    "Edit Widgets" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar widgets"
           }
         }
       }
@@ -2523,6 +2643,16 @@
         }
       }
     },
+    "Home" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicio"
+          }
+        }
+      }
+    },
     "Hot, slowing down" : {
       "localizations" : {
         "es" : {
@@ -2626,6 +2756,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Índigo"
+          }
+        }
+      }
+    },
+    "Install them automatically" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instalarlas automáticamente"
           }
         }
       }
@@ -2857,6 +2997,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Función rápida de teclado"
+          }
+        }
+      }
+    },
+    "Large Widget" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widget grande"
           }
         }
       }
@@ -3370,6 +3520,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nuevo guion"
+          }
+        }
+      }
+    },
+    "New versions come from GitHub" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las versiones nuevas vienen de GitHub"
           }
         }
       }
@@ -3946,6 +4106,16 @@
         }
       }
     },
+    "Open the island to update" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre la isla para actualizar"
+          }
+        }
+      }
+    },
     "Open when dragging files to the island" : {
       "localizations" : {
         "es" : {
@@ -4399,6 +4569,16 @@
         }
       }
     },
+    "Remove from Home" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar de Inicio"
+          }
+        }
+      }
+    },
     "Reset" : {
       "localizations" : {
         "es" : {
@@ -4637,6 +4817,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu día de un vistazo"
+          }
+        }
+      }
+    },
+    "See yourself" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mírate"
           }
         }
       }
@@ -4962,6 +5152,16 @@
         }
       }
     },
+    "Size" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamaño"
+          }
+        }
+      }
+    },
     "Skip" : {
       "localizations" : {
         "es" : {
@@ -5039,6 +5239,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ligera"
+          }
+        }
+      }
+    },
+    "Small Widget" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widget pequeño"
           }
         }
       }
@@ -5289,8 +5499,28 @@
         }
       }
     },
+    "Tabs in the island: %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pestañas en la isla: %lld"
+          }
+        }
+      }
+    },
     "Tahiti" : {
       "shouldTranslate" : false
+    },
+    "Tahiti %@ is available" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahití %@ está disponible"
+          }
+        }
+      }
     },
     "Tahiti can add events but not read them." : {
       "localizations" : {
@@ -5378,6 +5608,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tahiti quiere permitir de nuevo que tu Mac entre en reposo al cerrar la tapa."
+          }
+        }
+      }
+    },
+    "Tall Widget" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widget alto"
           }
         }
       }
@@ -5548,6 +5788,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudo leer el archivo."
+          }
+        }
+      }
+    },
+    "The first ones on this list. The rest are under All Features." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las primeras de esta lista. El resto está en Todas las funciones."
           }
         }
       }
@@ -5772,6 +6022,16 @@
         }
       }
     },
+    "Tomorrow, %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mañana, %@"
+          }
+        }
+      }
+    },
     "Too hot" : {
       "localizations" : {
         "es" : {
@@ -5832,6 +6092,16 @@
         }
       }
     },
+    "Turn Off Camera" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagar cámara"
+          }
+        }
+      }
+    },
     "Turn On" : {
       "localizations" : {
         "es" : {
@@ -5888,6 +6158,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activa las funciones que quieras en Configuración."
+          }
+        }
+      }
+    },
+    "Turns on the camera until you close the island" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enciende la cámara hasta que cierres la isla"
           }
         }
       }
@@ -6022,6 +6302,36 @@
         }
       }
     },
+    "Update to Tahiti %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizar a Tahití %@"
+          }
+        }
+      }
+    },
+    "Update to Tahiti %@…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizar a Tahití %@…"
+          }
+        }
+      }
+    },
+    "Updates" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizaciones"
+          }
+        }
+      }
+    },
     "Upload" : {
       "localizations" : {
         "es" : {
@@ -6048,6 +6358,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usa los controles de %@ para cambiar su volumen."
+          }
+        }
+      }
+    },
+    "Use the display’s own controls" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa los controles de la pantalla"
           }
         }
       }
@@ -6182,6 +6502,16 @@
         }
       }
     },
+    "When off, the island opens on the last tab you used." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si lo desactivas, la isla se abre en la última pestaña que usaste."
+          }
+        }
+      }
+    },
     "When Tahiti opens" : {
       "localizations" : {
         "es" : {
@@ -6269,6 +6599,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ancha"
+          }
+        }
+      }
+    },
+    "Wide Widget" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widget ancho"
+          }
+        }
+      }
+    },
+    "Widgets" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgets"
+          }
+        }
+      }
+    },
+    "Widgets of the features you use most, in the sizes you like." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgets de las funciones que más usas, en los tamaños que prefieras."
           }
         }
       }
@@ -6403,6 +6763,16 @@
         }
       }
     },
+    "You can also right-click any widget to change its size or remove it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También puedes hacer clic derecho en un widget para cambiar su tamaño o quitarlo."
+          }
+        }
+      }
+    },
     "You don’t have any shortcuts yet." : {
       "localizations" : {
         "es" : {
@@ -6419,6 +6789,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus eventos, recordatorios y videollamadas."
+          }
+        }
+      }
+    },
+    "Your Home is empty" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu Inicio está vacío"
           }
         }
       }

@@ -32,7 +32,8 @@ public final class SystemMonitorModule: IslandModule {
     @ObservationIgnored private let sampler: any SystemSampling
     @ObservationIgnored private let interval: (open: Duration, closed: Duration)
     @ObservationIgnored private var isActive = false
-    @ObservationIgnored private var isVisible = false
+    /// Views on screen, and whether each one lists the apps.
+    @ObservationIgnored private var visibleViews: [UUID: Bool] = [:]
     @ObservationIgnored private var sampling: Task<Void, Never>?
 
     public convenience init(context: ModuleContext) {
@@ -80,27 +81,39 @@ public final class SystemMonitorModule: IslandModule {
         memoryHistory = []
     }
 
+    public var contentHeight: CGFloat {
+        228
+    }
+
+    public var widgetSizes: [WidgetSize] { [.medium, .small, .tall, .large] }
+
+    public func makeWidget(_ size: WidgetSize) -> AnyView {
+        AnyView(SystemWidget(module: self, size: size))
+    }
+
     public func makeContentView() -> AnyView { AnyView(SystemMonitorView(module: self)) }
 
     public func makeSettingsView() -> AnyView? { AnyView(SystemMonitorSettingsView(module: self)) }
 
-    func setVisible(_ isVisible: Bool) {
-        guard isVisible != self.isVisible else { return }
-        self.isVisible = isVisible
-        updateSampling()
+    func setVisible(_ isVisible: Bool, id: UUID, includingApps: Bool) {
+        let old = visibleViews
+        visibleViews[id] = isVisible ? includingApps : nil
+        if visibleViews != old { updateSampling() }
     }
 
     /// Nothing is measured while nobody can see it.
     private func updateSampling() {
         sampling?.cancel()
         sampling = nil
+        let isVisible = !visibleViews.isEmpty
+        let includesApps = visibleViews.values.contains(true)
         guard isActive, isVisible || settings.showsWhenClosed else { return }
         let pause = isVisible ? interval.open : interval.closed
-        sampling = Task { [weak self, sampler, isVisible] in
+        sampling = Task { [weak self, sampler] in
             // The first sample only gives the later ones something to compare with.
             var wait = min(pause, .milliseconds(500))
             while !Task.isCancelled {
-                let reading = await sampler.sample(includingApps: isVisible)
+                let reading = await sampler.sample(includingApps: includesApps)
                 guard !Task.isCancelled else { return }
                 self?.show(reading)
                 try? await Task.sleep(for: wait)

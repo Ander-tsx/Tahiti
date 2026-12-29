@@ -1,4 +1,6 @@
 const paths = {
+  home: '<path d="M3.5 11.2 12 4l8.5 7.2M5.8 9.6V19a1.5 1.5 0 0 0 1.5 1.5h9.4a1.5 1.5 0 0 0 1.5-1.5V9.6M10 20.2v-5.4h4v5.4"/>',
+  pencil: '<path d="M4.5 19.5 5.6 15 16.2 4.4a2 2 0 0 1 2.9 0l.5.5a2 2 0 0 1 0 2.9L9 18.4z"/>',
   media: '<circle cx="12" cy="12" r="9"/><path d="M10 8.6v6.8l5.6-3.4z" fill="currentColor"/>',
   clipboard: '<rect x="5" y="4.5" width="14" height="16.5" rx="3"/><path d="M9 4.5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5H9zM9 11h6M9 15h4"/>',
   converter: '<path d="M19.5 10A7.8 7.8 0 0 0 5.6 7.6M4.5 14a7.8 7.8 0 0 0 13.9 2.4M5.4 3.6v4.2h4.2M18.6 20.4v-4.2h-4.2"/>',

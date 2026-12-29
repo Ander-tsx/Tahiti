@@ -8,7 +8,8 @@
 Tahití vive en el borde superior de la pantalla, alrededor del notch o como una pastilla en las Mac que no lo tienen.
 Coloca el puntero sobre ella, haz clic o presiona <kbd>⌃</kbd><kbd>⌥</kbd><kbd>Espacio</kbd> y se abre con las
 funciones que elijas: Ahora suena (con letra opcional), Portapapeles, Acciones, Sin reposo, Controles, Enfoque, Agenda,
-Espejo, Avisos, Teleprompter, Conversor de archivos, Sistema y Notas. Activa solo las que uses y ordénalas a tu gusto.
+Espejo, Avisos, Teleprompter, Conversor de archivos, Sistema y Notas. Activa solo las que uses y ordénalas a tu gusto. La pestaña
+Inicio reúne widgets de las que más usas, en el tamaño y el orden que prefieras.
 
 Es una app nativa para macOS 14 o posterior, con Apple silicon o Intel, en español e inglés.
 
@@ -25,11 +26,15 @@ Es una app nativa para macOS 14 o posterior, con Apple silicon o Intel, en espa�
      hasta Seguridad y haz clic en **Abrir de todos modos**.
    - **macOS 14:** haz Control-clic en Tahiti en Aplicaciones, elige **Abrir** y haz clic otra vez en **Abrir**.
 
+Si se lo permites, Tahití te avisa en la isla cuando hay una versión nueva y la instala por ti. Como la app no está
+certificada por Apple, macOS puede volver a pedirte permisos, como el del calendario, después de actualizar.
+
 ## Privacidad
 
-Tahití no tiene cuentas, analíticas ni telemetría, y no hace solicitudes de red a menos que actives
-la letra de las canciones, que viene desactivada: mientras está activa, envía el título, artista, álbum y duración de cada
-canción a [LRCLIB](https://lrclib.net) para encontrarla. Pide cada permiso cuando usas la
+Tahití no tiene cuentas, analíticas ni telemetría, y no hace solicitudes de red que no hayas aceptado. Si lo permites,
+busca versiones nuevas en GitHub una vez al día, sin enviar nada sobre ti ni tu Mac. La letra de las canciones viene
+desactivada: mientras está activa, envía el título, artista, álbum y duración de cada canción a
+[LRCLIB](https://lrclib.net) para encontrarla. Pide cada permiso cuando usas la
 función que lo necesita, nunca al abrirse. El historial del portapapeles se guarda sin encriptar en tu carpeta de usuario y
 fuera de los respaldos; también puedes conservarlo solo en la memoria.
 

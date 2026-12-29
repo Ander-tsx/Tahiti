@@ -73,6 +73,12 @@ public final class KeepAwakeModule: IslandModule {
         controller.deactivate()
     }
 
+    public var widgetSizes: [WidgetSize] { [.small, .medium, .tall] }
+
+    public func makeWidget(_ size: WidgetSize) -> AnyView {
+        AnyView(AwakeWidget(controller: controller, size: size))
+    }
+
     public func makeContentView() -> AnyView {
         AnyView(AwakeContentView(module: self))
     }

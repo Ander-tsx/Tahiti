@@ -18,7 +18,7 @@ final class WelcomeModel {
         let registry = settings.registry
         if isFirstRun {
             interests = Interest.suggested
-            let all = Set(registry.modules.map(\.descriptor.id))
+            let all = Set(registry.features.map(\.descriptor.id))
             registry.setEnabled(false, ids: all.subtracting(Self.features(of: interests)))
         } else {
             interests = Set(Interest.allCases.filter { interest in
@@ -27,7 +27,9 @@ final class WelcomeModel {
         }
     }
 
-    var canContinue: Bool { step == .greeting || !registry.enabled.isEmpty }
+    var canContinue: Bool {
+        step == .greeting || registry.features.contains { registry.isEnabled($0.descriptor.id) }
+    }
 
     func toggle(_ interest: Interest) {
         if interests.remove(interest) != nil {

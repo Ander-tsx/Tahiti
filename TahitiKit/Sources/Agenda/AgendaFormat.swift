@@ -24,6 +24,10 @@ enum AgendaFormat {
         date.formatted(style(calendar: calendar, locale: locale).weekday(.wide).day().month(.wide))
     }
 
+    static func weekday(_ date: Date, isWide: Bool, calendar: Calendar, locale: Locale) -> String {
+        date.formatted(style(calendar: calendar, locale: locale).weekday(isWide ? .wide : .abbreviated))
+    }
+
     static func month(_ date: Date, calendar: Calendar, locale: Locale) -> String {
         date.formatted(style(calendar: calendar, locale: locale).month(.wide).year())
     }

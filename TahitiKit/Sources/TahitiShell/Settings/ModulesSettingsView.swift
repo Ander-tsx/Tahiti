@@ -3,6 +3,7 @@ import TahitiCore
 
 struct ModulesSettingsView: View {
     let registry: ModuleRegistry
+    @Bindable var preferences: ShellPreferences
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -20,6 +21,11 @@ struct ModulesSettingsView: View {
             .scrollContentBackground(.hidden)
             .background(.quinary.opacity(0.6), in: .rect(cornerRadius: 10, style: .continuous))
             .clipShape(.rect(cornerRadius: 10, style: .continuous))
+            Stepper(value: $preferences.settings.tabLimit, in: ShellSettings.tabLimits) {
+                Text("Tabs in the island: \(preferences.settings.tabLimit)")
+                Text("The first ones on this list. The rest are under All Features.")
+            }
+            .padding(.horizontal, 4)
         }
         .padding(20)
     }

@@ -96,7 +96,7 @@ final class ShellSnapshots: XCTestCase {
         model.registry.setEnabled(false, id: "mirror")
         let settings = SettingsModel(
             registry: model.registry, preferences: ShellPreferences(store: makeStore()),
-            loginItem: LoginItem(service: FakeLoginItemService())
+            loginItem: LoginItem(service: FakeLoginItemService()), updater: FakeUpdater()
         )
         for dark in [false, true] {
             let suffix = dark ? "dark" : "light"
@@ -114,7 +114,11 @@ final class ShellSnapshots: XCTestCase {
                 let view = AppearanceSettingsView(preferences: settings.preferences, hasCameraHousing: theme == .notch)
                 try render(view, CGSize(width: 520, height: 640), "appearance-\(theme)")
             }
-            try render(ModulesSettingsView(registry: model.registry), page, "modules")
+            try render(
+                ModulesSettingsView(registry: model.registry, preferences: settings.preferences),
+                page,
+                "modules"
+            )
             try render(AboutView(), page, "about")
             for selection in [SettingsPage.modules, .module("mirror")] {
                 settings.page = selection
@@ -142,7 +146,7 @@ extension ShellSnapshots {
             let store = makeStore()
             let welcome = WelcomeModel(settings: SettingsModel(
                 registry: ModuleRegistry(modules: modules, store: store), preferences: ShellPreferences(store: store),
-                loginItem: LoginItem(service: FakeLoginItemService())
+                loginItem: LoginItem(service: FakeLoginItemService()), updater: FakeUpdater()
             ), isFirstRun: true)
             for step in WelcomeModel.Step.allCases {
                 let view = WelcomeView(model: welcome) {}

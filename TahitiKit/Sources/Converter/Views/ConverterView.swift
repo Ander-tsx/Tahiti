@@ -15,7 +15,7 @@ struct ConverterView: View {
             }
         }
         .padding(.vertical, 6)
-        .frame(width: IslandMetrics.contentSize.width, height: IslandMetrics.contentSize.height)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .dropDestination(for: URL.self) { urls, _ in
             let files = urls.filter(\.isFileURL)
             if !files.isEmpty { controller.receive(files) }

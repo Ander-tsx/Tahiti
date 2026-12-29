@@ -28,6 +28,7 @@ final class MirrorController {
 
     private(set) var status = Status.off
     private(set) var access: CameraAccess = .notDetermined
+    var isAuthorized: Bool { access == .authorized }
     private(set) var devices: [CameraDevice] = []
     private(set) var activeDeviceID: String?
 
@@ -56,6 +57,7 @@ final class MirrorController {
 
     func activate() {
         isActive = true
+        access = camera.access
         covers = []
         let workspace = NSWorkspace.shared.notificationCenter
         observe(
@@ -103,6 +105,7 @@ final class MirrorController {
         } else if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Camera") {
             open(url)
         }
+        access = camera.access
         update()
     }
 

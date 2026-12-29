@@ -20,6 +20,7 @@ final class SnapshotTests: XCTestCase {
         try snap(module, "awake-off")
         module.controller.start(.duration(2 * 3600))
         try snap(module, "awake-timed")
+        try snapshotWidgets(module, name: "awake")
         module.controller.start(.until(PlanStep.firstTime(after: Date())))
         try snap(module, "awake-until")
         module.controller.start(.whileRunning([.safari, .terminal]))

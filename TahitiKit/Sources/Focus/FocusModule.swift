@@ -35,6 +35,12 @@ public final class FocusModule: IslandModule {
 
     public func deactivate() { controller.deactivate() }
 
+    public var widgetSizes: [WidgetSize] { [.small, .medium, .tall] }
+
+    public func makeWidget(_ size: WidgetSize) -> AnyView {
+        AnyView(FocusWidget(controller: controller, size: size))
+    }
+
     public func makeContentView() -> AnyView { AnyView(FocusView(controller: controller)) }
 
     public func makeSettingsView() -> AnyView? { AnyView(FocusSettingsView(controller: controller)) }

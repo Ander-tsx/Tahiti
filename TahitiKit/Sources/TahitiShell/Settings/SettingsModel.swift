@@ -14,6 +14,7 @@ final class SettingsModel {
     let registry: ModuleRegistry
     let preferences: ShellPreferences
     let loginItem: LoginItem
+    let updater: any AppUpdater
     /// Opens the welcome guide again. Set by the shell.
     @ObservationIgnored var showWelcome: @MainActor () -> Void = {}
 
@@ -27,9 +28,10 @@ final class SettingsModel {
         }
     }
 
-    init(registry: ModuleRegistry, preferences: ShellPreferences, loginItem: LoginItem) {
+    init(registry: ModuleRegistry, preferences: ShellPreferences, loginItem: LoginItem, updater: any AppUpdater) {
         self.registry = registry
         self.preferences = preferences
         self.loginItem = loginItem
+        self.updater = updater
     }
 }

@@ -3,11 +3,15 @@ import TahitiUI
 
 struct TransportControls: View {
     let nowPlaying: NowPlaying
+    var scale: CGFloat = 1
+    var showsSkip = true
     let perform: (MediaCommand) -> Void
 
     var body: some View {
-        HStack(spacing: 18) {
-            button("Previous Track", symbol: "backward.fill", size: 17, control: .previous, command: .previous)
+        HStack(spacing: 18 * scale) {
+            if showsSkip {
+                button("Previous Track", symbol: "backward.fill", size: 17, control: .previous, command: .previous)
+            }
             button(
                 nowPlaying.isPlaying ? "Pause" : "Play",
                 symbol: nowPlaying.isPlaying ? "pause.fill" : "play.fill",
@@ -15,7 +19,9 @@ struct TransportControls: View {
                 control: .playPause,
                 command: .togglePlayPause
             )
-            button("Next Track", symbol: "forward.fill", size: 17, control: .next, command: .next)
+            if showsSkip {
+                button("Next Track", symbol: "forward.fill", size: 17, control: .next, command: .next)
+            }
         }
     }
 
@@ -30,10 +36,10 @@ struct TransportControls: View {
             perform(command)
         } label: {
             Image(systemName: symbol)
-                .font(.system(size: size, weight: .medium))
+                .font(.system(size: size * scale, weight: .medium))
                 .contentTransition(.symbolEffect(.replace))
         }
-        .buttonStyle(TransportButtonStyle())
+        .buttonStyle(TransportButtonStyle(side: 42 * scale))
         .disabled(!nowPlaying.controls.contains(control))
         .help(title)
         .accessibilityLabel(title)
@@ -41,20 +47,23 @@ struct TransportControls: View {
 }
 
 private struct TransportButtonStyle: ButtonStyle {
+    let side: CGFloat
+
     func makeBody(configuration: Configuration) -> some View {
-        TransportButtonBody(configuration: configuration)
+        TransportButtonBody(configuration: configuration, side: side)
     }
 }
 
 private struct TransportButtonBody: View {
     let configuration: ButtonStyleConfiguration
+    let side: CGFloat
     @State private var isHovered = false
     @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
         configuration.label
             .foregroundStyle(IslandPalette.primary)
-            .frame(width: 42, height: 42)
+            .frame(width: side, height: side)
             .background(isHovered && isEnabled ? IslandPalette.fill : .clear, in: .circle)
             .contentShape(.circle)
             .scaleEffect(configuration.isPressed ? 0.9 : 1)

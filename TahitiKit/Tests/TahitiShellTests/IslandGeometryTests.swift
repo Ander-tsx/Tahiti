@@ -42,7 +42,7 @@ final class IslandGeometryTests: XCTestCase {
 
     func testExpandedFitsContentAndWindow() {
         for geometry in [pill, notch] {
-            let layout = geometry.layout(for: .expanded)
+            let layout = geometry.layout(for: .expanded())
             XCTAssertGreaterThanOrEqual(layout.size.width - 2 * layout.flare, IslandMetrics.contentSize.width)
             XCTAssertGreaterThanOrEqual(
                 layout.size.height, geometry.contentTop + IslandMetrics.contentSize.height
@@ -50,6 +50,38 @@ final class IslandGeometryTests: XCTestCase {
             XCTAssertTrue(geometry.windowFrame.contains(geometry.frame(of: layout)))
             XCTAssertEqual(geometry.windowFrame.maxY, geometry.screen.frame.maxY)
         }
+    }
+
+    func testExpandedHeightFollowsTheContentWithinLimits() {
+        let small = IslandGeometry(screen: ScreenInfo(
+            id: 3, frame: CGRect(x: 0, y: 0, width: 800, height: 400), isBuiltIn: true, menuBarHeight: 24
+        ))
+        XCTAssertEqual(pill.contentHeight(150.2), 151)
+        XCTAssertEqual(pill.contentHeight(10), IslandMetrics.contentHeights.lowerBound)
+        XCTAssertEqual(pill.contentHeight(9000), IslandMetrics.contentHeights.upperBound)
+        XCTAssertLessThan(small.layout(for: .expanded(contentHeight: 9000)).size.height, 300)
+        let short = pill.layout(for: .expanded(contentHeight: 100)),
+            tall = pill.layout(for: .expanded(contentHeight: 300))
+        XCTAssertEqual(tall.size.height - short.size.height, 200)
+        XCTAssertEqual(tall.size.width, short.size.width)
+        XCTAssertTrue(pill.windowFrame.contains(pill.frame(of: tall)))
+    }
+
+    func testShrinkingUnderThePointerKeepsItInside() {
+        let tall = pill.layout(for: .expanded(contentHeight: 300)),
+            short = pill.layout(for: .expanded(contentHeight: 100))
+        let frame = pill.frame(of: tall)
+        let low = CGPoint(x: frame.midX, y: frame.minY + 20), high = CGPoint(x: frame.midX, y: frame.maxY - 60)
+        let away = CGPoint(x: frame.midX, y: frame.minY - 5)
+        var hold = PointerHold()
+        XCTAssertEqual(hold.zone(at: low, geometry: pill, layout: short), .outside)
+        hold.shrink(from: tall, to: short, geometry: pill, pointer: low)
+        XCTAssertEqual(hold.zone(at: low, geometry: pill, layout: short), .margin, "Clicks go to what is below")
+        XCTAssertEqual(hold.zone(at: high, geometry: pill, layout: short), .surface)
+        XCTAssertEqual(hold.zone(at: low, geometry: pill, layout: short), .outside, "Coming back ends the hold")
+        hold.shrink(from: tall, to: short, geometry: pill, pointer: low)
+        XCTAssertEqual(hold.zone(at: away, geometry: pill, layout: short), .outside)
+        XCTAssertEqual(hold.zone(at: low, geometry: pill, layout: short), .outside)
     }
 
     func testCaptionsHangBelowTheActivity() {
@@ -63,7 +95,7 @@ final class IslandGeometryTests: XCTestCase {
     }
 
     func testNotchedSurfacesTouchTheTopEdge() {
-        for mode in [IslandMode.idle, activity, .notice(contentWidth: 200), .expanded] {
+        for mode in [IslandMode.idle, activity, .notice(contentWidth: 200), .expanded()] {
             XCTAssertEqual(notch.layout(for: mode).topInset, 0)
         }
     }
@@ -80,7 +112,7 @@ final class IslandGeometryTests: XCTestCase {
         let geometry = IslandGeometry(screen: .plain, appearance: appearance)
         XCTAssertTrue(geometry.isAttached)
         XCTAssertFalse(geometry.hasCameraHousing)
-        for mode in [IslandMode.idle, activity, .notice(contentWidth: 200), .expanded] {
+        for mode in [IslandMode.idle, activity, .notice(contentWidth: 200), .expanded()] {
             let layout = geometry.layout(for: mode)
             XCTAssertEqual(geometry.frame(of: layout).maxY, 900)
             XCTAssertGreaterThanOrEqual(layout.size.width - 2 * layout.flare, 240)
@@ -96,8 +128,8 @@ final class IslandGeometryTests: XCTestCase {
             geometry.layout(for: .idle),
             IslandLayout(size: CGSize(width: 120, height: 36), topInset: 24, cornerRadius: 9)
         )
-        XCTAssertEqual(geometry.layout(for: .expanded).cornerRadius, 10)
-        XCTAssertTrue(geometry.windowFrame.contains(geometry.frame(of: geometry.layout(for: .expanded))))
+        XCTAssertEqual(geometry.layout(for: .expanded()).cornerRadius, 10)
+        XCTAssertTrue(geometry.windowFrame.contains(geometry.frame(of: geometry.layout(for: .expanded()))))
     }
 
     func testCameraHousingIgnoresThemeAndClosedSize() {
@@ -156,9 +188,9 @@ final class IslandHitTesterTests: XCTestCase {
 
     func testRoundedCornersLetClicksThrough() {
         let geometry = IslandGeometry(screen: .plain)
-        let frame = geometry.frame(of: geometry.layout(for: .expanded))
-        XCTAssertEqual(zone(.plain, .expanded, (frame.minX + 2, frame.minY + 2)), .outside)
-        XCTAssertEqual(zone(.plain, .expanded, (frame.midX, frame.minY + 2)), .surface)
+        let frame = geometry.frame(of: geometry.layout(for: .expanded()))
+        XCTAssertEqual(zone(.plain, .expanded(), (frame.minX + 2, frame.minY + 2)), .outside)
+        XCTAssertEqual(zone(.plain, .expanded(), (frame.midX, frame.minY + 2)), .surface)
     }
 
     func testNotchReachesTheVeryTop() {

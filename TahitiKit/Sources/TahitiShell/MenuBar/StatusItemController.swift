@@ -45,6 +45,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         }
         menu.addItem(.separator())
         menu.addItem(actions.settingsItem())
+        menu.addItem(actions.updateItem())
         menu.addItem(actions.aboutItem())
         menu.addItem(.separator())
         menu.addItem(actions.quitItem())

@@ -105,7 +105,7 @@ struct FocusView: View {
     private var controls: some View {
         HStack(spacing: 8) {
             Button(action: controller.toggle) {
-                Label(primaryTitle, systemImage: timer.endDate == nil ? "play.fill" : "pause.fill")
+                Label(timer.activity.actionTitle, systemImage: timer.endDate == nil ? "play.fill" : "pause.fill")
                     .frame(minWidth: 78)
             }
             .buttonStyle(IslandButtonStyle(isProminent: true))
@@ -124,13 +124,5 @@ struct FocusView: View {
                 .disabled(!controller.canReset)
         }
         .fixedSize()
-    }
-
-    private var primaryTitle: LocalizedStringKey {
-        switch timer.activity {
-        case .idle: "Start"
-        case .running: "Pause"
-        case .paused: "Resume"
-        }
     }
 }

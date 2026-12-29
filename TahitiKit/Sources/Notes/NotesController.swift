@@ -74,6 +74,18 @@ final class NotesController {
             .sorted { counts[$0] != counts[$1] ? counts[$0, default: 0] > counts[$1, default: 0] : $0 < $1 }
     }
 
+    /// Follows the text, and leaves room for a few notes of the list.
+    var contentHeight: CGFloat {
+        guard !notes.isEmpty else { return IslandMetrics.promptHeight }
+        let list = isListHidden ? 0 : NotesView.listWidth + IslandMetrics.spacing
+        // Margins of the text, the toolbar and the space around them.
+        let text = TextHeight.of(
+            selected?.text ?? "", width: IslandMetrics.contentSize.width - list - 22, fontSize: settings.fontSize
+        ) + 18 + 28 + 14
+        let rows = isListHidden ? 0 : 46 + (tags.isEmpty ? 0 : 26) + 40 * CGFloat(visibleNotes.count)
+        return max(IslandMetrics.contentSize.height, text, min(rows, 226))
+    }
+
     func activate() {
         isActive = true
         notes = store.load()
@@ -103,6 +115,18 @@ final class NotesController {
         guard id != selectedID else { return }
         discardEmptyNote()
         selectedID = id
+    }
+
+    /// Opens a note from Home.
+    func open(_ id: Note.ID) {
+        showAll()
+        select(id)
+        context.island.selectedModuleID = Self.moduleID
+    }
+
+    func openNewNote() {
+        context.island.selectedModuleID = Self.moduleID
+        addNote()
     }
 
     func edit(_ text: String) {

@@ -26,6 +26,16 @@ public final class NotesModule: IslandModule {
 
     public func deactivate() { controller.deactivate() }
 
+    public var contentHeight: CGFloat {
+        controller.contentHeight
+    }
+
+    public var widgetSizes: [WidgetSize] { [.medium, .small, .tall, .large] }
+
+    public func makeWidget(_ size: WidgetSize) -> AnyView {
+        AnyView(NotesWidget(controller: controller, size: size))
+    }
+
     public func makeContentView() -> AnyView { AnyView(NotesView(controller: controller)) }
 
     public func makeSettingsView() -> AnyView? { AnyView(NotesSettingsView(controller: controller)) }

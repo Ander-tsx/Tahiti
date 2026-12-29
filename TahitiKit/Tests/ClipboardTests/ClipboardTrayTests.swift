@@ -154,6 +154,8 @@ final class ClipboardTrayTests: XCTestCase {
         try await fill(harness)
         for item in harness.store.items { _ = await harness.module.artwork.thumbnail(for: item.id) }
         try render(harness, "clipboard-items")
+        try snapshotFitted(harness.module, name: "clipboard")
+        try snapshotWidgets(harness.module, name: "clipboard")
 
         let model = ClipboardTrayModel(store: harness.store)
         _ = model.handle(.next)

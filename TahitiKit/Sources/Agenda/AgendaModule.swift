@@ -35,6 +35,18 @@ public final class AgendaModule: IslandModule {
 
     public func deactivate() { controller.deactivate() }
 
+    public var contentHeight: CGFloat {
+        guard controller.eventAccess == .authorized else { return IslandMetrics.promptHeight }
+        let rows = controller.selectedItems.reduce(0) { $0 + ($1.isAllDay ? 30 : 42) }
+        return min(max(MonthView.height, 23 + CGFloat(rows)), 260)
+    }
+
+    public var widgetSizes: [WidgetSize] { [.medium, .small, .tall, .large] }
+
+    public func makeWidget(_ size: WidgetSize) -> AnyView {
+        AnyView(AgendaWidget(controller: controller, size: size))
+    }
+
     public func makeContentView() -> AnyView { AnyView(AgendaView(controller: controller)) }
 
     public func makeSettingsView() -> AnyView? { AnyView(AgendaSettingsView(controller: controller)) }

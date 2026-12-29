@@ -210,6 +210,8 @@ final class FocusModuleTests: XCTestCase {
         controller.toggle()
         now = .now
         try snapshot(module.makeContentView(), size: size, name: "focus-running")
+        try snapshotFitted(module, name: "focus")
+        try snapshotWidgets(module, name: "focus")
         let activity = try XCTUnwrap(module.liveActivity)
         let row = HStack { activity.leading; Spacer(); activity.trailing }.padding(8)
         try snapshot(row, size: CGSize(width: 260, height: 34), name: "focus-activity")

@@ -12,9 +12,11 @@ final class MediaSnapshotTests: XCTestCase {
     func testContentStates() throws {
         let module = makeModule()
         try render(module, name: "empty")
+        try snapshotFitted(module, name: "media-empty")
 
         try source.send(.playing(Sample.nowPlaying(artwork: Sample.artwork())))
         try render(module, name: "playing")
+        try snapshotWidgets(module, name: "media")
         try renderActivity(module, name: "activity-playing")
 
         var paused = try Sample.nowPlaying(
@@ -31,6 +33,7 @@ final class MediaSnapshotTests: XCTestCase {
 
         source.send(.playing(Sample.nowPlaying(duration: nil)))
         try render(module, name: "live-no-artwork")
+        try snapshotWidgets(module, name: "media-plain")
 
         source.send(.unavailable)
         try render(module, name: "unavailable")

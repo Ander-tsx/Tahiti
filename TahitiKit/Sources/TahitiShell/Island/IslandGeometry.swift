@@ -5,7 +5,7 @@ enum IslandMode: Equatable, Sendable {
     case idle
     case activity(leading: CGFloat, trailing: CGFloat, hasCaption: Bool = false)
     case notice(contentWidth: CGFloat)
-    case expanded
+    case expanded(contentHeight: CGFloat = IslandMetrics.contentSize.height)
 }
 
 /// Size and corners of the island surface, measured from the top centre of the display.
@@ -102,16 +102,25 @@ struct IslandGeometry: Equatable, Sendable {
 
     /// The window never resizes: it always has room for the largest surface and its shadow.
     var windowFrame: CGRect {
-        let expanded = layout(for: .expanded)
+        let expanded = largestLayout
         let width = expanded.size.width + 2 * Self.shadowMargin.width
         let height = expanded.topInset + expanded.size.height + Self.shadowMargin.height
         return CGRect(x: centerX - width / 2, y: screen.frame.maxY - height, width: width, height: height)
     }
 
-    private var expandedSize: CGSize {
+    var largestLayout: IslandLayout { layout(for: .expanded(contentHeight: .infinity)) }
+
+    /// The height a module gets, which small displays limit further.
+    func contentHeight(_ wanted: CGFloat) -> CGFloat {
+        let limits = IslandMetrics.contentHeights
+        let room = (screen.frame.height * 0.7 - contentTop - Self.contentPadding).rounded(.down)
+        return max(min(wanted.rounded(.up), limits.upperBound, room), limits.lowerBound)
+    }
+
+    private func expandedSize(_ wantedHeight: CGFloat) -> CGSize {
         CGSize(
             width: IslandMetrics.contentSize.width + 2 * Self.contentPadding,
-            height: contentTop + IslandMetrics.contentSize.height + Self.contentPadding
+            height: contentTop + contentHeight(wantedHeight) + Self.contentPadding
         )
     }
 
@@ -130,8 +139,8 @@ struct IslandGeometry: Equatable, Sendable {
         case let .notice(contentWidth):
             let width = max(noticeWidth(contentWidth), housing.width + 48)
             return noticeLayout(CGSize(width: width, height: housing.height + Self.noticeHeight))
-        case .expanded:
-            return flared(expandedSize, flare: 2 * notch.flare, cornerRadius: notch.panelRadius)
+        case let .expanded(height):
+            return flared(expandedSize(height), flare: 2 * notch.flare, cornerRadius: notch.panelRadius)
         }
     }
 
@@ -151,8 +160,8 @@ struct IslandGeometry: Equatable, Sendable {
             return noticeLayout(CGSize(
                 width: max(noticeWidth(contentWidth), notch.width), height: max(notch.height, Self.noticeHeight)
             ))
-        case .expanded:
-            return flared(expandedSize, flare: 2 * notch.flare, cornerRadius: notch.panelRadius)
+        case let .expanded(height):
+            return flared(expandedSize(height), flare: 2 * notch.flare, cornerRadius: notch.panelRadius)
         }
     }
 
@@ -179,8 +188,8 @@ struct IslandGeometry: Equatable, Sendable {
                 size: CGSize(width: max(noticeWidth(contentWidth), pill.width), height: Self.noticeHeight),
                 topInset: 4 + pill.offset, cornerRadius: Self.noticeHeight / 2 * pill.roundness
             )
-        case .expanded:
-            return IslandLayout(size: expandedSize, topInset: 6 + pill.offset, cornerRadius: pill.panelRadius)
+        case let .expanded(height):
+            return IslandLayout(size: expandedSize(height), topInset: 6 + pill.offset, cornerRadius: pill.panelRadius)
         }
     }
 

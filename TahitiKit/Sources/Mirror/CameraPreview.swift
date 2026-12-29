@@ -37,6 +37,8 @@ final class CameraPreviewView: NSView {
 
     override func layout() {
         super.layout()
+        // There is a single layer, which a newer preview may have taken.
+        guard previewLayer.superlayer === layer else { return }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         previewLayer.frame = bounds.insetBy(

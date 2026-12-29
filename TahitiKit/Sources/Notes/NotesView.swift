@@ -2,6 +2,8 @@ import SwiftUI
 import TahitiUI
 
 struct NotesView: View {
+    static let listWidth: CGFloat = 178
+
     let controller: NotesController
     @State private var actions = NoteEditorActions()
 
@@ -27,7 +29,7 @@ struct NotesView: View {
                 HStack(spacing: IslandMetrics.spacing) {
                     if !controller.isListHidden {
                         NoteSidebar(controller: controller)
-                            .frame(width: 178)
+                            .frame(width: Self.listWidth)
                             .transition(.opacity)
                     }
                     if let note = controller.selected { page(note) } else { Color.clear }
@@ -36,7 +38,7 @@ struct NotesView: View {
                 .padding(.bottom, 8)
             }
         }
-        .frame(width: IslandMetrics.contentSize.width, height: IslandMetrics.contentSize.height)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .dropDestination(for: String.self) { texts, _ in
             controller.addNote(texts.joined(separator: "\n"))
             return true
@@ -93,7 +95,16 @@ private struct NoteSidebar: View {
             } else {
                 ScrollView(showsIndicators: false) {
                     LazyVStack(spacing: 2) {
-                        ForEach(notes) { NoteRow(controller: controller, note: $0) }
+                        ForEach(notes) { note in
+                            NoteRow(note: note, isSelected: note.id == controller.selectedID) {
+                                controller.select(note.id)
+                            }
+                            .contextMenu {
+                                Button(note.isPinned ? "Unpin" : "Pin") { controller.togglePin(note.id) }
+                                Button("Copy") { controller.copy(note) }
+                                Button("Delete") { controller.delete(note.id) }
+                            }
+                        }
                     }
                 }
             }
@@ -129,16 +140,14 @@ private struct NoteSidebar: View {
     }
 }
 
-private struct NoteRow: View {
-    let controller: NotesController
+struct NoteRow: View {
     let note: Note
+    let isSelected: Bool
+    let action: () -> Void
     @State private var isHovered = false
 
     var body: some View {
-        let isSelected = note.id == controller.selectedID
-        Button {
-            controller.select(note.id)
-        } label: {
+        Button(action: action) {
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 4) {
                     Text(note.title ?? String(localized: "New Note"))
@@ -167,11 +176,6 @@ private struct NoteRow: View {
         }
         .buttonStyle(.plain)
         .onHover { isHovered = $0 }
-        .contextMenu {
-            Button(note.isPinned ? "Unpin" : "Pin") { controller.togglePin(note.id) }
-            Button("Copy") { controller.copy(note) }
-            Button("Delete") { controller.delete(note.id) }
-        }
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 

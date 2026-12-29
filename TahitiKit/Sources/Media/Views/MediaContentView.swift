@@ -18,7 +18,7 @@ struct MediaContentView: View {
                 )
             }
         }
-        .frame(width: IslandMetrics.contentSize.width, height: IslandMetrics.contentSize.height)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private var unavailable: some View {

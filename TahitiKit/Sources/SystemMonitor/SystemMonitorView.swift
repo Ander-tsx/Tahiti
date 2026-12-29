@@ -5,34 +5,58 @@ import TahitiUI
 struct SystemMonitorView: View {
     let module: SystemMonitorModule
 
-    private var reading: SystemReading? { module.reading }
-
     var body: some View {
         HStack(spacing: IslandMetrics.spacing) {
             Grid(horizontalSpacing: 8, verticalSpacing: 8) {
                 GridRow {
-                    processorTile
-                    memoryTile
+                    tile(.processor)
+                    tile(.memory)
                 }
                 GridRow {
-                    networkTile
-                    storageTile
+                    tile(.network)
+                    tile(.storage)
                 }
                 GridRow {
-                    if let battery = reading?.battery {
-                        batteryTile(battery)
-                        heatTile
+                    if module.reading?.battery != nil {
+                        tile(.battery)
+                        tile(.heat)
                     } else {
-                        heatTile.gridCellColumns(2)
+                        tile(.heat).gridCellColumns(2)
                     }
                 }
             }
             AppList(module: module)
                 .frame(width: 214)
         }
-        .frame(width: IslandMetrics.contentSize.width, height: IslandMetrics.contentSize.height)
-        .onAppear { module.setVisible(true) }
-        .onDisappear { module.setVisible(false) }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onVisibilityChange { module.setVisible($1, id: $0, includingApps: true) }
+    }
+
+    private func tile(_ kind: SystemTile.Kind) -> some View {
+        SystemTile(module: module, kind: kind).islandCard()
+    }
+}
+
+/// One measurement, without a background.
+struct SystemTile: View {
+    enum Kind: Hashable {
+        case processor, memory, network, storage, battery, heat
+    }
+
+    let module: SystemMonitorModule
+    let kind: Kind
+
+    private var reading: SystemReading? { module.reading }
+
+    var body: some View {
+        switch kind {
+        case .processor: processorTile
+        case .memory: memoryTile
+        case .network: networkTile
+        case .storage: storageTile
+        case .battery: if let battery = reading?.battery { batteryTile(battery) }
+        case .heat: heatTile
+        }
     }
 
     private var processorTile: some View {
@@ -110,32 +134,45 @@ private struct MeterTile<Detail: View>: View {
     var tint = IslandPalette.accentTint
     let value: String
     @ViewBuilder let detail: Detail
+    @Environment(\.meterDensity) private var density
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
+        VStack(alignment: .leading, spacing: density == .iconsOnly ? 3 : 5) {
             HStack(spacing: 5) {
                 Image(systemName: symbolName)
                     .foregroundStyle(tint)
                     .frame(width: 14)
-                Text(title)
-                    .foregroundStyle(IslandPalette.secondary)
+                if density != .iconsOnly {
+                    Text(title).foregroundStyle(IslandPalette.secondary)
+                }
                 Spacer(minLength: 4)
                 Text(verbatim: value)
                     .monospacedDigit()
                     .fontWeight(.semibold)
                     .foregroundStyle(IslandPalette.primary)
             }
-            .font(.system(size: 11, weight: .medium))
+            .font(.system(size: density == .tight ? 10 : 11, weight: .medium))
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             detail
-                .frame(maxWidth: .infinity, minHeight: 15, maxHeight: 15, alignment: .leading)
+                .frame(maxWidth: .infinity, minHeight: height, maxHeight: height, alignment: .leading)
         }
-        .padding(.horizontal, 10)
+        .padding(.horizontal, density == .regular ? 10 : 7)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .islandCard()
+        .help(title)
         .accessibilityElement(children: .combine)
     }
+
+    private var height: CGFloat { density == .iconsOnly ? 13 : 15 }
+}
+
+/// How much room each measurement has.
+enum MeterDensity {
+    case regular, tight, iconsOnly
+}
+
+extension EnvironmentValues {
+    @Entry var meterDensity = MeterDensity.regular
 }
 
 private extension Text {

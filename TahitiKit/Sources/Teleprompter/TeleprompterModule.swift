@@ -26,6 +26,16 @@ public final class TeleprompterModule: IslandModule {
 
     public func deactivate() { controller.deactivate() }
 
+    public var contentHeight: CGFloat {
+        controller.contentHeight
+    }
+
+    public var widgetSizes: [WidgetSize] { [.medium, .small] }
+
+    public func makeWidget(_ size: WidgetSize) -> AnyView {
+        AnyView(TeleprompterWidget(controller: controller, size: size))
+    }
+
     public func makeContentView() -> AnyView { AnyView(TeleprompterView(controller: controller)) }
 
     public func makeSettingsView() -> AnyView? { AnyView(TeleprompterSettingsView(controller: controller)) }

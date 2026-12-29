@@ -22,6 +22,14 @@ final class QuickActionsSnapshotTests: XCTestCase {
         await store.refreshFiles()
         store.run(actions[8])
         try grid(store, "actions-grid")
+        let widgets = HStack(alignment: .top, spacing: 12) {
+            ForEach(WidgetSize.allCases, id: \.self) { size in
+                QuickActionsWidget(store: store, size: size)
+                    .frame(width: size.size.width, height: size.size.height)
+                    .islandCard()
+            }
+        }
+        try snapshot(widgets, size: CGSize(width: 870, height: 208), name: "widget-actions")
         store.deactivate()
         try settings(QuickActionsSettingsView(store: store), CGSize(width: 520, height: 760), "actions-settings")
 

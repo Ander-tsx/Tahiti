@@ -55,6 +55,22 @@ final class ConverterController {
 
     var formats: [FileFormat] { FileFormat.common(to: files, ffmpeg: ffmpeg) }
 
+    var contentHeight: CGFloat {
+        switch phase {
+        case .converting: return IslandMetrics.messageHeight
+        case .finished: return IslandMetrics.promptHeight
+        case .choosing:
+            guard !files.isEmpty else { return IslandMetrics.promptHeight }
+            // Rows, and the margins and buttons around them.
+            let list = 36 * CGFloat(files.count) + 52
+            let choices = 36 * CGFloat((formats.count + 3) / 4) + (message == nil ? 44 : 84)
+            return min(max(150, list, choices), 260)
+        }
+    }
+
+    /// Opens the converter from Home.
+    func show() { context.island.selectedModuleID = Self.moduleID }
+
     func activate() {
         try? FileManager.default.removeItem(at: workspace)
         Task { await findFFmpeg() }

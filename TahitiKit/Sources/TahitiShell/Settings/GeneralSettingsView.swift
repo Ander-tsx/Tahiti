@@ -67,6 +67,7 @@ struct GeneralSettingsView: View {
                 }
                 Toggle("Hide in full screen", isOn: $preferences.settings.hidesInFullScreen)
             }
+            Section("Updates") { UpdateSettings(updater: model.updater) }
             Section {
                 LabeledContent("Choose your features step by step") {
                     Button("Show Welcome Guide", action: model.showWelcome)
@@ -74,6 +75,33 @@ struct GeneralSettingsView: View {
             }
         }
         .formStyle(.grouped)
+    }
+}
+
+private struct UpdateSettings: View {
+    let updater: any AppUpdater
+
+    var body: some View {
+        Toggle("Check for updates automatically", isOn: Binding {
+            updater.checksAutomatically
+        } set: {
+            updater.checksAutomatically = $0
+        })
+        Toggle("Install them automatically", isOn: Binding {
+            updater.checksAutomatically && updater.installsAutomatically
+        } set: {
+            updater.installsAutomatically = $0
+        })
+        .disabled(!updater.checksAutomatically)
+        LabeledContent {
+            Button("Check Now", action: updater.check)
+        } label: {
+            if let version = updater.availableVersion {
+                Text("Tahiti \(version) is available")
+            } else {
+                Text("New versions come from GitHub")
+            }
+        }
     }
 }
 

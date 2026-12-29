@@ -27,56 +27,71 @@ struct AwakeStatusCard: View {
         .help(session == nil ? "Keep this Mac awake" : "Turn off")
     }
 
-    @ViewBuilder private var content: some View {
+    private var content: some View {
+        AwakeReadout(session: session) { progress, title, subtitle in
+            VStack(spacing: 10) {
+                AwakeDial(isOn: session != nil, progress: progress, side: 84)
+                VStack(spacing: 2) {
+                    title
+                        .font(.system(size: 17, weight: .semibold, design: .rounded))
+                        .foregroundStyle(IslandPalette.primary)
+                    subtitle
+                        .font(.system(size: 11))
+                        .foregroundStyle(IslandPalette.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
+            }
+            .padding(.horizontal, 10)
+        }
+    }
+}
+
+/// Describes a session in two texts and the part of it that is left, and keeps them up to date.
+struct AwakeReadout<Content: View>: View {
+    let session: AwakeSession?
+    @ViewBuilder let content: (_ progress: Double, _ title: Text, _ subtitle: Text) -> Content
+
+    var body: some View {
         if let session, let end = session.endDate {
             TimelineView(CountdownSchedule(end: end)) { timeline in
-                layout(
-                    progress: session.remainingFraction(at: timeline.date),
-                    title: Text(AwakeFormat.remaining(until: end, from: timeline.date)).monospacedDigit(),
-                    subtitle: Text("Awake until \(AwakeFormat.time(end))")
+                content(
+                    session.remainingFraction(at: timeline.date),
+                    Text(AwakeFormat.remaining(until: end, from: timeline.date)).monospacedDigit(),
+                    Text("Awake until \(AwakeFormat.time(end))")
                 )
             }
         } else if let session {
-            layout(progress: 1, title: Text("Awake"), subtitle: Text(session.plan.summary))
+            content(1, Text("Awake"), Text(session.plan.summary))
         } else {
-            layout(progress: 0, title: Text("Off"), subtitle: Text("Click to keep awake"))
+            content(0, Text("Off"), Text("Click to keep awake"))
         }
     }
+}
 
-    private func layout(progress: Double, title: Text, subtitle: Text) -> some View {
-        VStack(spacing: 10) {
-            dial(progress: progress)
-            VStack(spacing: 2) {
-                title
-                    .font(.system(size: 17, weight: .semibold, design: .rounded))
-                    .foregroundStyle(IslandPalette.primary)
-                subtitle
-                    .font(.system(size: 11))
-                    .foregroundStyle(IslandPalette.secondary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-            }
-        }
-        .padding(.horizontal, 10)
-    }
+struct AwakeDial: View {
+    let isOn: Bool
+    let progress: Double
+    let side: CGFloat
 
-    private func dial(progress: Double) -> some View {
+    var body: some View {
+        let lineWidth = max(side / 21, 2.5)
         ZStack {
             Circle()
-                .fill(session == nil ? IslandPalette.fill : IslandPalette.accent.opacity(0.18))
+                .fill(isOn ? IslandPalette.accent.opacity(0.18) : IslandPalette.fill)
             Circle()
-                .inset(by: 2)
-                .stroke(IslandPalette.hairline, lineWidth: 4)
+                .inset(by: lineWidth / 2)
+                .stroke(IslandPalette.hairline, lineWidth: lineWidth)
             Circle()
-                .inset(by: 2)
+                .inset(by: lineWidth / 2)
                 .trim(from: 0, to: progress)
-                .stroke(IslandPalette.accent, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                .stroke(IslandPalette.accent, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-            Image(systemName: session == nil ? "cup.and.saucer" : "cup.and.saucer.fill")
-                .font(.system(size: 28, weight: .medium))
-                .foregroundStyle(session == nil ? IslandPalette.secondary : IslandPalette.accentTint)
+            Image(systemName: isOn ? "cup.and.saucer.fill" : "cup.and.saucer")
+                .font(.system(size: side / 3, weight: .medium))
+                .foregroundStyle(isOn ? IslandPalette.accentTint : IslandPalette.secondary)
         }
-        .frame(width: 84, height: 84)
+        .frame(width: side, height: side)
         .accessibilityHidden(true)
     }
 }

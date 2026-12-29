@@ -2,6 +2,14 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>SUFeedURL</key>
+	<string>https://github.com/Ander-tsx/Tahiti/releases/latest/download/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>y5GAdf/C4li9aF0SBmLxYAOl2Lq+sK1cSEqihqVvxys=</string>
+	<key>SUVerifyUpdateBeforeExtraction</key>
+	<true/>
+	<key>SUAllowsPackageUpdates</key>
+	<false/>
 	<key>NSCameraUseContinuityCameraDeviceType</key>
 	<true/>
 	<key>NSCalendarsFullAccessUsageDescription</key>

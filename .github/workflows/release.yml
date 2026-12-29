@@ -19,11 +19,22 @@ jobs:
       - run: echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - run: scripts/check.sh
       - run: scripts/package-dmg.sh "${GITHUB_REF_NAME#v}" "$GITHUB_RUN_NUMBER"
+      - run: scripts/make-appcast.sh "${GITHUB_REF_NAME#v}"
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          flags=(--verify-tag --generate-notes --title "Tahiti ${GITHUB_REF_NAME#v}")
+          {
+            scripts/release-notes.sh "${GITHUB_REF_NAME#v}" en
+            printf '\n---\n\n'
+            scripts/release-notes.sh "${GITHUB_REF_NAME#v}" es
+            printf '\n---\n\n**Install:** open `Tahiti.dmg` and drag Tahiti to Applications. '
+            printf '[How to open it the first time](https://github.com/%s#install). ' "$GITHUB_REPOSITORY"
+            printf 'Requires macOS 14 or later, on Apple silicon or Intel.\n'
+          } > build/notes.md
+          flags=(--verify-tag --notes-file build/notes.md --title "Tahiti ${GITHUB_REF_NAME#v}")
           [[ "$GITHUB_REF_NAME" == *-* ]] && flags+=(--prerelease)
-          gh release create "$GITHUB_REF_NAME" build/Tahiti.dmg build/Tahiti.dmg.sha256 \
+          gh release create "$GITHUB_REF_NAME" build/Tahiti.dmg build/Tahiti.dmg.sha256 build/appcast.xml \
             --repo "$GITHUB_REPOSITORY" "${flags[@]}"

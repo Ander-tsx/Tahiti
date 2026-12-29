@@ -22,6 +22,7 @@ notch attached to the top edge, and adjust its size and corners.
 
 | Feature | What it does |
 | --- | --- |
+| **Home** | The first tab: widgets of the features you use most, in up to four sizes, arranged by you. |
 | **Now Playing** | Artwork, progress and playback controls for whatever is playing on your Mac. Optional lyrics that follow the song. |
 | **Clipboard** | A searchable history of text, links, colors, images and files. Pin items or drag them out. |
 | **Quick Actions** | Apps, files, websites, Shortcuts, shell commands and system actions, each with its own keyboard shortcut if you want one. |
@@ -57,11 +58,19 @@ Each release includes a checksum. To check the download, save `Tahiti.dmg.sha256
 cd ~/Downloads && shasum -a 256 -c Tahiti.dmg.sha256
 ```
 
+Tahiti tells you in the island when there is a new version, if you let it check, and installs it for you. Because the app
+is not notarized, macOS may ask again for permissions such as the calendar after an update.
+
 ## Privacy
 
-Tahiti has no account, analytics or telemetry, and makes no network requests unless you
-turn on lyrics. They are off by default. While they are on, the title, artist, album and length of each song are sent to
-[LRCLIB](https://lrclib.net), a free lyrics library, to find them.
+Tahiti has no account, analytics or telemetry, and makes no network requests you have not agreed to:
+
+- **Updates** come from this repository on GitHub. Tahiti asks before it starts looking for them once a day, and sends
+  nothing about you or your Mac.
+- **Lyrics** are off by default. While they are on, the title, artist, album and length of each song are sent to
+  [LRCLIB](https://lrclib.net), a free lyrics library, to find them.
+
+What stays on your Mac:
 
 - **Permissions** are requested when you use a feature that needs one, never at launch.
 - **Clipboard history** is saved unencrypted in your user folder and left out of backups. You can keep it only in memory,
@@ -81,6 +90,10 @@ open Tahiti.xcodeproj
 
 After changing text in the app, run `scripts/check-localization.sh --sync` and translate the new entries in
 `App/Localizable.xcstrings`.
+
+To release a version, describe it in `CHANGELOG.md` in both languages and push a tag such as `v1.2.0`. The release
+workflow builds the app, signs the update with the `SPARKLE_PRIVATE_KEY` secret and publishes it. Installed copies find it
+within a day.
 
 ## Project structure
 
@@ -102,6 +115,8 @@ To add a module:
 3. Add it to the list in `App/AppDelegate.swift`.
 
 ## Credits
+
+Updates use [Sparkle](https://sparkle-project.org), under the MIT license.
 
 Now Playing uses [mediaremote-adapter](https://github.com/ungive/mediaremote-adapter) by Jonas van den Berg and contributors, under the
 [BSD 3-Clause license](Vendor/mediaremote-adapter/LICENSE).

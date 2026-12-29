@@ -7,11 +7,11 @@ struct IslandSlider: View {
     let symbolName: String
     let value: Double
     var isDimmed = false
+    var height: CGFloat = 34
     let onChange: (Double) -> Void
 
     @State private var dragValue: Double?
     @State private var isHovered = false
-    private static let height: CGFloat = 34
 
     private var shown: Double { dragValue ?? value }
 
@@ -29,12 +29,12 @@ struct IslandSlider: View {
                         Rectangle().frame(width: proxy.size.width * shown)
                     }
             }
-            .clipShape(.rect(cornerRadius: 12, style: .continuous))
+            .clipShape(.rect(cornerRadius: min(height * 0.36, 12), style: .continuous))
             .contentShape(.rect)
             .gesture(drag(width: proxy.size.width))
             .overlay { ScrollReader { onChange((value + $0).clampedToUnit) } }
         }
-        .frame(height: Self.height)
+        .frame(height: height)
         .onHover { isHovered = $0 }
         .animation(IslandMotion.press, value: isHovered)
         .accessibilityElement()
@@ -53,7 +53,7 @@ struct IslandSlider: View {
         Image(systemName: symbolName)
             .font(.system(size: 14, weight: .semibold))
             .foregroundStyle(color)
-            .frame(width: 24, height: Self.height, alignment: .leading)
+            .frame(width: 24, height: height, alignment: .leading)
             .padding(.leading, 11)
             .frame(maxWidth: .infinity, alignment: .leading)
     }

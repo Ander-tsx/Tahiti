@@ -2,6 +2,8 @@ import SwiftUI
 import TahitiUI
 
 struct QuickActionTile: View {
+    static let height: CGFloat = 86
+
     let action: QuickAction
     let isRunning: Bool
     let isMissing: Bool
@@ -21,7 +23,7 @@ struct QuickActionTile: View {
         }
         .padding(.horizontal, 3)
         .frame(maxWidth: .infinity)
-        .frame(height: 86)
+        .frame(height: Self.height)
         .background(
             isHovered ? IslandPalette.fillHover : IslandPalette.fill,
             in: .rect(cornerRadius: IslandMetrics.cardRadius, style: .continuous)

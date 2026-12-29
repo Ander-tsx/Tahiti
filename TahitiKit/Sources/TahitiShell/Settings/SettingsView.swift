@@ -49,7 +49,7 @@ struct SettingsView: View {
         case .appearance:
             AppearanceSettingsView(preferences: model.preferences)
         case .modules:
-            ModulesSettingsView(registry: model.registry)
+            ModulesSettingsView(registry: model.registry, preferences: model.preferences)
         case let .module(id):
             ModuleSettingsPage(registry: model.registry, id: id)
                 .id(id)
@@ -120,7 +120,7 @@ private struct ModuleSettingsPage: View {
 
 extension ModuleRegistry {
     private static let tints: [Color] = [
-        .pink, .orange, .yellow, .teal, .blue, .indigo, .red, .purple, .green, .mint, .brown, .cyan, .orange,
+        .blue, .pink, .orange, .yellow, .teal, .blue, .indigo, .red, .purple, .green, .mint, .brown, .cyan, .orange,
     ]
 
     /// Follows the built-in order so that rearranging modules does not change their colors.

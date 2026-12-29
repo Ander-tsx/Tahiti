@@ -67,9 +67,14 @@ final class ControlsModuleTests: XCTestCase {
     func testVisibleSlidersNeedNoNotice() {
         let harness = Harness()
         harness.module.activate()
-        harness.context.island.expand(moduleID: "controls")
+        let tab = UUID(), widget = UUID()
+        harness.module.setVisible(tab, true)
+        harness.module.setVisible(widget, true)
+        harness.module.setVisible(tab, false)
+        harness.context.island.expand()
         harness.audio.setVolume(0.75)
         XCTAssertNil(harness.notice)
+        harness.module.setVisible(widget, false)
         harness.context.island.collapse()
         harness.audio.setVolume(0.25)
         XCTAssertNotNil(harness.notice)
@@ -152,6 +157,8 @@ final class ControlsModuleTests: XCTestCase {
         let harness = Harness()
         harness.module.activate()
         try snap(harness, "controls-full")
+        try snapshotFitted(harness.module, name: "controls")
+        try snapshotWidgets(harness.module, name: "controls")
         harness.model.setMuted(true)
         harness.display.brightness = nil
         harness.display.setBrightness(0.05)
@@ -164,6 +171,8 @@ final class ControlsModuleTests: XCTestCase {
         external.display.brightness = nil
         external.module.activate()
         try snap(external, "controls-no-volume")
+        try snapshotFitted(external.module, name: "controls-external")
+        try snapshotWidgets(external.module, name: "controls-external")
 
         let empty = Harness()
         empty.audio.devices = []

@@ -142,7 +142,7 @@ struct NowPlayingView: View {
                 startPoint: .top,
                 endPoint: .bottom
             )
-            .frame(height: IslandMetrics.contentSize.height)
+            .frame(height: module.contentHeight)
         }
         .frame(width: IslandMetrics.contentSize.width, alignment: .leading)
         .mask {
