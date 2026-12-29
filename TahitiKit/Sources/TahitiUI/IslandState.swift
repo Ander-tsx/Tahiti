@@ -5,18 +5,34 @@ import Observation
 public final class IslandState {
     public private(set) var isExpanded = false
     public var selectedModuleID: String?
-    /// Keeps the island open while the pointer is elsewhere, for example during a drag or text entry.
-    public var isPinned = false
+    /// Grows with every call to `expand`, so that asking again for an open island is noticed.
+    public private(set) var expansionCount = 0
+    /// Opens the settings page of a module, or the last visited page. Set by the shell.
+    @ObservationIgnored public var openSettings: @MainActor (_ moduleID: String?) -> Void = { _ in }
+    private var pinOwners: Set<String> = []
 
     public init() {}
 
+    /// Keeps the island open while the pointer is elsewhere, for example during a drag or text entry.
+    public var isPinned: Bool {
+        get { !pinOwners.isEmpty }
+        set { setPinned(newValue, by: "") }
+    }
+
+    /// Pins with different owners don't undo each other. Collapsing removes them all.
+    public func setPinned(_ isPinned: Bool, by owner: String) {
+        guard isPinned != pinOwners.contains(owner) else { return }
+        if isPinned { pinOwners.insert(owner) } else { pinOwners.remove(owner) }
+    }
+
     public func expand(moduleID: String? = nil) {
         if let moduleID { selectedModuleID = moduleID }
+        expansionCount += 1
         isExpanded = true
     }
 
     public func collapse() {
-        isPinned = false
+        pinOwners = []
         isExpanded = false
     }
 

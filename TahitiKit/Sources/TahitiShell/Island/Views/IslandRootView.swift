@@ -11,7 +11,7 @@ struct IslandRootView: View {
         ZStack(alignment: .top) {
             IslandSurface(model: model, mode: mode, layout: layout)
                 .id(reduceMotion ? mode.kind : nil)
-                .transition(.opacity)
+                .transition(.islandContent)
         }
         .padding(.top, layout.topInset)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -62,46 +62,35 @@ private struct IslandSurface: View {
 
     private var content: some View {
         ZStack(alignment: .top) {
-            switch mode {
-            case .idle:
-                Color.clear
-            case .activity:
-                if let featured = model.registry.featured {
-                    ActivityView(model: model, activity: featured.activity, layout: layout)
-                        .id(featured.module.descriptor.id)
-                        .transition(.islandContent)
-                }
-            case .notice:
-                if let notice = model.context.notices.current {
-                    NoticeView(notice: notice)
-                        .frame(width: layout.size.width - 2 * layout.flare)
-                        .padding(.top, layout.size.height - IslandGeometry.noticeHeight)
-                        .id(notice.replacementKey ?? notice.id.uuidString)
-                        .transition(.islandContent)
-                }
-            case .expanded:
+            if mode == .expanded {
                 ExpandedView(model: model)
+                    .transition(.islandContent)
+            } else {
+                closedContent
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel("Tahiti")
+                    .accessibilityHint("Opens the island")
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityAction(.default, model.clicked)
                     .transition(.islandContent)
             }
         }
-        .modifier(ClosedAccessibility(isClosed: mode != .expanded, open: model.clicked))
     }
-}
 
-private struct ClosedAccessibility: ViewModifier {
-    let isClosed: Bool
-    let open: () -> Void
-
-    func body(content: Content) -> some View {
-        if isClosed {
-            content
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel("Tahiti")
-                .accessibilityHint("Opens the island")
-                .accessibilityAddTraits(.isButton)
-                .accessibilityAction(.default, open)
-        } else {
-            content
+    private var closedContent: some View {
+        ZStack(alignment: .top) {
+            Color.clear
+            if case .activity = mode, let featured = model.registry.featured {
+                ActivityView(model: model, activity: featured.activity, layout: layout)
+                    .id(featured.module.descriptor.id)
+                    .transition(.islandContent)
+            } else if case .notice = mode, let notice = model.context.notices.current {
+                NoticeView(notice: notice)
+                    .frame(width: layout.size.width - 2 * layout.flare)
+                    .padding(.top, layout.size.height - IslandGeometry.noticeHeight)
+                    .id(notice.replacementKey ?? notice.id.uuidString)
+                    .transition(.islandContent)
+            }
         }
     }
 }

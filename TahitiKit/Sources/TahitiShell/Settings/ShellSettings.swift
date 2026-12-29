@@ -11,6 +11,10 @@ enum DisplayPreference: String, Codable, CaseIterable, Sendable {
 
 struct ShellSettings: Codable, Equatable, Sendable {
     static let hoverDelayRange = 0.0 ... 1.0
+    /// ⌃⌥Space changes the input source on Macs with several keyboard layouts, so there is an alternative.
+    static let suggestedShortcuts = [kVK_Space, kVK_ANSI_T].map {
+        KeyCombo(keyCode: UInt32($0), modifiers: UInt32(controlKey | optionKey))
+    }
 
     var openTrigger = OpenTrigger.hover
     var hoverDelay = 0.15
@@ -18,7 +22,7 @@ struct ShellSettings: Codable, Equatable, Sendable {
     var display = DisplayPreference.menuBar
     var hidesInFullScreen = true
     var showsMenuBarIcon = true
-    var shortcut: KeyCombo? = KeyCombo(keyCode: UInt32(kVK_Space), modifiers: UInt32(controlKey | optionKey))
+    var shortcut: KeyCombo? = suggestedShortcuts.first
 }
 
 extension ShellSettings {

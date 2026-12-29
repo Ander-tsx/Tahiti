@@ -53,7 +53,7 @@ struct GeneralSettingsView: View {
             } footer: {
                 if !model.isShortcutAvailable {
                     Label(
-                        "Another app already uses this shortcut. Choose a different one.",
+                        "This shortcut is already in use. Record a different one.",
                         systemImage: "exclamationmark.triangle.fill"
                     )
                     .foregroundStyle(.orange)

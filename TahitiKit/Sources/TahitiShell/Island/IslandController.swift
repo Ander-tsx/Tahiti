@@ -13,7 +13,7 @@ final class IslandController {
 
     struct Request: Equatable {
         var isExpanded: Bool
-        var moduleID: String?
+        var expansionCount: Int
     }
 
     let model: IslandModel
@@ -26,8 +26,11 @@ final class IslandController {
     private var visibility: Task<Void, Never>?
     private var isCoveredByFullScreen = false
     private var isMenuOpen = false
-    /// The change made by the pointer logic itself, as opposed to one asked for by a shortcut or a module.
-    private var ownRequest: Request?
+    /// Falls behind the island's own count when a shortcut, a menu or a module asks to open it.
+    private var handledExpansions = 0
+    private var dragTracking: Task<Void, Never>?
+    /// Kept because working out the layout asks every module for its activity, too much for each pointer event.
+    private var layout: IslandLayout?
     private var hasEscapeKey = false
     private var scrollMonitor: Any?
     private var cancellables: Set<AnyCancellable> = []
@@ -69,6 +72,7 @@ final class IslandController {
         scrollMonitor = nil
         delay?.cancel()
         visibility?.cancel()
+        dragTracking?.cancel()
         context.hotKeys.unregister(id: Self.escapeID)
         panel?.orderOut(nil)
         panel = nil
@@ -93,7 +97,7 @@ private extension IslandController {
                 NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
             }
             island.expand()
-            ownRequest = currentRequest
+            handledExpansions = island.expansionCount
         case .collapse: island.collapse()
         }
     }
@@ -111,10 +115,16 @@ private extension IslandController {
         switch event {
         case let .moved(isButtonDown, carriesItems):
             followPointerAcrossScreens()
-            trackPointer(mayEnter: !isButtonDown || carriesItems)
-        case let .clicked(window?):
-            if window === panel { send(.islandClicked) }
-        case .clicked(nil):
+            trackPointer(mayEnter: !isButtonDown || carriesItems, carriesItems: carriesItems)
+        case let .clicked(window?, isPrimary):
+            // Menus handle their own clicks.
+            if isMenuOpen { return }
+            if !isIslandWindow(window) {
+                send(.outsideClicked)
+            } else if isPrimary || interaction.isOpen {
+                send(.islandClicked)
+            }
+        case .clicked(nil, _):
             // Clicks on the strip above a floating island never reach it, but still mean the island.
             send(zoneUnderPointer != .outside && !interaction.isOpen ? .islandClicked : .outsideClicked)
         }
@@ -122,28 +132,52 @@ private extension IslandController {
 
     var zoneUnderPointer: IslandHitTester.Zone {
         guard panel?.isVisible == true else { return .outside }
-        return IslandHitTester(geometry: model.geometry, layout: model.layout).zone(at: NSEvent.mouseLocation)
+        return IslandHitTester(geometry: model.geometry, layout: layout ?? model.layout).zone(at: NSEvent.mouseLocation)
     }
 
-    func trackPointer(mayEnter: Bool = true) {
+    /// Popovers and sheets opened from the island belong to it.
+    func isIslandWindow(_ window: NSWindow) -> Bool {
+        sequence(first: window) { $0.parent ?? $0.sheetParent }.contains { $0 === panel }
+    }
+
+    func trackPointer(mayEnter: Bool = true, carriesItems: Bool = false) {
         let zone = zoneUnderPointer
         let ignoresPointer = zone != .surface
         if panel?.ignoresMouseEvents != ignoresPointer { panel?.ignoresMouseEvents = ignoresPointer }
         let isInside = zone != .outside
         guard isInside != interaction.isPointerInside, mayEnter || !isInside else { return }
         model.isHovered = isInside
-        send(isInside ? .pointerEntered : .pointerExited)
+        if isInside {
+            send(carriesItems ? .dragEntered : .pointerEntered)
+        } else {
+            send(.pointerExited)
+        }
+    }
+
+    /// Mouse monitors may stay silent during a drag that starts in the island, yet the window has to let go of the
+    /// pointer as soon as it leaves the surface so that the item can be dropped right next to it.
+    func followDrag() {
+        dragTracking?.cancel()
+        guard island.isPinned, NSEvent.pressedMouseButtons != 0 else { return }
+        dragTracking = Task { [weak self] in
+            while !Task.isCancelled, NSEvent.pressedMouseButtons != 0 {
+                self?.trackPointer()
+                try? await Task.sleep(for: .milliseconds(30))
+            }
+            if !Task.isCancelled { self?.trackPointer() }
+        }
     }
 
     /// Content shown just by hovering must not take the keyboard away from the app in use.
     var mayTakeKeyboard: Bool {
         // A request from outside the pointer logic expands the island slightly before the interaction learns of it.
-        island.isExpanded && (interaction.wasOpenedDeliberately || !interaction.isOpen)
+        island.isExpanded && (interaction.wasOpenedDeliberately || island.expansionCount != handledExpansions)
     }
 
     /// The panel is rarely key, so Escape is borrowed system-wide while a deliberately opened island is on screen.
     func updateEscapeKey() {
-        let needsKey = interaction.isOpen && interaction.wasOpenedDeliberately && panel?.isKeyWindow != true
+        let needsKey = interaction.isOpen && interaction.wasOpenedDeliberately && !isMenuOpen
+            && panel?.isKeyWindow != true
         guard needsKey != hasEscapeKey else { return }
         hasEscapeKey = needsKey
         if needsKey {
@@ -180,7 +214,7 @@ private extension IslandController {
 
 private extension IslandController {
     var currentRequest: Request {
-        Request(isExpanded: island.isExpanded, moduleID: island.selectedModuleID)
+        Request(isExpanded: island.isExpanded, expansionCount: island.expansionCount)
     }
 
     func observeState() {
@@ -193,11 +227,12 @@ private extension IslandController {
             island.isPinned
         } apply: { [weak self] _ in
             self?.holdChanged()
+            self?.followDrag()
         }
         observe { [model] in
             model.layout
-        } apply: { [weak self] _ in
-            self?.trackPointer()
+        } apply: { [weak self] in
+            self?.layoutChanged($0)
         }
         observe { [preferences] in
             preferences.settings
@@ -215,15 +250,20 @@ private extension IslandController {
     func requestChanged(_ request: Request?) {
         guard let request else { return }
         if request.isExpanded {
-            let isExternal = request != ownRequest && (!interaction.isOpen || !interaction.isPointerInside)
-            if isExternal { send(.openedExternally) }
+            if request.expansionCount != handledExpansions { send(.openedExternally) }
             updateVisibility()
         } else {
             if interaction.isOpen { send(.closedExternally) }
             panel?.releaseKeyboard()
             recheckFullScreenSoon()
         }
-        ownRequest = nil
+        handledExpansions = request.expansionCount
+    }
+
+    /// A notice growing under a resting pointer must not open the island; the next movement will.
+    func layoutChanged(_ layout: IslandLayout) {
+        self.layout = layout
+        trackPointer(mayEnter: island.isExpanded)
     }
 
     func holdChanged() {

@@ -1,6 +1,7 @@
 import SwiftUI
 import TahitiCore
 import TahitiUI
+import UniformTypeIdentifiers
 
 /// Tabs and settings. On notched displays they sit on both sides of the camera housing.
 struct IslandHeader: View {
@@ -74,6 +75,7 @@ private struct IslandTab: View {
     let selection: Namespace.ID
     let action: () -> Void
     @State private var isHovered = false
+    @State private var isDragTarget = false
 
     var body: some View {
         Button(action: action) {
@@ -96,6 +98,12 @@ private struct IslandTab: View {
         .buttonStyle(.plain)
         .onHover { isHovered = $0 }
         .animation(IslandMotion.press, value: isHovered)
+        // Resting a dragged item on a tab opens it, so that the item can be dropped on its content.
+        .onDrop(of: [.item, .data], isTargeted: $isDragTarget) { _ in false }
+        .task(id: isDragTarget) {
+            guard isDragTarget, await (try? Task.sleep(for: .milliseconds(350))) != nil else { return }
+            action()
+        }
         .help(Text(verbatim: descriptor.title))
         .accessibilityLabel(Text(verbatim: descriptor.title))
         .accessibilityAddTraits(isSelected ? .isSelected : [])

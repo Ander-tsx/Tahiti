@@ -28,6 +28,10 @@ final class MenuActions: NSObject {
         showSettings(.about)
     }
 
+    func showModuleSettings(_ id: String?) {
+        showSettings(id.map(SettingsPage.module))
+    }
+
     func settingsItem() -> NSMenuItem {
         item(String(localized: "Settings…"), #selector(openSettings), key: ",")
     }

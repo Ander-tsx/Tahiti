@@ -19,6 +19,7 @@ final class IslandPanel: NSPanel {
         isMovable = false
         isReleasedWhenClosed = false
         hidesOnDeactivate = false
+        canHide = false
         becomesKeyOnlyIfNeeded = true
         acceptsMouseMovedEvents = true
         ignoresMouseEvents = true
@@ -38,11 +39,13 @@ final class IslandPanel: NSPanel {
     /// AppKit would otherwise push the panel below the menu bar.
     override func constrainFrameRect(_ frameRect: NSRect, to _: NSScreen?) -> NSRect { frameRect }
 
+    /// AppKit picks a text field by itself whenever the panel comes to the front, so one is only accepted when the
+    /// panel can also become key. Otherwise the field would look focused, and hold the island open, without a keyboard.
     override func makeFirstResponder(_ responder: NSResponder?) -> Bool {
+        let isText = responder is NSText || responder is NSTextField
+        if isText, !isKeyWindow, !canBecomeKey { return false }
         let isAccepted = super.makeFirstResponder(responder)
-        if isAccepted, responder is NSText || responder is NSTextField, !isKeyWindow, canBecomeKey {
-            makeKey()
-        }
+        if isAccepted, isText, !isKeyWindow { makeKey() }
         return isAccepted
     }
 

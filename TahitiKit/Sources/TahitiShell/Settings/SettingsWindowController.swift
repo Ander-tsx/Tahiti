@@ -1,14 +1,17 @@
 import AppKit
 import SwiftUI
+import TahitiUI
 
 @MainActor
 final class SettingsWindowController: NSObject, NSWindowDelegate {
     private let model: SettingsModel
+    private let hotKeys: HotKeyCenter
     private var window: NSWindow?
     private var title: ObservationLoop<String>?
 
-    init(model: SettingsModel) {
+    init(model: SettingsModel, hotKeys: HotKeyCenter) {
         self.model = model
+        self.hotKeys = hotKeys
     }
 
     func show(_ page: SettingsPage?) {
@@ -25,12 +28,13 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
 
     func windowWillClose(_: Notification) {
         title?.cancel()
+        WindowPresenter.returnFocus(closing: window)
         window = nil
     }
 
     private func makeWindow() -> NSWindow {
         let window = WindowPresenter.makeWindow(
-            SettingsView(model: model),
+            SettingsView(model: model).environment(\.hotKeys, hotKeys),
             size: CGSize(width: 720, height: 560),
             styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
         )

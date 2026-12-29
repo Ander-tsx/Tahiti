@@ -13,14 +13,15 @@ extension AnyTransition {
     }
 }
 
+/// Settles just short of full opacity and size. At the exact values SwiftUI drops the layers behind these effects
+/// and moves its AppKit views, which makes a search field that already has the keyboard lose it. A blur does the same.
 private struct IslandContentTransition: Transition {
+    private static let settled = 0.9999
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content, phase: TransitionPhase) -> some View {
-        let isSettled = phase.isIdentity || reduceMotion
         content
-            .opacity(phase.isIdentity ? 1 : 0)
-            .scaleEffect(isSettled ? 1 : 0.92, anchor: .top)
-            .blur(radius: isSettled ? 0 : 5)
+            .opacity(phase.isIdentity ? Self.settled : 0)
+            .scaleEffect(phase.isIdentity || reduceMotion ? Self.settled : 0.92, anchor: .top)
     }
 }

@@ -23,4 +23,13 @@ enum WindowPresenter {
         window.makeKeyAndOrderFront(nil)
         window.orderFrontRegardless()
     }
+
+    /// Without a Dock icon, the app would stay active after its last window closes and keep the keyboard to itself.
+    /// Hiding hands focus back to the previous app; the island opts out of being hidden.
+    static func returnFocus(closing window: NSWindow?) {
+        let hasOtherWindows = NSApp.windows.contains {
+            $0 !== window && $0.styleMask.contains(.titled) && ($0.isVisible || $0.isMiniaturized)
+        }
+        if NSApp.isActive, !hasOtherWindows { NSApp.hide(nil) }
+    }
 }

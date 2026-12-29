@@ -6,6 +6,8 @@ struct IslandInteraction: Equatable {
 
     enum Event: Equatable {
         case pointerEntered, pointerExited
+        /// The pointer arrived carrying something to drop, which needs an open island even in click mode.
+        case dragEntered
         case delayElapsed
         case islandClicked, outsideClicked, escapePressed
         /// The island was opened, or asked to show another module, by a shortcut, a menu or a module.
@@ -32,7 +34,8 @@ struct IslandInteraction: Equatable {
 
     mutating func handle(_ event: Event) -> [Command] {
         switch event {
-        case .pointerEntered: pointerEntered()
+        case .pointerEntered: pointerEntered(opens: opensOnHover)
+        case .dragEntered: pointerEntered(opens: true)
         case .pointerExited: pointerExited()
         case .delayElapsed: delayElapsed()
         case .islandClicked: islandClicked()
@@ -43,11 +46,11 @@ struct IslandInteraction: Equatable {
         }
     }
 
-    private mutating func pointerEntered() -> [Command] {
+    private mutating func pointerEntered(opens: Bool) -> [Command] {
         isPointerInside = true
         awaitsPointer = false
         switch phase {
-        case .closed where opensOnHover:
+        case .closed where opens:
             phase = .opening
             return [.startOpenDelay]
         case .closing:
@@ -61,7 +64,9 @@ struct IslandInteraction: Equatable {
     private mutating func islandClicked() -> [Command] {
         guard isOpen else { return open(deliberately: true) + [.expand] }
         wasOpenedDeliberately = true
-        return []
+        guard phase == .closing else { return [] }
+        phase = .open
+        return [.cancelDelay]
     }
 
     private mutating func pointerExited() -> [Command] {

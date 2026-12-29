@@ -1,5 +1,6 @@
 import Observation
 import TahitiCore
+import TahitiUI
 
 @MainActor
 @Observable
@@ -21,9 +22,15 @@ final class ShellPreferences {
 
     @ObservationIgnored private let store: PreferencesStore
 
-    init(store: PreferencesStore) {
+    init(store: PreferencesStore, isReserved: (KeyCombo) -> Bool = SystemHotKeys.contains) {
         self.store = store
-        settings = store.load(for: Key.settings) ?? ShellSettings()
         hasShownWelcome = store.load(for: Key.welcome) ?? false
+        if let saved = store.load(ShellSettings.self, for: Key.settings) {
+            settings = saved
+        } else {
+            settings = ShellSettings(shortcut: ShellSettings.suggestedShortcuts.first { !isReserved($0) })
+            // Saved at once so that later changes in System Settings don't move the user's shortcut.
+            store.save(settings, for: Key.settings)
+        }
     }
 }

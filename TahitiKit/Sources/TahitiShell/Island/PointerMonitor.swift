@@ -7,7 +7,7 @@ final class PointerMonitor {
         /// `carriesItems` is true during a drag and drop session, as opposed to moving a window or selecting text.
         case moved(isButtonDown: Bool, carriesItems: Bool)
         /// The window is nil when the click went to another app.
-        case clicked(NSWindow?)
+        case clicked(NSWindow?, isPrimary: Bool)
     }
 
     private let handler: (Event) -> Void
@@ -41,7 +41,7 @@ final class PointerMonitor {
         switch event.type {
         case .leftMouseDown, .rightMouseDown:
             dragCount = NSPasteboard(name: .drag).changeCount
-            handler(.clicked(isLocal ? event.window : nil))
+            handler(.clicked(isLocal ? event.window : nil, isPrimary: event.type == .leftMouseDown))
         case .leftMouseDragged:
             handler(.moved(isButtonDown: true, carriesItems: NSPasteboard(name: .drag).changeCount != dragCount))
         default:

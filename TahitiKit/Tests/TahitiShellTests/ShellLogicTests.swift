@@ -85,7 +85,7 @@ final class ModuleRegistryTests: XCTestCase {
 final class ShellPreferencesTests: XCTestCase {
     func testRoundTripIncludingClearedShortcut() {
         let store = makeStore()
-        let preferences = ShellPreferences(store: store)
+        let preferences = ShellPreferences(store: store) { _ in false }
         XCTAssertEqual(preferences.settings.shortcut?.displayString, "⌃⌥Space")
         preferences.settings.shortcut = nil
         preferences.settings.openTrigger = .click
@@ -94,6 +94,13 @@ final class ShellPreferencesTests: XCTestCase {
         XCTAssertNil(restored.settings.shortcut)
         XCTAssertEqual(restored.settings.openTrigger, .click)
         XCTAssertTrue(restored.hasShownWelcome)
+    }
+
+    func testFirstRunAvoidsShortcutsTheSystemUses() {
+        let store = makeStore()
+        let first = ShellPreferences(store: store) { $0.displayString == "⌃⌥Space" }
+        XCTAssertEqual(first.settings.shortcut?.displayString, "⌃⌥T")
+        XCTAssertEqual(ShellPreferences(store: store) { _ in true }.settings.shortcut, first.settings.shortcut)
     }
 
     func testUnknownAndMissingValuesUseDefaults() throws {

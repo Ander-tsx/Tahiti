@@ -29,6 +29,7 @@ final class WelcomeWindowController: NSObject, NSWindowDelegate {
     }
 
     func windowWillClose(_: Notification) {
+        WindowPresenter.returnFocus(closing: window)
         window = nil
     }
 }

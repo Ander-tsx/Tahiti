@@ -42,6 +42,13 @@ final class IslandInteractionTests: XCTestCase {
         XCTAssertEqual(send(.pointerExited), [.startCloseDelay])
     }
 
+    func testDraggedItemsOpenItInClickMode() {
+        interaction.opensOnHover = false
+        XCTAssertEqual(send(.dragEntered), [.startOpenDelay])
+        XCTAssertEqual(send(.delayElapsed), [.cancelDelay, .expand])
+        XCTAssertFalse(interaction.wasOpenedDeliberately)
+    }
+
     func testClickSkipsHoverDelay() {
         XCTAssertEqual(send(.pointerEntered, .islandClicked), [.cancelDelay, .expand])
     }
@@ -49,6 +56,11 @@ final class IslandInteractionTests: XCTestCase {
     func testClickInsideMakesHoveredIslandDeliberate() {
         XCTAssertEqual(send(.pointerEntered, .delayElapsed, .islandClicked), [])
         XCTAssertTrue(interaction.wasOpenedDeliberately)
+    }
+
+    func testClickDuringGraceStopsClosing() {
+        XCTAssertEqual(send(.pointerEntered, .delayElapsed, .pointerExited, .islandClicked), [.cancelDelay])
+        XCTAssertEqual(interaction.phase, .open)
     }
 
     func testShortcutKeepsItOpenUntilPointerVisits() {

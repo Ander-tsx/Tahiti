@@ -24,7 +24,7 @@ public final class ShellController {
         settingsModel = SettingsModel(
             registry: registry, preferences: preferences, loginItem: LoginItem(service: SystemLoginItemService())
         )
-        let settingsWindow = SettingsWindowController(model: settingsModel)
+        let settingsWindow = SettingsWindowController(model: settingsModel, hotKeys: context.hotKeys)
         self.settingsWindow = settingsWindow
         welcomeWindow = WelcomeWindowController(model: settingsModel)
         menuActions = MenuActions(island: context.island) { page in
@@ -34,6 +34,7 @@ public final class ShellController {
         island = IslandController(registry: registry, context: context, preferences: preferences)
         statusItem = StatusItemController(registry: registry, preferences: preferences, actions: menuActions)
         island.model.openSettings = { [menuActions] in menuActions.openSettings(nil) }
+        context.island.openSettings = { [weak menuActions] in menuActions?.showModuleSettings($0) }
     }
 
     public func start() {
