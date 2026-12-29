@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Tahiti: an island for your Mac</title>
-  <meta name="description" content="Music, clipboard, timers and controls at the top edge of your Mac, with or without a notch. Free and open source.">
+  <meta name="description" content="Music, clipboard, notes, file conversion and more at the top edge of your Mac, with or without a notch. Free and open source.">
   <meta name="theme-color" content="#0b3a63">
   <link rel="canonical" href="https://tahiti.kyloo.com.mx/">
   <meta property="og:type" content="website">
@@ -62,11 +62,19 @@
 
     <section class="scene" data-module="media">
       <h2 class="word" data-word><span lang="en">Play</span><span lang="es">Suena</span></h2>
-      <p class="caption"><span lang="en">Your music, one glance away.</span><span lang="es">Tu música, a un vistazo.</span></p>
+      <p class="caption"><span lang="en">Your music and its lyrics, one glance away.</span><span lang="es">Tu música y su letra, a un vistazo.</span></p>
     </section>
     <section class="scene" data-module="clipboard">
       <h2 class="word" data-word><span lang="en">Copy</span><span lang="es">Copia</span></h2>
       <p class="caption"><span lang="en">Everything you copied, still there.</span><span lang="es">Todo lo que copiaste sigue ahí.</span></p>
+    </section>
+    <section class="scene" data-module="converter">
+      <h2 class="word" data-word><span lang="en">Drop</span><span lang="es">Cambia</span></h2>
+      <p class="caption"><span lang="en">Drop a file. Drag it out in another format.</span><span lang="es">Suelta un archivo. Sácalo en otro formato.</span></p>
+    </section>
+    <section class="scene" data-module="notes">
+      <h2 class="word" data-word><span lang="en">Notes</span><span lang="es">Anota</span></h2>
+      <p class="caption"><span lang="en">Ideas and checklists, without leaving your work.</span><span lang="es">Ideas y listas, sin dejar lo que haces.</span></p>
     </section>
     <section class="scene" data-module="awake">
       <h2 class="word" data-word><span lang="en">Awake</span><span lang="es">Vela</span></h2>
@@ -75,6 +83,14 @@
     <section class="scene" data-module="focus">
       <h2 class="word" data-word><span lang="en">Focus</span><span lang="es">Calma</span></h2>
       <p class="caption"><span lang="en">Start the timer. Quiet the sea.</span><span lang="es">Inicia el reloj. Aquieta el mar.</span></p>
+    </section>
+    <section class="scene" data-module="teleprompter">
+      <h2 class="word" data-word><span lang="en">Speak</span><span lang="es">Habla</span></h2>
+      <p class="caption"><span lang="en">Read your script with your eyes on the camera.</span><span lang="es">Lee tu guion con los ojos en la cámara.</span></p>
+    </section>
+    <section class="scene" data-module="monitor">
+      <h2 class="word" data-word><span lang="en">Pulse</span><span lang="es">Pulso</span></h2>
+      <p class="caption"><span lang="en">See what keeps your Mac busy.</span><span lang="es">Mira en qué se ocupa tu Mac.</span></p>
     </section>
     <section class="scene" data-module="controls">
       <h2 class="word" data-word><span lang="en">Tune</span><span lang="es">Ajusta</span></h2>
@@ -104,7 +120,7 @@
   <footer>
     <div class="about">
       <p class="name"><img src="assets/icon.png" width="52" height="52" alt=""><span lang="en">Tahiti</span><span lang="es">Tahití</span></p>
-      <p><span lang="en">Music, clipboard, timers and controls at the top edge of your Mac, with or without a notch.</span><span lang="es">Música, portapapeles, temporizador y controles en lo alto de tu Mac, con notch o sin él.</span></p>
+      <p><span lang="en">Music, clipboard, notes, file conversion and more at the top edge of your Mac, with or without a notch.</span><span lang="es">Música, portapapeles, notas, conversor y más en lo alto de tu Mac, con notch o sin él.</span></p>
       <a class="maker" href="https://kyloo.com.mx"><span lang="en">A product by</span><span lang="es">Un producto de</span><svg class="kyloo" viewBox="0 0 214 75" role="img" aria-label="Kyloo"><path d="M5.64 1.9H15.69V31.2L41.67 1.9H54.03L32.04 26.14L55.36 60H43.49L25.32 33.61L15.69 44.23V60H5.64Z"/><path d="M58.98 66.39H66.79Q68.69 66.39 69.69 65.81Q70.69 65.23 71.35 63.65L73.01 59.17L55.91 18.17H66.04L77.58 47.47L88.12 18.17H98.16L79.57 66.72Q77.99 70.96 75.38 72.37Q72.76 73.78 68.61 73.78H58.98Z"/><path d="M102.9 1.9H112.53V60H102.9Z"/><g transform="translate(122 18) scale(.5455)"><path d="M38.5 77C59.763 77 77 59.763 77 38.5C77 17.237 59.763 0 38.5 0C17.237 0 0 17.237 0 38.5C0 59.763 17.237 77 38.5 77Z"/></g><g transform="translate(168 18) scale(.5455)"><path fill-rule="evenodd" clip-rule="evenodd" d="M38.5 77C59.763 77 77 59.763 77 38.5C77 17.237 59.763 0 38.5 0C17.237 0 0 17.237 0 38.5C0 59.763 17.237 77 38.5 77ZM38.5 66C53.6878 66 66 53.6878 66 38.5C66 23.3122 53.6878 11 38.5 11C23.3122 11 11 23.3122 11 38.5C11 53.6878 23.3122 66 38.5 66Z"/><path d="M64.0695 0H77L12.7647 77H0L64.0695 0Z"/></g></svg></a>
       <ul class="social">
         <li><a href="https://www.instagram.com/kyloo.com.mx/" aria-label="Kyloo, Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03zm0 3.678c-3.405 0-6.162 2.76-6.162 6.162 0 3.405 2.76 6.162 6.162 6.162 3.405 0 6.162-2.76 6.162-6.162 0-3.405-2.76-6.162-6.162-6.162zM12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm7.846-10.405c0 .795-.646 1.44-1.44 1.44-.795 0-1.44-.646-1.44-1.44 0-.794.646-1.439 1.44-1.439.793-.001 1.44.645 1.44 1.439z"/></svg></a></li>

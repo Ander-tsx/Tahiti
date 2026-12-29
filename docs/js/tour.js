@@ -37,6 +37,22 @@ const tours = {
     await wait(1100, signal);
     await pressControl("copy", String(state.clipboard.order.at(-1)), signal);
   },
+  async converter(signal) {
+    await wait(1100, signal);
+    await pressControl("convert", "PDF", signal);
+  },
+  async notes(signal) {
+    await wait(1100, signal);
+    if (!state.notes.done[state.notes.selected][1]) await pressControl("note-item", "1", signal);
+  },
+  async teleprompter(signal) {
+    await wait(900, signal);
+    if (!state.teleprompter.isRunning) await pressControl("teleprompter", "", signal);
+  },
+  async monitor(signal) {
+    await wait(1300, signal);
+    await pressControl("order", "processor", signal);
+  },
   async awake(signal) {
     await wait(1000, signal);
     if (!state.awake.mode) await pressControl("awake", "60", signal);

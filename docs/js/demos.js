@@ -14,6 +14,44 @@ const clips = [
   ["The meeting moved to Thursday at ten.", "La reunión pasó al jueves a las diez."],
 ];
 
+/** Lines written for this page. */
+const lyrics = [
+  ["The tide forgets my name", "La marea olvida mi nombre"],
+  ["and brings it back by morning", "y lo trae de vuelta al alba"],
+  ["Leave the lights along the shore", "Deja luces en la orilla"],
+  ["I am slowly coming home", "que despacio voy llegando"],
+];
+
+const formats = ["JPEG", "HEIC", "WebP", "PDF"];
+
+const notes = [
+  {
+    title: ["Trip to Tahiti", "Viaje a Tahití"], tag: ["#travel", "#viaje"],
+    items: [
+      ["Book the flight", "Reservar el vuelo"], ["Renew the passport", "Renovar el pasaporte"],
+      ["Find a place near the lagoon", "Buscar un lugar junto a la laguna"],
+    ],
+  },
+  {
+    title: ["Launch day", "Día del lanzamiento"], tag: ["#work", "#trabajo"],
+    items: [
+      ["Record the demo", "Grabar la demo"], ["Write the notes", "Escribir las notas"],
+      ["Tell everyone", "Contárselo a todos"],
+    ],
+  },
+];
+
+const script = [
+  "Good morning, and thank you for coming. Today I want to show you something small that changed how I work. It lives at the top of the screen, right where I am looking now, and it stays out of the way until I need it.",
+  "Buenos días y gracias por venir. Hoy quiero mostrarles algo pequeño que cambió mi forma de trabajar. Vive en lo alto de la pantalla, justo donde miro ahora, y no estorba hasta que la necesito.",
+];
+
+const apps = [
+  { name: ["Browser", "Navegador"], memory: 2.4, processor: 6 },
+  { name: ["Photo editor", "Editor de fotos"], memory: 1.7, processor: 31 },
+  { name: ["Music", "Música"], memory: 0.4, processor: 2 },
+];
+
 const durations = [
   { value: "always", minutes: 0, label: ["No limit", "Sin límite"] },
   { value: "30", minutes: 30, label: ["30 min", "30 min"] },
@@ -47,6 +85,8 @@ const slider = (name, symbol, label) => `
     <input type="range" min="0" max="100" value="${state.controls[name]}" data-slider="${name}"
       style="--value:${state.controls[name]}%"></label>`;
 
+const lyricAt = (seconds) => t(lyrics[Math.floor(seconds / 5) % lyrics.length]);
+
 function finish(id) {
   if (state.activity === id) state.activity = state.media.isPlaying ? "media" : null;
 }
@@ -73,6 +113,7 @@ export const demos = {
       const toggle = isPlaying ? t(["Pause", "Pausar"]) : t(["Play", "Reproducir"]);
       return `<div class="media">${art()}<div class="media-body">
         <p class="strong">${title}</p><p class="soft">${artist}</p>
+        <p class="lyric" data-live="lyric">${lyricAt(elapsed)}</p>
         <div class="progress"><span data-live="elapsed">${clock(elapsed)}</span>
           <span class="track"><i data-live="progress" style="width:${(elapsed / length) * 100}%"></i></span>
           <span>${clock(length)}</span></div>
@@ -84,6 +125,7 @@ export const demos = {
     },
     live: () => ({
       elapsed: clock(state.media.elapsed),
+      lyric: lyricAt(state.media.elapsed),
       progress: { width: `${(state.media.elapsed / tracks[state.media.track].length) * 100}%` },
     }),
     activity: () => [art(), `<span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`],
@@ -100,6 +142,68 @@ export const demos = {
           "The app never saves passwords marked as private.",
           "La app nunca guarda las contraseñas marcadas como privadas.",
         ])}</p>`;
+    },
+  },
+
+  converter: {
+    title: ["Converter", "Conversor"],
+    render() {
+      const { format } = state.converter;
+      const name = `${t(["Beach", "Playa"])}.${(format ?? "png").toLowerCase()}`;
+      const choices = formats.map((value) => button("convert", value, value, `aria-pressed="${format === value}"`));
+      return `<div class="converter"><p class="file ${format ? "is-done" : ""}">${icon("file")}<b>${name}</b></p>
+        <div><p class="strong">${format ? t(["Ready", "Listo"]) : t(["Convert to", "Convertir a"])}</p>
+          <p class="soft">${format
+            ? t(["In the app you drag it wherever you need it.", "En la app lo arrastras a donde lo necesites."])
+            : t(["Images, documents, audio and video.", "Imágenes, documentos, audio y video."])}</p>
+          <div class="choices">${choices.join("")}</div></div></div>`;
+    },
+  },
+
+  notes: {
+    title: ["Notes", "Notas"],
+    render() {
+      const { selected, done } = state.notes;
+      const list = notes.map(({ title, tag }, index) => button("note", index,
+        `<b>${t(title)}</b><span class="soft">${done[index].filter(Boolean).length}/${done[index].length} ${t(tag)}</span>`,
+        `aria-current="${index === selected}"`));
+      const items = notes[selected].items.map((item, index) => {
+        const isDone = done[selected][index];
+        return `<li>${button("note-item", index, `${icon(isDone ? "boxed" : "box")}<span>${t(item)}</span>`,
+          `role="checkbox" aria-checked="${isDone}"`)}</li>`;
+      });
+      return `<div class="notes"><div class="note-list">${list.join("")}</div>
+        <div class="note"><p class="strong">${t(notes[selected].title)} <span>${t(notes[selected].tag)}</span></p>
+          <ul>${items.join("")}</ul></div></div>`;
+    },
+  },
+
+  teleprompter: {
+    title: ["Teleprompter", "Teleprompter"],
+    render() {
+      const { isRunning } = state.teleprompter;
+      const label = isRunning ? t(["Pause", "Pausar"]) : t(["Start", "Iniciar"]);
+      return `<div class="teleprompter ${isRunning ? "is-running" : ""}"><div class="script"><p>${t(script)}</p></div>
+        <div class="row">${button("teleprompter", "", `${icon(isRunning ? "pause" : "play")}<span>${label}</span>`, `class="prominent"`)}
+          <p class="soft">${t(["You read it while looking at the camera.", "Lo lees mirando a la cámara."])}</p></div></div>`;
+    },
+  },
+
+  monitor: {
+    title: ["System", "Sistema"],
+    render() {
+      const { order } = state.monitor;
+      const tile = (symbol, label, value, share) => `<li>${icon(symbol)}<span>${t(label)}</span><b>${value}</b>
+        <i class="track"><i style="width:${share}%"></i></i></li>`;
+      const rows = [...apps].sort((a, b) => b[order] - a[order]).map((app) => `<li><span>${t(app.name)}</span>
+        <b>${order === "memory" ? `${app.memory} GB` : `${app.processor}%`}</b></li>`);
+      return `<div class="monitor"><ul class="gauges">
+          ${tile("monitor", ["Processor", "Procesador"], "24%", 24)}${tile("memory", ["Memory", "Memoria"], "6.1 GB", 76)}
+          ${tile("network", ["Network", "Red"], "2.3 MB/s", 38)}${tile("battery", ["Battery", "Batería"], "82%", 82)}</ul>
+        <div class="usage"><div class="choices two">
+          ${button("order", "memory", t(["Memory", "Memoria"]), `aria-pressed="${order === "memory"}"`)}
+          ${button("order", "processor", t(["Processor", "Procesador"]), `aria-pressed="${order === "processor"}"`)}</div>
+          <ul>${rows.join("")}</ul></div></div>`;
     },
   },
 
@@ -222,6 +326,14 @@ export const actions = {
     clipboard.order = [index, ...clipboard.order.filter((other) => other !== index)];
     clipboard.copied = index;
   }),
+  convert: (value) => update(({ converter }) => { converter.format = value; }),
+  note: (value) => update((current) => { current.notes.selected = Number(value); }),
+  "note-item": (value) => update((current) => {
+    const done = current.notes.done[current.notes.selected];
+    done[value] = !done[value];
+  }),
+  teleprompter: () => update(({ teleprompter }) => { teleprompter.isRunning = !teleprompter.isRunning; }),
+  order: (value) => update(({ monitor }) => { monitor.order = value; }),
   theme: () => update((current) => { current.isNight = !current.isNight; }),
   visit: () => window.open("https://github.com/Ander-tsx/Tahiti", "_blank", "noopener"),
   awake: (value) => update((current) => {

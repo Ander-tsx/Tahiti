@@ -1,6 +1,9 @@
 const listeners = new Set();
 
-export const modules = ["media", "clipboard", "actions", "awake", "controls", "focus", "agenda", "mirror", "alerts"];
+export const modules = [
+  "media", "clipboard", "converter", "notes", "actions", "awake", "controls", "focus", "agenda", "teleprompter", "mirror",
+  "monitor", "alerts",
+];
 
 export const state = {
   isNight: false,
@@ -9,6 +12,11 @@ export const state = {
   activity: "media",
   media: { isPlaying: true, track: 0, elapsed: 47 },
   clipboard: { order: [0, 1, 2], copied: null },
+  /** The format the sample file was converted to. */
+  converter: { format: null },
+  notes: { selected: 0, done: [[true, false, false], [true, true, false]] },
+  teleprompter: { isRunning: false },
+  monitor: { order: "memory" },
   awake: { mode: null, until: 0 },
   controls: { volume: 60, brightness: 100 },
   focus: { isRunning: false, left: 25 * 60 },

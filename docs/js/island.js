@@ -123,6 +123,8 @@ function renderTabs() {
     const isSelected = tab.dataset.tab === selected;
     tab.setAttribute("aria-selected", String(isSelected));
     tab.tabIndex = isSelected ? 0 : -1;
+    // On narrow screens the row scrolls.
+    if (isSelected) tabs.scrollTo({ left: tab.offsetLeft - tabs.clientWidth / 2 + 40, behavior: "smooth" });
   }
 }
 
