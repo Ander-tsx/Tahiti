@@ -62,7 +62,7 @@ You need Xcode 16 or later.
 
 ```sh
 scripts/install-tools.sh        # SwiftLint and SwiftFormat into ~/.local/bin
-scripts/check.sh                # format, lint, test and build
+scripts/check.sh                # format, lint, test, build and translations
 scripts/check-localization.sh   # every string has a Spanish translation
 open Tahiti.xcodeproj
 ```

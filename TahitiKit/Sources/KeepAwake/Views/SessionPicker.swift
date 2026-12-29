@@ -102,7 +102,7 @@ private struct DurationPicker: View {
 
     private func preset(_ plan: AwakeSession.Plan, @ViewBuilder label: () -> some View) -> some View {
         Button { start(plan) } label: {
-            label().frame(maxWidth: .infinity).fixedSize(horizontal: false, vertical: true)
+            label().lineLimit(1).minimumScaleFactor(0.8).padding(.horizontal, -6).frame(maxWidth: .infinity)
         }
         .buttonStyle(IslandButtonStyle(isProminent: current == plan))
         .accessibilityAddTraits(current == plan ? .isSelected : [])

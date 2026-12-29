@@ -72,7 +72,7 @@ struct AlertsContentView: View {
             title: "Sound output",
             symbolName: status.output?.symbolName ?? "speaker.slash.fill",
             tint: status.output == nil ? IslandPalette.secondary : IslandPalette.accent,
-            value: status.output?.name ?? String(localized: "None")
+            value: status.output?.name ?? String(localized: "No output")
         )
     }
 

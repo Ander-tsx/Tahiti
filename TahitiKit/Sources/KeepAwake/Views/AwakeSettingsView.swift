@@ -65,7 +65,7 @@ struct AwakeSettingsView: View {
             if module.settings.endsOnLowBattery {
                 Stepper(value: $module.settings.batteryThreshold, in: 5 ... 80, step: 5) {
                     LabeledContent("End below") {
-                        Text(verbatim: "\(module.settings.batteryThreshold)%").monospacedDigit()
+                        Text(module.settings.batteryThreshold, format: .percent).monospacedDigit()
                     }
                 }
             }

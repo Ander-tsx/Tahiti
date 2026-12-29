@@ -1,16 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%@ (not found)" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ (no se encuentra)"
-          }
-        }
-      }
-    },
     "%@ %@" : {
       "localizations" : {
         "en" : {
@@ -21,6 +11,16 @@
         }
       },
       "shouldTranslate" : false
+    },
+    "%@ (not found)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (no se encuentra)"
+          }
+        }
+      }
     },
     "%@ can’t be found. Choose it again in settings." : {
       "localizations" : {
@@ -106,6 +106,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se detuvo %@"
+          }
+        }
+      }
+    },
+    "%lld W adapter" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adaptador de %lld W"
           }
         }
       }
@@ -226,16 +236,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "%lld W adapter" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adaptador de %lld W"
           }
         }
       }
@@ -500,16 +500,6 @@
         }
       }
     },
-    "Allow it in System Settings…" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permitir en Configuración del Sistema…"
-          }
-        }
-      }
-    },
     "Allow Sleep" : {
       "localizations" : {
         "es" : {
@@ -556,6 +546,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En Privacidad y seguridad, permite que Tahiti pegue desde otras apps."
+          }
+        }
+      }
+    },
+    "Allow it in System Settings…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir en Configuración del Sistema…"
           }
         }
       }
@@ -832,6 +832,16 @@
         }
       }
     },
+    "Cancel" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
+          }
+        }
+      }
+    },
     "Can’t be found. Edit it to choose it again." : {
       "localizations" : {
         "es" : {
@@ -848,16 +858,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se encuentra %@"
-          }
-        }
-      }
-    },
-    "Cancel" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cancelar"
           }
         }
       }
@@ -1133,7 +1133,7 @@
         }
       }
     },
-    "Clipboard access is off" : {
+    "Clipboard Access Is Off" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1143,7 +1143,17 @@
         }
       }
     },
-    "Clipboard Access Is Off" : {
+    "Clipboard Is Paused" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portapapeles en pausa"
+          }
+        }
+      }
+    },
+    "Clipboard access is off" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1159,16 +1169,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se reparó el historial del portapapeles"
-          }
-        }
-      }
-    },
-    "Clipboard Is Paused" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Portapapeles en pausa"
           }
         }
       }
@@ -1504,16 +1504,6 @@
         }
       }
     },
-    "Empty the Trash?" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Vaciar el basurero?"
-          }
-        }
-      }
-    },
     "Empty Trash" : {
       "localizations" : {
         "es" : {
@@ -1524,6 +1514,16 @@
         }
       },
       "comment" : "Quick action. Its tile fits about 17 characters."
+    },
+    "Empty the Trash?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Vaciar el basurero?"
+          }
+        }
+      }
     },
     "End below" : {
       "localizations" : {
@@ -1605,7 +1605,7 @@
         }
       }
     },
-    "File or folder" : {
+    "File or Folder" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1615,7 +1615,7 @@
         }
       }
     },
-    "File or Folder" : {
+    "File or folder" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -1702,16 +1702,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El enfoque terminó en tu ausencia"
-          }
-        }
-      }
-    },
-    "focused today" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "de enfoque hoy"
           }
         }
       }
@@ -2248,7 +2238,7 @@
       },
       "comment" : "Right end of the slider for the delay before opening."
     },
-    "Long break" : {
+    "Long Break" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -2258,7 +2248,7 @@
         }
       }
     },
-    "Long Break" : {
+    "Long break" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -2278,46 +2268,6 @@
         }
       }
     },
-    "macOS didn’t apply the setting" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS no aplicó el ajuste"
-          }
-        }
-      }
-    },
-    "macOS is blocking clipboard access for Tahiti." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS bloquea el acceso de Tahiti al portapapeles."
-          }
-        }
-      }
-    },
-    "macOS is blocking clipboard access. Click to open System Settings." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS bloquea el acceso al portapapeles. Haz clic para abrir Configuración del Sistema."
-          }
-        }
-      }
-    },
-    "macOS refused the request. Try again." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS rechazó la solicitud. Intenta de nuevo."
-          }
-        }
-      }
-    },
     "Maximum size" : {
       "localizations" : {
         "es" : {
@@ -2328,22 +2278,22 @@
         }
       }
     },
-    "Media controls are unavailable" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los controles multimedia no están disponibles"
-          }
-        }
-      }
-    },
     "Media Controls Unavailable" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Controles multimedia no disponibles"
+          }
+        }
+      }
+    },
+    "Media controls are unavailable" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los controles multimedia no están disponibles"
           }
         }
       }
@@ -2538,6 +2488,16 @@
         }
       }
     },
+    "Next Track" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siguiente pista"
+          }
+        }
+      }
+    },
     "Next month" : {
       "localizations" : {
         "es" : {
@@ -2548,12 +2508,22 @@
         }
       }
     },
-    "Next Track" : {
+    "No Matches" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Siguiente pista"
+            "value" : "Sin resultados"
+          }
+        }
+      }
+    },
+    "No Quick Actions" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin acciones"
           }
         }
       }
@@ -2578,16 +2548,6 @@
         }
       }
     },
-    "No Matches" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin resultados"
-          }
-        }
-      }
-    },
     "No network connection" : {
       "localizations" : {
         "es" : {
@@ -2598,12 +2558,12 @@
         }
       }
     },
-    "No Quick Actions" : {
+    "No output" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sin acciones"
+            "value" : "Sin salida"
           }
         }
       }
@@ -2637,7 +2597,7 @@
           }
         }
       },
-      "comment" : "Shared by the opening delay, the timer sound and the sound output."
+      "comment" : "Shared by the opening delay and the timer sound."
     },
     "Not charging" : {
       "localizations" : {
@@ -2669,6 +2629,16 @@
         }
       }
     },
+    "Nothing Playing" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin reproducción"
+          }
+        }
+      }
+    },
     "Nothing here yet" : {
       "localizations" : {
         "es" : {
@@ -2685,16 +2655,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No tienes nada planeado para este día."
-          }
-        }
-      }
-    },
-    "Nothing Playing" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin reproducción"
           }
         }
       }
@@ -2810,36 +2770,6 @@
         }
       }
     },
-    "Open an app to choose it here" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abre una app para elegirla aquí"
-          }
-        }
-      }
-    },
-    "Open at login" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir al iniciar sesión"
-          }
-        }
-      }
-    },
-    "Open clipboard" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir el portapapeles"
-          }
-        }
-      }
-    },
     "Open Island" : {
       "localizations" : {
         "es" : {
@@ -2880,16 +2810,6 @@
         }
       }
     },
-    "Open or close the island" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir o cerrar la isla"
-          }
-        }
-      }
-    },
     "Open Settings" : {
       "localizations" : {
         "es" : {
@@ -2910,16 +2830,6 @@
         }
       }
     },
-    "Open source under the MIT License" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Código abierto con licencia MIT"
-          }
-        }
-      }
-    },
     "Open System Settings" : {
       "localizations" : {
         "es" : {
@@ -2936,6 +2846,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir Tahiti al iniciar sesión"
+          }
+        }
+      }
+    },
+    "Open an app to choose it here" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre una app para elegirla aquí"
+          }
+        }
+      }
+    },
+    "Open at login" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir al iniciar sesión"
+          }
+        }
+      }
+    },
+    "Open clipboard" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir el portapapeles"
+          }
+        }
+      }
+    },
+    "Open or close the island" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir o cerrar la isla"
+          }
+        }
+      }
+    },
+    "Open source under the MIT License" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código abierto con licencia MIT"
           }
         }
       }
@@ -3151,22 +3111,22 @@
         }
       }
     },
-    "Previous month" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mes anterior"
-          }
-        }
-      }
-    },
     "Previous Track" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pista anterior"
+          }
+        }
+      }
+    },
+    "Previous month" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mes anterior"
           }
         }
       }
@@ -3403,6 +3363,16 @@
         }
       }
     },
+    "SF Symbol name" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre del símbolo"
+          }
+        }
+      }
+    },
     "Save" : {
       "localizations" : {
         "es" : {
@@ -3535,16 +3505,6 @@
         }
       }
     },
-    "SF Symbol name" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nombre del símbolo"
-          }
-        }
-      }
-    },
     "Shell Command" : {
       "localizations" : {
         "es" : {
@@ -3555,7 +3515,7 @@
         }
       }
     },
-    "Short break" : {
+    "Short Break" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -3565,7 +3525,7 @@
         }
       }
     },
-    "Short Break" : {
+    "Short break" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -4270,6 +4230,16 @@
         }
       }
     },
+    "Turn On" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar"
+          }
+        }
+      }
+    },
     "Turn it on to show it in the island and change its settings." : {
       "localizations" : {
         "es" : {
@@ -4290,26 +4260,6 @@
         }
       }
     },
-    "Turn On" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activar"
-          }
-        }
-      }
-    },
-    "Turn on or off" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activar o desactivar"
-          }
-        }
-      }
-    },
     "Turn on Tahiti in Privacy & Security, Calendars." : {
       "localizations" : {
         "es" : {
@@ -4326,6 +4276,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Activa Tahiti en Privacidad y seguridad, Cámara."
+          }
+        }
+      }
+    },
+    "Turn on or off" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar o desactivar"
           }
         }
       }
@@ -4540,6 +4500,16 @@
         }
       }
     },
+    "When Tahiti opens" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando se abra Tahiti"
+          }
+        }
+      }
+    },
     "When a phase ends" : {
       "localizations" : {
         "es" : {
@@ -4586,16 +4556,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Si está desactivado, la pantalla puede apagarse mientras tu Mac sigue trabajando."
-          }
-        }
-      }
-    },
-    "When Tahiti opens" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuando se abra Tahiti"
           }
         }
       }
@@ -4737,6 +4697,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zoom"
+          }
+        }
+      }
+    },
+    "focused today" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "de enfoque hoy"
+          }
+        }
+      }
+    },
+    "macOS didn’t apply the setting" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS no aplicó el ajuste"
+          }
+        }
+      }
+    },
+    "macOS is blocking clipboard access for Tahiti." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS bloquea el acceso de Tahiti al portapapeles."
+          }
+        }
+      }
+    },
+    "macOS is blocking clipboard access. Click to open System Settings." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS bloquea el acceso al portapapeles. Haz clic para abrir Configuración del Sistema."
+          }
+        }
+      }
+    },
+    "macOS refused the request. Try again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS rechazó la solicitud. Intenta de nuevo."
           }
         }
       }
