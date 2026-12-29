@@ -11,13 +11,19 @@ public final class MirrorModule: IslandModule {
         title: String(localized: "Mirror"),
         symbolName: "web.camera.fill"
     )
-    @ObservationIgnored private let context: ModuleContext
+    @ObservationIgnored private let controller: MirrorController
 
-    public init(context: ModuleContext) {
-        self.context = context
+    public convenience init(context: ModuleContext) {
+        self.init(controller: MirrorController(context: context))
     }
 
-    public func makeContentView() -> AnyView {
-        AnyView(IslandEmptyState(symbolName: descriptor.symbolName, title: "Mirror", message: "Coming soon"))
+    init(controller: MirrorController) {
+        self.controller = controller
     }
+
+    public func activate() { controller.activate() }
+
+    public func deactivate() { controller.deactivate() }
+
+    public func makeContentView() -> AnyView { AnyView(MirrorView(controller: controller)) }
 }
