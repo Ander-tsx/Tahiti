@@ -4,7 +4,7 @@
 	classes = {};
 	objectVersion = 77;
 	objects = {
-		A10000000000000000000001 = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 1620; LastUpgradeCheck = 1620; }; buildConfigurationList = A10000000000000000000010; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base); mainGroup = A10000000000000000000002; minimizedProjectReferenceProxies = 1; packageReferences = (A10000000000000000000030); preferredProjectObjectVersion = 77; productRefGroup = A10000000000000000000003; projectDirPath = ""; projectRoot = ""; targets = (A10000000000000000000005); };
+		A10000000000000000000001 = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 1620; LastUpgradeCheck = 1620; }; buildConfigurationList = A10000000000000000000010; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, es, Base); mainGroup = A10000000000000000000002; minimizedProjectReferenceProxies = 1; packageReferences = (A10000000000000000000030); preferredProjectObjectVersion = 77; productRefGroup = A10000000000000000000003; projectDirPath = ""; projectRoot = ""; targets = (A10000000000000000000005); };
 		A10000000000000000000002 = {isa = PBXGroup; children = (A10000000000000000000004, A10000000000000000000003); sourceTree = "<group>"; };
 		A10000000000000000000003 = {isa = PBXGroup; children = (A10000000000000000000006); name = Products; sourceTree = "<group>"; };
 		A10000000000000000000004 = {isa = PBXFileSystemSynchronizedRootGroup; path = App; sourceTree = "<group>"; };
@@ -13,7 +13,7 @@
 		A10000000000000000000007 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 		A10000000000000000000008 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000032); runOnlyForDeploymentPostprocessing = 0; };
 		A10000000000000000000030 = {isa = XCLocalSwiftPackageReference; relativePath = TahitiKit; };
-		A10000000000000000000031 = {isa = XCSwiftPackageProductDependency; productName = TahitiCore; };
+		A10000000000000000000031 = {isa = XCSwiftPackageProductDependency; productName = TahitiKit; };
 		A10000000000000000000032 = {isa = PBXBuildFile; productRef = A10000000000000000000031; };
 		A10000000000000000000010 = {isa = XCConfigurationList; buildConfigurations = (A10000000000000000000011, A10000000000000000000012); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 		A10000000000000000000011 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {
@@ -41,6 +41,7 @@
 		}; };
 		A10000000000000000000020 = {isa = XCConfigurationList; buildConfigurations = (A10000000000000000000021, A10000000000000000000022); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 		A10000000000000000000021 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {
+			CODE_SIGN_ENTITLEMENTS = Config/Tahiti.entitlements;
 			CODE_SIGN_IDENTITY = "-";
 			CODE_SIGN_STYLE = Manual;
 			COMBINE_HIDPI_IMAGES = YES;
@@ -48,12 +49,16 @@
 			ENABLE_HARDENED_RUNTIME = YES;
 			GENERATE_INFOPLIST_FILE = YES;
 			INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+			INFOPLIST_FILE = Config/Info.plist;
 			INFOPLIST_KEY_LSUIElement = YES;
+			INFOPLIST_KEY_NSAppleEventsUsageDescription = "Tahiti runs the shortcuts and actions you configure.";
+			INFOPLIST_KEY_NSCameraUsageDescription = "Tahiti shows a live mirror from your camera. Nothing is recorded.";
 			MARKETING_VERSION = 0.1.0;
-			PRODUCT_BUNDLE_IDENTIFIER = "io.github.ander-tsx.Tahiti";
+			PRODUCT_BUNDLE_IDENTIFIER = "app.tahiti.mac";
 			PRODUCT_NAME = "$(TARGET_NAME)";
 		}; };
 		A10000000000000000000022 = {isa = XCBuildConfiguration; name = Release; buildSettings = {
+			CODE_SIGN_ENTITLEMENTS = Config/Tahiti.entitlements;
 			CODE_SIGN_IDENTITY = "-";
 			CODE_SIGN_STYLE = Manual;
 			COMBINE_HIDPI_IMAGES = YES;
@@ -61,9 +66,12 @@
 			ENABLE_HARDENED_RUNTIME = YES;
 			GENERATE_INFOPLIST_FILE = YES;
 			INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+			INFOPLIST_FILE = Config/Info.plist;
 			INFOPLIST_KEY_LSUIElement = YES;
+			INFOPLIST_KEY_NSAppleEventsUsageDescription = "Tahiti runs the shortcuts and actions you configure.";
+			INFOPLIST_KEY_NSCameraUsageDescription = "Tahiti shows a live mirror from your camera. Nothing is recorded.";
 			MARKETING_VERSION = 0.1.0;
-			PRODUCT_BUNDLE_IDENTIFIER = "io.github.ander-tsx.Tahiti";
+			PRODUCT_BUNDLE_IDENTIFIER = "app.tahiti.mac";
 			PRODUCT_NAME = "$(TARGET_NAME)";
 		}; };
 	};

@@ -1,0 +1,49 @@
+import Agenda
+import Alerts
+import AppKit
+import Clipboard
+import Controls
+import Focus
+import KeepAwake
+import Media
+import Mirror
+import QuickActions
+import TahitiCore
+import TahitiShell
+import TahitiUI
+
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    private lazy var shell = makeShell()
+
+    func applicationDidFinishLaunching(_: Notification) {
+        shell.start()
+    }
+
+    func applicationWillTerminate(_: Notification) {
+        shell.stop()
+    }
+
+    private func makeShell() -> ShellController {
+        let storage = URL.applicationSupportDirectory.appending(path: "Tahiti", directoryHint: .isDirectory)
+        try? FileManager.default.createDirectory(at: storage, withIntermediateDirectories: true)
+        let context = ModuleContext(
+            preferences: PreferencesStore(),
+            notices: NoticeCenter(),
+            hotKeys: HotKeyCenter(),
+            island: IslandState(),
+            storageDirectory: storage
+        )
+        return ShellController(context: context, modules: [
+            MediaModule(context: context),
+            ClipboardModule(context: context),
+            QuickActionsModule(context: context),
+            KeepAwakeModule(context: context),
+            ControlsModule(context: context),
+            FocusModule(context: context),
+            AgendaModule(context: context),
+            MirrorModule(context: context),
+            AlertsModule(context: context),
+        ])
+    }
+}
