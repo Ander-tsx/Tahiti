@@ -1,0 +1,15 @@
+included:
+  - App
+  - TahitiKit/Sources
+  - TahitiKit/Tests
+opt_in_rules:
+  - empty_count
+  - explicit_init
+  - first_where
+  - force_unwrapping
+  - implicit_return
+  - toggle_bool
+  - unused_import
+disabled_rules:
+  - trailing_comma
+line_length: 120
