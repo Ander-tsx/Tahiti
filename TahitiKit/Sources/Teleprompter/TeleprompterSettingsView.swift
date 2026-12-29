@@ -7,28 +7,14 @@ struct TeleprompterSettingsView: View {
     var body: some View {
         Form {
             Section {
-                LabeledContent {
-                    Slider(value: speed, in: speedRange, step: Double(TeleprompterSettings.speedStep)) {
-                        EmptyView()
-                    }
+                slider("Speed", value: speed, in: speedRange, step: Double(TeleprompterSettings.speedStep)) {
                     Text("\(controller.settings.speed) words per minute")
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
-                        .frame(width: 150, alignment: .trailing)
-                } label: {
-                    Text("Speed").fixedSize()
                 }
-                LabeledContent {
-                    Slider(
-                        value: $controller.settings.fontSize, in: TeleprompterSettings.fontSizes,
-                        step: TeleprompterSettings.fontStep
-                    ) { EmptyView() }
+                slider(
+                    "Text size", value: $controller.settings.fontSize, in: TeleprompterSettings.fontSizes,
+                    step: TeleprompterSettings.fontStep
+                ) {
                     Text(verbatim: "\(Int(controller.settings.fontSize)) pt")
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
-                        .frame(width: 150, alignment: .trailing)
-                } label: {
-                    Text("Text size").fixedSize()
                 }
             }
             Section {
@@ -57,6 +43,23 @@ struct TeleprompterSettingsView: View {
             }
         }
         .formStyle(.grouped)
+    }
+
+    private func slider(
+        _ title: LocalizedStringKey, value: Binding<Double>, in range: ClosedRange<Double>, step: Double,
+        @ViewBuilder reading: () -> some View
+    ) -> some View {
+        HStack {
+            Text(title)
+            Spacer()
+            Slider(value: value, in: range, step: step) { Text(title) }
+                .labelsHidden()
+                .frame(width: 170)
+            reading()
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+                .frame(width: 150, alignment: .trailing)
+        }
     }
 
     private var speedRange: ClosedRange<Double> {

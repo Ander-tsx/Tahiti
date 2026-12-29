@@ -40,11 +40,12 @@ final class SoundAndVideoTests: XCTestCase {
     }
 
     func testFormatsFromFFmpeg() async throws {
-        let found = await FFmpeg.find()
-        let ffmpeg = try XCTUnwrap(found == nil ? { throw XCTSkip("ffmpeg is not installed") }() : found)
+        guard let ffmpeg = await FFmpeg.find(),
+              ffmpeg.encoders.isSuperset(of: FileFormat.allCases.compactMap(\.encoder))
+        else { throw XCTSkip("ffmpeg is not installed, or lacks some encoder") }
         let samples = try Samples()
         let sound = try samples.sound()
-        for format in [FileFormat.mp3, .ogg, .opus] where ffmpeg.encoders.contains(format.encoder ?? "") {
+        for format in [FileFormat.mp3, .ogg, .opus] {
             let result = try await samples.convertOne(sound, to: format, ffmpeg: ffmpeg)
             let back = try await samples.convertOne(result, to: .wav, ffmpeg: format == .mp3 ? nil : ffmpeg)
             let file = try AVAudioFile(forReading: back)
