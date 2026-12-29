@@ -60,12 +60,14 @@ final class ModuleRegistry {
     }
 
     func setEnabled(_ isEnabled: Bool, id: String) {
-        guard isEnabled != self.isEnabled(id) else { return }
-        if isEnabled {
-            layout.disabledIDs.remove(id)
-        } else {
-            layout.disabledIDs.insert(id)
-        }
+        setEnabled(isEnabled, ids: [id])
+    }
+
+    func setEnabled(_ isEnabled: Bool, ids: Set<String>) {
+        let known = ids.intersection(modules.map(\.descriptor.id))
+        let disabled = isEnabled ? layout.disabledIDs.subtracting(known) : layout.disabledIDs.union(known)
+        guard disabled != layout.disabledIDs else { return }
+        layout.disabledIDs = disabled
         layoutChanged()
     }
 

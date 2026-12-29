@@ -15,24 +15,36 @@ struct Note: Codable, Identifiable, Equatable, Sendable {
 
     var isEmpty: Bool { text.allSatisfy(\.isWhitespace) }
 
-    /// The first line with words, without its list marker.
-    var title: String? { lines.first }
+    /// The first line with words, without its marks.
+    var title: String? { words.first }
 
     /// The line after the title.
-    var preview: String? { lines.dropFirst().first }
+    var preview: String? { words.dropFirst().first }
 
     /// Finished and total items, when the note has a checklist.
     var progress: (done: Int, total: Int)? {
-        let lines = text.split(whereSeparator: \.isNewline)
-        let done = lines.count { NoteList.marker(of: String($0)) == .done }
-        let total = done + lines.count { NoteList.marker(of: String($0)) == .open }
+        let markers = lines.compactMap(\.marker)
+        let done = markers.count { $0 == .done }
+        let total = done + markers.count { $0 == .open }
         return total > 0 ? (done, total) : nil
     }
 
-    private var lines: some Collection<String> {
-        text.split(whereSeparator: \.isNewline).lazy
-            .map { NoteList.content(of: String($0)).trimmingCharacters(in: .whitespaces) }
-            .filter { !$0.isEmpty }
+    var tags: [String] { NoteTag.names(in: text) }
+
+    var markdown: String { text.components(separatedBy: "\n").map { NoteLine($0).markdown }.joined(separator: "\n") }
+
+    /// A name for its file, without the characters that paths reserve.
+    var fileName: String {
+        let name = (title ?? "").components(separatedBy: CharacterSet(charactersIn: "/:\\")).joined(separator: "-")
+        return name.isEmpty ? String(localized: "Note") : String(name.prefix(80))
+    }
+
+    private var lines: some Collection<NoteLine> {
+        text.split(whereSeparator: \.isNewline).lazy.map { NoteLine(String($0)) }
+    }
+
+    private var words: some Collection<String> {
+        lines.map(\.plainContent).filter { !$0.isEmpty }
     }
 }
 

@@ -106,6 +106,8 @@ final class SystemMonitorTests: XCTestCase {
         let apps = ProcessTable.apps(from: processes, counters: second, previous: first)
         XCTAssertEqual(apps, [AppUsage(name: "A", path: "/Applications/A.app", processor: 0.5, memory: 11)])
         XCTAssertEqual(ProcessTable.owner(of: "/usr/bin/tool"), "/usr/bin/tool")
+        XCTAssertEqual(ProcessTable.name(of: "/share/claude/versions/2.1.358"), "claude")
+        XCTAssertEqual(ProcessTable.name(of: "/usr/bin/python3.12"), "python3.12")
     }
 
     func testReadsThisMac() async {

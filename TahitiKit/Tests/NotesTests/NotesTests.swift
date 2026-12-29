@@ -41,11 +41,51 @@ final class NoteListTests: XCTestCase {
     func testMakingAChecklistAndBack() {
         let text = "a\n• b\nc\n"
         let all = NSRange(location: 0, length: 7)
-        let list = apply(NoteList.toggleChecklist(in: text as NSString, selection: all), to: text)
+        let list = apply(NoteList.toggleList(.checklist, in: text as NSString, selection: all), to: text)
         XCTAssertEqual(list, "☐ a\n☐ b\n☐ c\n")
-        let back = NoteList.toggleChecklist(in: "☐ a\n☑ b", selection: NSRange(location: 0, length: 6))
+        let back = NoteList.toggleList(.checklist, in: "☐ a\n☑ b", selection: NSRange(location: 0, length: 6))
         XCTAssertEqual(apply(back, to: "☐ a\n☑ b"), "a\nb")
-        XCTAssertEqual(apply(NoteList.toggleChecklist(in: "", selection: caret(0)), to: ""), "☐ ")
+        XCTAssertEqual(apply(NoteList.toggleList(.checklist, in: "", selection: caret(0)), to: ""), "☐ ")
+    }
+
+    func testNestedAndNumberedLists() {
+        let list = "1. a\n2. b\n\t☐ c"
+        XCTAssertEqual(apply(NoteList.newline(in: list as NSString, selection: caret(14)), to: list), list + "\n\t☐ ")
+        XCTAssertEqual(apply(NoteList.newline(in: "\t• ", selection: caret(3)), to: "\t• "), "• ")
+        XCTAssertEqual(apply(NoteList.space(in: "\t-", selection: caret(2)), to: "\t-"), "\t• ")
+        XCTAssertEqual(apply(NoteList.indent(by: 1, in: "• a", selection: caret(3)), to: "• a"), "\t• a")
+        XCTAssertNil(NoteList.indent(by: 1, in: "plain", selection: caret(0)))
+        XCTAssertEqual(apply(NoteList.toggle(at: 1, in: "\t☐ c"), to: "\t☐ c"), "\t☑ c")
+
+        let gap = "T\n1. a\n2. \n\t1. x\n2. b\n☐ c\n10. d\nend"
+        let edit = NoteList.renumbering(in: gap as NSString, selection: caret(10))
+        XCTAssertEqual(apply(edit, to: gap), "T\n1. a\n2. \n\t1. x\n3. b\n☐ c\n10. d\nend")
+        XCTAssertEqual(edit?.selection.location, 10)
+        XCTAssertNil(NoteList.renumbering(in: "5. a\n6. b", selection: caret(0)))
+        let numbers = NoteList.toggleList(.numbers, in: "a\nb", selection: NSRange(location: 0, length: 3))
+        XCTAssertEqual(apply(numbers, to: "a\nb"), "1. a\n2. b")
+    }
+
+    func testEmphasis() {
+        let word = NSRange(location: 2, length: 4)
+        let bold = NoteList.toggle(.bold, in: "a word", selection: word)
+        XCTAssertEqual(apply(bold, to: "a word"), "a **word**")
+        XCTAssertEqual(bold.selection, NSRange(location: 4, length: 4))
+        let plain = NoteList.toggle(.bold, in: "a **word**", selection: bold.selection)
+        XCTAssertEqual(apply(plain, to: "a **word**"), "a word")
+        XCTAssertEqual(plain.selection, word)
+        XCTAssertTrue(NoteStyle.italic.matches(in: "**bold** 2 * 3 * 4").isEmpty)
+        XCTAssertEqual(apply(NoteList.toggleHeading(in: "a", selection: caret(1)), to: "a"), "# a")
+        XCTAssertEqual(apply(NoteList.toggleHeading(in: "## a", selection: caret(4)), to: "## a"), "a")
+    }
+
+    func testTagsAndExport() {
+        let note = Note(text: "## **Trip** #Viaje\n\t☑ Book\n1. a\nhttps://a.com/#top #viaje #año-nuevo C#")
+        XCTAssertEqual(note.title, "Trip #Viaje")
+        XCTAssertEqual(note.tags, ["viaje", "año-nuevo"])
+        XCTAssertTrue(note.markdown.hasPrefix("## **Trip** #Viaje\n    - [x] Book\n1. a\n"))
+        XCTAssertEqual(Note(text: "a/b: c").fileName, "a-b- c")
+        XCTAssertEqual(NoteList.removingCompleted(in: "T\n☑ a\n\t☑ b\n☐ c"), "T\n☐ c")
     }
 
     func testFacts() {
@@ -104,6 +144,19 @@ final class NotesControllerTests: XCTestCase {
         XCTAssertEqual(controller.query, "")
     }
 
+    func testTagsFilterAndStopWhenUnused() {
+        let controller = makeController()
+        controller.addNote("One #work")
+        controller.addNote("Two #home #work")
+        XCTAssertEqual(controller.tags, ["work", "home"])
+        controller.tag = "home"
+        XCTAssertEqual(controller.visibleNotes.map(\.text), ["Two #home #work"])
+        controller.edit("Two #work")
+        XCTAssertNil(controller.tag)
+        controller.isListHidden = true
+        XCTAssertTrue(NotesController(context: context).isListHidden)
+    }
+
     func testDeletingCanBeUndoneForAWhile() async throws {
         let controller = makeController(undoTime: .milliseconds(40))
         controller.addNote("Keep")
@@ -154,11 +207,18 @@ final class NotesControllerTests: XCTestCase {
             try snapshot(NotesView(controller: controller), size: IslandMetrics.contentSize, name: "notes-\(name)")
         }
         try render("empty")
-        controller.addNote("Reading\nThe Moon and Sixpence")
-        controller.addNote("Ideas for the site\nA film inside the island")
+        controller.addNote("Reading #books\nThe Moon and Sixpence")
         controller.addNote(
-            "Trip to Tahiti\n☑ Book the flight\n☑ Renew the passport\n☐ Find a place near the lagoon\n☐ Snorkel\n"
-                + "• Ask Lucía about the ferry"
+            "# Site\nThe **film** plays in the *island*, see https://tahiti.kyloo.com.mx\n1. Record\n2. Cut\n"
+                + "\t• Keep ~~everything~~ the drags\n3. Run `stamp` #work"
+        )
+        try render("rich")
+        controller.isListHidden = true
+        try render("wide")
+        controller.isListHidden = false
+        controller.addNote(
+            "Trip to Tahiti #travel\n☑ Book the flight\n☑ Renew the passport\n"
+                + "☐ Find a place near the lagoon\n\t☐ With a kitchen\n☐ Ask Lucía about the ferry"
         )
         try controller.togglePin(XCTUnwrap(controller.selectedID))
         try render("page")

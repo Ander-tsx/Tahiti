@@ -14,6 +14,8 @@ final class SettingsModel {
     let registry: ModuleRegistry
     let preferences: ShellPreferences
     let loginItem: LoginItem
+    /// Opens the welcome guide again. Set by the shell.
+    @ObservationIgnored var showWelcome: @MainActor () -> Void = {}
 
     var title: String {
         switch page ?? .general {

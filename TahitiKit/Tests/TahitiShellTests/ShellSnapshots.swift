@@ -108,7 +108,6 @@ final class ShellSnapshots: XCTestCase {
                 try snapshot(themed, size: size, name: "\(name)-\(suffix)", background: dark ? .black : .white)
             }
             let page = CGSize(width: 520, height: 560)
-            try render(WelcomeView(model: settings) {}, WelcomeView.size, "welcome")
             try render(GeneralSettingsView(model: settings), CGSize(width: 520, height: 700), "general")
             for theme in IslandAppearance.Theme.allCases {
                 settings.preferences.settings.appearance.theme = theme
@@ -121,6 +120,37 @@ final class ShellSnapshots: XCTestCase {
                 settings.page = selection
                 let name = selection == .modules ? "settings" : "settings-disabled"
                 try render(SettingsView(model: settings), CGSize(width: 720, height: 520), name)
+            }
+        }
+    }
+}
+
+extension ShellSnapshots {
+    func testWelcome() throws {
+        let modules = [
+            ("media", "Now Playing", "play.circle.fill"), ("clipboard", "Clipboard", "list.clipboard.fill"),
+            ("quick-actions", "Quick Actions", "bolt.fill"), ("keep-awake", "Keep Awake", "cup.and.saucer.fill"),
+            ("controls", "Controls", "slider.horizontal.3"), ("focus", "Focus", "timer"),
+            ("agenda", "Agenda", "calendar"), ("mirror", "Mirror", "web.camera.fill"),
+            ("alerts", "Alerts", "bell.fill"), ("teleprompter", "Teleprompter", "text.viewfinder"),
+            ("converter", "Converter", "arrow.triangle.2.circlepath"),
+            ("system", "System", "gauge.with.dots.needle.50percent"), ("notes", "Notes", "note.text"),
+        ].map { FakeModule($0.0, title: $0.1, symbolName: $0.2) }
+        let hero = WelcomeHero(symbolNames: modules.map(\.descriptor.symbolName), isOpen: true)
+        try snapshot(hero, size: CGSize(width: 600, height: 118), name: "welcome-hero", background: .white)
+        for dark in [false, true] {
+            let store = makeStore()
+            let welcome = WelcomeModel(settings: SettingsModel(
+                registry: ModuleRegistry(modules: modules, store: store), preferences: ShellPreferences(store: store),
+                loginItem: LoginItem(service: FakeLoginItemService())
+            ), isFirstRun: true)
+            for step in WelcomeModel.Step.allCases {
+                let view = WelcomeView(model: welcome) {}
+                    .background(Color(nsColor: .windowBackgroundColor))
+                    .environment(\.colorScheme, dark ? .dark : .light)
+                let name = "welcome-\(step)-\(dark ? "dark" : "light")"
+                try snapshot(view, size: WelcomeView.size, name: name, background: dark ? .black : .white)
+                welcome.move(by: 1)
             }
         }
     }

@@ -3,7 +3,9 @@ import TahitiUI
 
 /// A lagoon at sunset with a small island hanging from the top of a screen.
 struct WelcomeHero: View {
-    @State private var isOpen = false
+    /// What the island shows.
+    let symbolNames: [String]
+    @State var isOpen = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -17,11 +19,18 @@ struct WelcomeHero: View {
                 ],
                 startPoint: .top, endPoint: .bottom
             )
-            Circle()
-                .fill(Color(red: 1, green: 0.95, blue: 0.82))
-                .frame(width: 84, height: 84)
-                .offset(y: 74)
-                .mask(alignment: .top) { Rectangle().frame(width: 200, height: 108) }
+            GeometryReader { proxy in
+                // Half of the sun is above the horizon.
+                let horizon = proxy.size.height * 0.62
+                let size = proxy.size.height * 0.46
+                Circle()
+                    .fill(Color(red: 1, green: 0.95, blue: 0.82))
+                    .frame(width: size, height: size)
+                    .frame(width: proxy.size.width, height: horizon + size * 0.1, alignment: .bottom)
+                    .offset(y: size * 0.4)
+                    .frame(height: horizon, alignment: .top)
+                    .clipped()
+            }
             island
                 .padding(.top, 20)
         }
@@ -34,18 +43,22 @@ struct WelcomeHero: View {
     }
 
     private var island: some View {
-        HStack {
-            Image(systemName: "sun.horizon.fill")
-                .foregroundStyle(IslandPalette.warm)
-            Spacer()
-            Image(systemName: "cup.and.saucer.fill")
-                .foregroundStyle(IslandPalette.accentTint)
+        HStack(spacing: 15) {
+            ForEach(Array(symbolNames.enumerated()), id: \.element) { index, name in
+                if index == 1, symbolNames.count == 2 { Spacer() }
+                Image(systemName: name)
+                    .foregroundStyle(index.isMultiple(of: 2) ? IslandPalette.warm : IslandPalette.accentTint)
+                    .transition(.scale.combined(with: .opacity))
+            }
         }
-        .font(.system(size: 15, weight: .semibold))
+        .font(.system(size: 14, weight: .semibold))
         .opacity(isOpen ? 1 : 0)
-        .padding(.horizontal, 15)
-        .frame(width: isOpen ? 196 : 84, height: 36)
+        .padding(.horizontal, 17)
+        .frame(minWidth: isOpen ? 196 : 84, maxWidth: isOpen ? nil : 84)
+        .frame(height: 38)
+        .fixedSize()
         .background(.black, in: .capsule(style: .circular))
         .shadow(color: .black.opacity(0.25), radius: 10, y: 5)
+        .animation(reduceMotion ? nil : IslandMotion.morph, value: symbolNames)
     }
 }

@@ -218,3 +218,53 @@ final class SwipeTrackerTests: XCTestCase {
         XCTAssertNil(tracker.handle(.changed, delta: CGVector(dx: 200, dy: 0)))
     }
 }
+
+@MainActor
+final class WelcomeTests: XCTestCase {
+    private let ids = Interest.allCases.reduce(into: Set<String>()) { $0.formUnion($1.featureIDs) }
+
+    private func makeSettings() -> SettingsModel {
+        let store = makeStore()
+        return SettingsModel(
+            registry: ModuleRegistry(modules: ids.sorted().map { FakeModule($0) }, store: store),
+            preferences: ShellPreferences(store: store), loginItem: LoginItem(service: FakeLoginItemService())
+        )
+    }
+
+    private func enabled(_ settings: SettingsModel) -> Set<String> {
+        Set(settings.registry.enabled.map(\.descriptor.id))
+    }
+
+    func testANewInstallationStartsSmall() {
+        let settings = makeSettings()
+        _ = WelcomeModel(settings: settings, isFirstRun: true)
+        XCTAssertEqual(enabled(settings), [
+            "media", "controls", "keep-awake", "alerts", "quick-actions", "clipboard", "notes",
+        ])
+    }
+
+    func testInterestsShareFeatures() {
+        let settings = makeSettings()
+        let welcome = WelcomeModel(settings: settings, isFirstRun: true)
+        welcome.toggle(.files)
+        XCTAssertTrue(enabled(settings).isSuperset(of: ["clipboard", "converter"]))
+        welcome.toggle(.files)
+        XCTAssertTrue(enabled(settings).contains("clipboard"), "Working faster still needs it")
+        XCTAssertFalse(enabled(settings).contains("converter"))
+        welcome.toggle(.everyday)
+        welcome.toggle(.speed)
+        welcome.move(by: 1)
+        XCTAssertFalse(welcome.canContinue)
+    }
+
+    func testShowingTheGuideAgainChangesNothing() {
+        let settings = makeSettings()
+        settings.registry.setEnabled(false, id: "mirror")
+        let before = enabled(settings)
+        let welcome = WelcomeModel(settings: settings, isFirstRun: false)
+        XCTAssertEqual(enabled(settings), before)
+        XCTAssertEqual(welcome.interests, Set(Interest.allCases).subtracting([.calls]))
+        welcome.move(by: -1)
+        XCTAssertEqual(welcome.step, .greeting)
+    }
+}

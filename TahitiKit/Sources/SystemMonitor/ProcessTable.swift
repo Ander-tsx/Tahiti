@@ -52,13 +52,22 @@ enum ProcessTable {
             if nanoseconds > 0, let earlier = previous?.processTimes[process.id], process.time >= earlier {
                 processor = Double(process.time - earlier) / nanoseconds
             }
-            let name = URL(filePath: path).deletingPathExtension().lastPathComponent
+            let name = name(of: path)
             var app = apps[path] ?? AppUsage(name: name, path: path, processor: 0, memory: 0)
             app.processor += processor
             app.memory += process.memory
             apps[path] = app
         }
         return Array(apps.values)
+    }
+
+    /// Some tools install each release in a file named after its version, such as `tool/versions/2.1`.
+    static func name(of path: String) -> String {
+        let parts = path.split(separator: "/").map(String.init)
+        guard let last = parts.last else { return path }
+        if last.hasSuffix(".app") { return String(last.dropLast(4)) }
+        guard last.first?.isNumber ?? false else { return last }
+        return parts.last { $0.first?.isNumber == false && $0 != "versions" && $0 != "bin" } ?? last
     }
 
     /// The outermost app that contains the executable, so that helpers count as their app.

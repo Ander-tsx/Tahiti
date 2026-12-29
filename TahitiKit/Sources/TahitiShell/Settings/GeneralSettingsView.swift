@@ -67,6 +67,11 @@ struct GeneralSettingsView: View {
                 }
                 Toggle("Hide in full screen", isOn: $preferences.settings.hidesInFullScreen)
             }
+            Section {
+                LabeledContent("Choose your features step by step") {
+                    Button("Show Welcome Guide", action: model.showWelcome)
+                }
+            }
         }
         .formStyle(.grouped)
     }

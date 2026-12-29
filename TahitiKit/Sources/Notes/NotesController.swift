@@ -7,6 +7,7 @@ import TahitiUI
 final class NotesController {
     static let moduleID = "notes"
     private static let settingsKey = "notes.settings"
+    private static let listKey = "notes.isListHidden"
     private static let shortcutKey = "notes.shortcut"
     private static let shortcutID = "notes.new"
     private static let pinID = "notes.editor"
@@ -19,6 +20,12 @@ final class NotesController {
     private(set) var focusRequest = 0
     private(set) var isShortcutAvailable = true
     var query = ""
+    /// Shows only the notes with this tag.
+    var tag: String?
+    /// Hides the list to leave the whole width for the text.
+    var isListHidden: Bool {
+        didSet { context.preferences.save(isListHidden, for: Self.listKey) }
+    }
 
     var settings: NotesSettings {
         didSet { if settings != oldValue { context.preferences.save(settings, for: Self.settingsKey) } }
@@ -43,6 +50,7 @@ final class NotesController {
         self.context = context
         self.undoTime = undoTime
         store = NotesStore(directory: context.storageDirectory, saveDelay: saveDelay)
+        isListHidden = context.preferences.load(for: Self.listKey) ?? false
         settings = context.preferences.load(for: Self.settingsKey) ?? NotesSettings()
         shortcut = context.preferences.load(KeyCombo?.self, for: Self.shortcutKey) ?? nil
     }
@@ -54,7 +62,16 @@ final class NotesController {
         let words = query.split(separator: " ")
         return notes
             .filter { note in words.allSatisfy { note.text.localizedStandardContains($0) } }
+            .filter { note in tag.map { note.tags.contains($0) } ?? true }
             .sorted { $0.isPinned != $1.isPinned ? $0.isPinned : $0.modified > $1.modified }
+    }
+
+    /// The tags of every note, the most used first.
+    var tags: [String] {
+        var counts: [String: Int] = [:]
+        for tag in notes.flatMap(\.tags) { counts[tag, default: 0] += 1 }
+        return counts.keys
+            .sorted { counts[$0] != counts[$1] ? counts[$0, default: 0] > counts[$1, default: 0] : $0 < $1 }
     }
 
     func activate() {
@@ -74,7 +91,7 @@ final class NotesController {
 
     func addNote(_ text: String = "") {
         discardEmptyNote()
-        query = ""
+        showAll()
         let note = Note(text: text)
         notes.append(note)
         selectedID = note.id
@@ -92,6 +109,7 @@ final class NotesController {
         guard let index = notes.firstIndex(where: { $0.id == selectedID }), notes[index].text != text else { return }
         notes[index].text = text
         notes[index].modified = Date()
+        if let tag, !tags.contains(tag) { self.tag = nil }
         save()
     }
 
@@ -107,6 +125,40 @@ final class NotesController {
         context.notices.post(Notice(symbolName: "doc.on.doc.fill", title: String(localized: "Copied")))
     }
 
+    func duplicate(_ note: Note) { addNote(note.text) }
+
+    func removeCompleted() {
+        guard let selected else { return }
+        edit(NoteList.removingCompleted(in: selected.text))
+    }
+
+    var clipboardText: String? {
+        NSPasteboard.general.string(forType: .string).flatMap { $0.allSatisfy(\.isWhitespace) ? nil : $0 }
+    }
+
+    /// Saves the note as Markdown, which other apps can open.
+    func export(_ note: Note) {
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = note.fileName + ".md"
+        // The island floats above every window, so it steps aside for the panel.
+        context.island.collapse()
+        NSApp.activate(ignoringOtherApps: true)
+        panel.begin { [weak self] response in
+            guard let self, response == .OK, let url = panel.url else { return }
+            let isSaved = (try? Data(note.markdown.utf8).write(to: url, options: .atomic)) != nil
+            context.notices.post(Notice(
+                symbolName: isSaved ? "checkmark.circle.fill" : "exclamationmark.triangle.fill",
+                title: isSaved ? String(localized: "Saved") : String(localized: "The note could not be saved"),
+                tint: isSaved ? .green : .orange
+            ))
+        }
+    }
+
+    func open(_ link: URL) {
+        context.island.collapse()
+        NSWorkspace.shared.open(link)
+    }
+
     func delete(_ id: Note.ID) {
         let order = visibleNotes
         guard let index = notes.firstIndex(where: { $0.id == id }) else { return }
@@ -116,6 +168,7 @@ final class NotesController {
             let rest = order.filter { $0.id != id }
             selectedID = rest.isEmpty ? visibleNotes.first?.id : rest[min(place, rest.count - 1)].id
         }
+        if let tag, !tags.contains(tag) { self.tag = nil }
         save()
         guard !note.isEmpty else { return }
         deleted = note
@@ -131,7 +184,7 @@ final class NotesController {
         forgetting?.cancel()
         deleted = nil
         discardEmptyNote()
-        query = ""
+        showAll()
         notes.append(note)
         selectedID = note.id
         save()
@@ -146,6 +199,11 @@ final class NotesController {
         setEditing(false)
         discardEmptyNote()
         store.flush()
+    }
+
+    private func showAll() {
+        query = ""
+        tag = nil
     }
 
     private func discardEmptyNote() {

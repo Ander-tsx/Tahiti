@@ -25,8 +25,11 @@ struct NotesView: View {
                 }
             } else {
                 HStack(spacing: IslandMetrics.spacing) {
-                    NoteSidebar(controller: controller)
-                        .frame(width: 178)
+                    if !controller.isListHidden {
+                        NoteSidebar(controller: controller)
+                            .frame(width: 178)
+                            .transition(.opacity)
+                    }
                     if let note = controller.selected { page(note) } else { Color.clear }
                 }
                 .padding(.top, 6)
@@ -46,11 +49,11 @@ struct NotesView: View {
             NoteEditor(
                 noteID: note.id, text: note.text, fontSize: controller.settings.fontSize,
                 focusRequest: controller.focusRequest, actions: actions, onEdit: { controller.edit($0) },
-                onFocusChange: { controller.setEditing($0) }
+                onOpenLink: { controller.open($0) }, onFocusChange: { controller.setEditing($0) }
             )
             .overlay(alignment: .topLeading) {
                 if note.text.isEmpty {
-                    Text("Write something. Type - or [] to start a list.")
+                    Text("Write something. Type - or [] for a list, # for a heading, or a #tag.")
                         .font(.system(size: controller.settings.fontSize))
                         .foregroundStyle(IslandPalette.tertiary)
                         .padding(.vertical, 9)
@@ -59,26 +62,7 @@ struct NotesView: View {
                 }
             }
             .islandCard()
-            HStack(spacing: 2) {
-                Button("Checklist", systemImage: "checklist") { actions.toggleChecklist() }
-                    .help("Checklist")
-                Button(note.isPinned ? "Unpin" : "Pin", systemImage: note.isPinned ? "pin.fill" : "pin") {
-                    controller.togglePin(note.id)
-                }
-                .help(note.isPinned ? "Unpin" : "Pin")
-                Button("Copy", systemImage: "doc.on.doc") { controller.copy(note) }
-                    .help("Copy")
-                    .disabled(note.isEmpty)
-                Button("Delete", systemImage: "trash") { controller.delete(note.id) }
-                    .help("Delete")
-                Spacer()
-                Text(note.modified, format: .relative(presentation: .named))
-                    .font(.system(size: 11))
-                    .foregroundStyle(IslandPalette.secondary)
-                    .padding(.trailing, 6)
-            }
-            .buttonStyle(IslandIconButtonStyle(size: CGSize(width: 28, height: 24)))
-            .font(.system(size: 12))
+            NoteToolbar(controller: controller, note: note, actions: actions)
         }
     }
 }
@@ -99,6 +83,7 @@ private struct NoteSidebar: View {
                     .buttonStyle(IslandIconButtonStyle(size: CGSize(width: 28, height: 26)))
                     .help("New Note")
             }
+            if !controller.tags.isEmpty { tags }
             let notes = controller.visibleNotes
             if notes.isEmpty {
                 Text("No results")
@@ -118,6 +103,29 @@ private struct NoteSidebar: View {
             }
         }
         .animation(IslandMotion.content, value: controller.deleted)
+    }
+
+    private var tags: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 4) {
+                ForEach(controller.tags, id: \.self) { tag in
+                    let isSelected = controller.tag == tag
+                    Button {
+                        controller.tag = isSelected ? nil : tag
+                    } label: {
+                        Text(verbatim: "#\(tag)")
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(isSelected ? IslandPalette.primary : IslandPalette.secondary)
+                            .padding(.horizontal, 8)
+                            .frame(height: 20)
+                            .background(isSelected ? IslandPalette.accent : IslandPalette.fill, in: .capsule)
+                            .contentShape(.capsule)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                }
+            }
+        }
     }
 }
 

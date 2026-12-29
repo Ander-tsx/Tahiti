@@ -26,7 +26,7 @@ public final class ShellController {
         )
         let settingsWindow = SettingsWindowController(model: settingsModel, hotKeys: context.hotKeys)
         self.settingsWindow = settingsWindow
-        welcomeWindow = WelcomeWindowController(model: settingsModel)
+        welcomeWindow = WelcomeWindowController(model: settingsModel) { context.island.expand() }
         menuActions = MenuActions(island: context.island) { page in
             context.island.collapse()
             settingsWindow.show(page)
@@ -47,6 +47,7 @@ public final class ShellController {
         } apply: { [weak self] in
             self?.registerShortcut($0)
         }
+        settingsModel.showWelcome = { [weak welcomeWindow] in welcomeWindow?.show() }
         welcomeWindow.showOnce()
     }
 
