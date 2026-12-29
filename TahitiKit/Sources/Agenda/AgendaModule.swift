@@ -7,13 +7,30 @@ import TahitiUI
 @Observable
 public final class AgendaModule: IslandModule {
     public let descriptor = ModuleDescriptor(id: "agenda", title: String(localized: "Agenda"), symbolName: "calendar")
-    @ObservationIgnored private let context: ModuleContext
+    @ObservationIgnored private let controller: AgendaController
 
-    public init(context: ModuleContext) {
-        self.context = context
+    public convenience init(context: ModuleContext) {
+        self.init(controller: AgendaController(context: context))
     }
 
-    public func makeContentView() -> AnyView {
-        AnyView(IslandEmptyState(symbolName: descriptor.symbolName, title: "Agenda", message: "Coming soon"))
+    init(controller: AgendaController) {
+        self.controller = controller
     }
+
+    public var liveActivity: LiveActivity? {
+        guard controller.settings.showsCountdown, let event = controller.highlighted else { return nil }
+        return LiveActivity(priority: controller.hasHighlightedBegun ? .ongoing : .timeSensitive) {
+            AgendaActivityIcon(event: event)
+        } trailing: {
+            AgendaActivityCountdown(event: event, locale: controller.locale)
+        }
+    }
+
+    public func activate() { controller.activate() }
+
+    public func deactivate() { controller.deactivate() }
+
+    public func makeContentView() -> AnyView { AnyView(AgendaView(controller: controller)) }
+
+    public func makeSettingsView() -> AnyView? { AnyView(AgendaSettingsView(controller: controller)) }
 }

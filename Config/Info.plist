@@ -4,5 +4,7 @@
 <dict>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>Tahiti shows your upcoming events in the island.</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>Tahiti shows your reminders next to your events.</string>
 </dict>
 </plist>
