@@ -26,6 +26,9 @@ struct AboutView: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .padding(.top, 12)
+            Text("MP3 files are created with [LAME](https://lame.sourceforge.io), under the LGPL.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
         }
         .padding(32)
     }

@@ -45,7 +45,6 @@ enum FileFormat: String, CaseIterable, Identifiable, Sendable {
     var encoder: String? {
         switch self {
         case .webp: "libwebp"
-        case .mp3: "libmp3lame"
         case .ogg: "libvorbis"
         case .opus: "libopus"
         case .webm: "libvpx-vp9"

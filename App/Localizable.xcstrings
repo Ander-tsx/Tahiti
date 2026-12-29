@@ -52,6 +52,42 @@
         }
       }
     },
+    "%@ free" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ libres"
+          }
+        }
+      }
+    },
+    "%@ health" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ de salud"
+          }
+        }
+      }
+    },
+    "%@ in total, %@ of swap" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ in total, %2$@ of swap"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ en total, %2$@ de intercambio"
+          }
+        }
+      }
+    },
     "%@ is turned off" : {
       "localizations" : {
         "es" : {
@@ -450,6 +486,16 @@
         }
       }
     },
+    "Activity Monitor" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monitor de Actividad"
+          }
+        }
+      }
+    },
     "Add" : {
       "localizations" : {
         "es" : {
@@ -716,6 +762,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo hizo otra app o un comando"
+          }
+        }
+      }
+    },
+    "Anything else that is going on, such as music, takes its place." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cualquier otra cosa en curso, como la música, ocupa su lugar."
           }
         }
       }
@@ -1088,6 +1144,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verificando…"
+          }
+        }
+      }
+    },
+    "Checklist" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista de tareas"
           }
         }
       }
@@ -1764,6 +1830,16 @@
         }
       }
     },
+    "Download" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descarga"
+          }
+        }
+      }
+    },
     "Downloads" : {
       "localizations" : {
         "es" : {
@@ -2317,6 +2393,16 @@
         }
       }
     },
+    "Hot, slowing down" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caliente, va más lento"
+          }
+        }
+      }
+    },
     "Ignore Copies from This App" : {
       "localizations" : {
         "es" : {
@@ -2470,6 +2556,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entrar a la videollamada"
+          }
+        }
+      }
+    },
+    "Jot something down. It stays here, on your Mac." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anota algo. Se queda aquí, en tu Mac."
           }
         }
       }
@@ -2868,6 +2964,16 @@
         }
       }
     },
+    "Memory" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memoria"
+          }
+        }
+      }
+    },
     "Minimize" : {
       "localizations" : {
         "es" : {
@@ -2978,6 +3084,16 @@
         }
       }
     },
+    "MP3 files are created with [LAME](https://lame.sourceforge.io), under the LGPL." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los archivos MP3 se crean con [LAME](https://lame.sourceforge.io), bajo la licencia LGPL."
+          }
+        }
+      }
+    },
     "Music and video controls, with optional lyrics." : {
       "localizations" : {
         "es" : {
@@ -3068,6 +3184,26 @@
         }
       }
     },
+    "New Note" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nueva nota"
+          }
+        }
+      }
+    },
+    "New note from any app" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nueva nota desde cualquier app"
+          }
+        }
+      }
+    },
     "New Script" : {
       "localizations" : {
         "es" : {
@@ -3148,6 +3284,16 @@
         }
       }
     },
+    "No notes yet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay notas"
+          }
+        }
+      }
+    },
     "No output" : {
       "localizations" : {
         "es" : {
@@ -3174,6 +3320,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aún no hay acciones."
+          }
+        }
+      }
+    },
+    "No results" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin resultados"
           }
         }
       }
@@ -3209,6 +3365,16 @@
         }
       }
     },
+    "Normal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
+          }
+        }
+      }
+    },
     "Not charging" : {
       "localizations" : {
         "es" : {
@@ -3235,6 +3401,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notch"
+          }
+        }
+      }
+    },
+    "Note" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota"
+          }
+        }
+      }
+    },
+    "Notes" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notas"
+          }
+        }
+      }
+    },
+    "Notes are saved unencrypted in your user folder and never leave your Mac." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las notas se guardan sin encriptar en tu carpeta de usuario y nunca salen de tu Mac."
           }
         }
       }
@@ -3406,6 +3602,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir %@"
+          }
+        }
+      }
+    },
+    "Open Activity Monitor" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Monitor de Actividad"
           }
         }
       }
@@ -3817,6 +4023,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privacidad"
+          }
+        }
+      }
+    },
+    "Processor" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procesador"
+          }
+        }
+      }
+    },
+    "Processor, memory, network and battery, and the apps that use them most." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procesador, memoria, red y batería, y las apps que más los usan."
           }
         }
       }
@@ -4446,6 +4672,16 @@
         }
       }
     },
+    "Show processor and memory in the closed island" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar procesador y memoria en la isla cerrada"
+          }
+        }
+      }
+    },
     "Show reminders next to your events." : {
       "localizations" : {
         "es" : {
@@ -4543,6 +4779,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El reposo sigue desactivado"
+          }
+        }
+      }
+    },
+    "Slightly warm" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algo caliente"
           }
         }
       }
@@ -4737,12 +4983,32 @@
         }
       }
     },
+    "Storage" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Almacenamiento"
+          }
+        }
+      }
+    },
     "Symbol" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Símbolo"
+          }
+        }
+      }
+    },
+    "System" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistema"
           }
         }
       }
@@ -4796,6 +5062,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tahiti evita que esta Mac entre en reposo"
+          }
+        }
+      }
+    },
+    "Tahiti measures only while you can see the result, so that the monitor itself uses almost nothing." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahití solo mide mientras puedes ver el resultado, para que el monitor casi no consuma."
           }
         }
       }
@@ -4856,6 +5132,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Teleprompter"
+          }
+        }
+      }
+    },
+    "Temperature" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temperatura"
           }
         }
       }
@@ -5006,6 +5292,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La primera vez, macOS pregunta si Tahiti puede controlar %@."
+          }
+        }
+      }
+    },
+    "The free tool ffmpeg adds WebP, OGG, Opus, WebM and MKV, which macOS cannot create." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La herramienta gratuita ffmpeg agrega WebP, OGG, Opus, WebM y MKV, que macOS no puede crear."
           }
         }
       }
@@ -5190,6 +5486,16 @@
         }
       }
     },
+    "Too hot" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiado caliente"
+          }
+        }
+      }
+    },
     "Trackpad feedback when it opens" : {
       "localizations" : {
         "es" : {
@@ -5321,6 +5627,16 @@
         }
       }
     },
+    "Undo Delete" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deshacer eliminación"
+          }
+        }
+      }
+    },
     "Unmute" : {
       "localizations" : {
         "es" : {
@@ -5416,6 +5732,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Próximos eventos"
+          }
+        }
+      }
+    },
+    "Upload" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subida"
           }
         }
       }
@@ -5711,6 +6037,16 @@
         }
       }
     },
+    "Write down an idea or a checklist without leaving what you are doing." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anota una idea o una lista de tareas sin dejar lo que haces."
+          }
+        }
+      }
+    },
     "Write one or open a document. It scrolls here, close to the camera." : {
       "localizations" : {
         "es" : {
@@ -5727,6 +6063,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escribe o pega aquí tu guion."
+          }
+        }
+      }
+    },
+    "Write something. Type - or [] to start a list." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe algo. Usa - o [] para empezar una lista."
           }
         }
       }
@@ -5787,16 +6133,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zoom"
-          }
-        }
-      }
-    },
-    "macOS cannot create MP3, WebP, OGG, Opus, WebM or MKV files. The free tool ffmpeg adds them." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS no puede crear archivos MP3, WebP, OGG, Opus, WebM ni MKV. La herramienta gratuita ffmpeg los agrega."
           }
         }
       }

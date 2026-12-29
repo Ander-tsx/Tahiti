@@ -31,8 +31,10 @@ notch attached to the top edge, and adjust its size and corners.
 | **Alerts** | Brief notices for the charger, battery, sound output and network. |
 | **Teleprompter** | Your script scrolling right below the camera, at the pace, size and direction you need. |
 | **Converter** | Drag files onto the island, choose a format and drag the result out. Images, PDFs, documents, tables, audio and video. |
+| **System** | Processor, memory, network, storage and battery, and the apps that use them most. |
+| **Notes** | Notes and checklists, with search, pins and a keyboard shortcut to start one from any app. |
 
-Everything is converted on your Mac. macOS cannot create MP3, WebP, OGG, Opus, WebM or MKV files, nor read MKV or WebM; the
+Everything is converted on your Mac. macOS cannot create WebP, OGG, Opus, WebM or MKV files, nor read MKV or WebM; the
 Converter adds them when [ffmpeg](https://ffmpeg.org) is installed (`brew install ffmpeg`).
 
 Keep Awake can also keep a MacBook running with the lid closed. That option is off by default. It asks for an
@@ -107,3 +109,6 @@ The website's sand is [Aerial Beach 01](https://polyhaven.com/a/aerial_beach_01)
 ## License
 
 [MIT](LICENSE). Tahiti is an independent project, not affiliated with or endorsed by Apple Inc.
+
+MP3 files are created with [LAME](https://lame.sourceforge.io) 3.100, included in `TahitiKit/Sources/LAME` under the
+[LGPL](TahitiKit/Sources/LAME/COPYING).

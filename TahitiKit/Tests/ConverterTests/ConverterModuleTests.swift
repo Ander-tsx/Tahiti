@@ -8,15 +8,16 @@ import XCTest
 @MainActor
 final class ConverterModuleTests: XCTestCase {
     func testFormatsFitEveryFile() {
-        let mp3 = FFmpeg(url: URL(filePath: "/x"), encoders: ["libmp3lame"])
+        let opus = FFmpeg(url: URL(filePath: "/x"), encoders: ["libopus"])
         func formats(_ names: String..., ffmpeg: FFmpeg? = nil) -> [FileFormat] {
             FileFormat.common(to: names.map { URL(filePath: "/tmp/\($0)") }, ffmpeg: ffmpeg)
         }
         XCTAssertFalse(formats("a.png").contains(.png))
         XCTAssertFalse(formats("a.jpeg").contains(.jpeg))
         XCTAssertTrue(formats("a.png", "b.jpg").contains(.png))
-        XCTAssertFalse(formats("a.wav").contains(.mp3))
-        XCTAssertTrue(formats("a.wav", ffmpeg: mp3).contains(.mp3))
+        XCTAssertTrue(formats("a.wav").contains(.mp3))
+        XCTAssertFalse(formats("a.wav").contains(.opus))
+        XCTAssertTrue(formats("a.wav", ffmpeg: opus).contains(.opus))
         XCTAssertEqual(formats("a.mkv"), [])
         XCTAssertEqual(formats("a.png", "b.wav"), [])
         XCTAssertEqual(formats("a.png", "b.pdf"), [.jpeg, .png, .heic, .tiff])

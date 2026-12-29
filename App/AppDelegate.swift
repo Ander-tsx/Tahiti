@@ -8,7 +8,9 @@ import Focus
 import KeepAwake
 import Media
 import Mirror
+import Notes
 import QuickActions
+import SystemMonitor
 import TahitiCore
 import TahitiShell
 import TahitiUI
@@ -53,6 +55,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             AlertsModule(context: context),
             TeleprompterModule(context: context),
             ConverterModule(context: context),
+            SystemMonitorModule(context: context),
+            NotesModule(context: context),
         ])
     }
 }

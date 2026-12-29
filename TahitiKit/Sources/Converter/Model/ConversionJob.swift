@@ -22,6 +22,7 @@ struct ConversionJob: Sendable {
         if format.encoder != nil || FileKind.needsFFmpeg(source) {
             return try await FFmpegConverter(job: self, kind: kind).run()
         }
+        if format == .mp3 { return try await MP3Encoder(job: self).run() }
         return switch kind {
         case .image: try ImageConverter(job: self).run()
         case .pdf: try await PDFConverter(job: self).run()

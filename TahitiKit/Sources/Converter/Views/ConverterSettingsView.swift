@@ -47,7 +47,7 @@ struct ConverterSettingsView: View {
                 Text("More Formats")
             } footer: {
                 Text(
-                    "macOS cannot create MP3, WebP, OGG, Opus, WebM or MKV files. The free tool ffmpeg adds them."
+                    "The free tool ffmpeg adds WebP, OGG, Opus, WebM and MKV, which macOS cannot create."
                 )
                 .font(.footnote)
                 .foregroundStyle(.secondary)

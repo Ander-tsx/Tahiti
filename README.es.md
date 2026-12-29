@@ -8,7 +8,7 @@
 Tahití vive en el borde superior de la pantalla, alrededor del notch o como una pastilla en las Mac que no lo tienen.
 Coloca el puntero sobre ella, haz clic o presiona <kbd>⌃</kbd><kbd>⌥</kbd><kbd>Espacio</kbd> y se abre con las
 funciones que elijas: Ahora suena (con letra opcional), Portapapeles, Acciones, Sin reposo, Controles, Enfoque, Agenda,
-Espejo, Avisos, Teleprompter y Conversor de archivos. Activa solo las que uses y ordénalas a tu gusto.
+Espejo, Avisos, Teleprompter, Conversor de archivos, Sistema y Notas. Activa solo las que uses y ordénalas a tu gusto.
 
 Es una app nativa para macOS 14 o posterior, con Apple silicon o Intel, en español e inglés.
 

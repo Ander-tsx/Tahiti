@@ -120,7 +120,7 @@ private struct ModuleSettingsPage: View {
 
 extension ModuleRegistry {
     private static let tints: [Color] = [
-        .pink, .orange, .yellow, .teal, .blue, .indigo, .red, .purple, .green, .mint, .brown,
+        .pink, .orange, .yellow, .teal, .blue, .indigo, .red, .purple, .green, .mint, .brown, .cyan, .orange,
     ]
 
     /// Follows the built-in order so that rearranging modules does not change their colors.
